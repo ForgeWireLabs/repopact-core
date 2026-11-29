@@ -21,7 +21,7 @@
       ],
       "description": "The opt-in mapping diagnostics and snapshot command are explained by the adopter-facing freshness guide.",
       "snapshot": {
-        "source_digest": "a88de9a90f63e51ca0b7aebb89b9b4b55851332fefcfd15ba225d0aa9c098610",
+        "source_digest": "99c1c2fb6036a49db231fe474d8e635d976e44cb3e6e2db038a88edac2463401",
         "documentation_digest": "6a7b56a721f7965e9cafedb5f980758d186016f15bb4be426b429c9c0d8b618b"
       }
     },
@@ -80,7 +80,7 @@
       ],
       "description": "The installation and packaging guide explains semantic identity, same-process admission, exact runtime dependency checks, migration, no-replay handling for uncertain outcomes, wheel payload and packaged-engine verification, the separate WI079 self-audit reference corpus, and the limits of executable provenance.",
       "snapshot": {
-        "source_digest": "73c40d1cbe1393c9ad37a94f393fad9f5e4a3b21282338230d842675df8a7070",
+        "source_digest": "3cbe18ffd08a91325fc56459f10239384f4a563d8afd0d88a8ecf0e78dab0e3e",
         "documentation_digest": "882243d1ca40f60a54cf2d85527f571378e271eb4caf6fbf5347ba5e8e8db455"
       }
     },
@@ -98,8 +98,8 @@
       ],
       "description": "The recovery guides explain exact ready-prefix and in-flight cursor authority, checked rollback, path containment, private storage boundaries, tracked runtime-state rejection, and the limits of explicit process-interruption recovery for ordinary mutations.",
       "snapshot": {
-        "source_digest": "cd47976ef0cac1a3102a9a30ee95061ae7a1f29b4697b30de7c215d3dd3ee66d",
-        "documentation_digest": "be079274543364d7331a3e52322adc185de0731e8a4e1155ba470f67b99a9b4a"
+        "source_digest": "08771ea43f868c890a599b74d54df79ac628fe6d0f1947e7adc9c5ff0a1d1990",
+        "documentation_digest": "c24c3a8797b379c7a9f7f2074b000d26b648a68989380e02961085c5fec563ed"
       }
     },
     {

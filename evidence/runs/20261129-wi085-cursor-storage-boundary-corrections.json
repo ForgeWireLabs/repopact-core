@@ -1,0 +1,145 @@
+{
+  "$schema": "../../repopact/schemas/evidence-run.schema.json",
+  "id": "20261129-wi085-cursor-storage-boundary-corrections",
+  "timestamp": "2026-11-29T00:03:38Z",
+  "timestamp_basis": "git-recording",
+  "work_item": "085",
+  "result": "passed",
+  "provenance": "concrete",
+  "commands": [
+    {
+      "command": "Windows x86_64-pc-windows-msvc: cargo test --locked --manifest-path rust/Cargo.toml -p repopact-mutation -p repopact-repository",
+      "exit_code": 0,
+      "summary": "72 mutation unit, 3 boundary, 1 post-validation integration, and 19 repository tests passed, including actual child-process termination, native Windows ACL preservation, cursor recovery, and tracked runtime-state rejection."
+    },
+    {
+      "command": "WSL Debian: CARGO_TARGET_DIR=/tmp/repopact-core-wi085-mutation-linux-target cargo test --locked --manifest-path rust/Cargo.toml -p repopact-mutation -p repopact-repository",
+      "exit_code": 0,
+      "summary": "71 mutation unit, 3 boundary, 1 post-validation integration, and 19 repository tests passed, including actual child-process termination, Unix unsafe-parent preservation, cursor recovery, and tracked runtime-state rejection."
+    },
+    {
+      "command": "Windows: focused test uncertain_apply_checkpoint_is_narrowed_before_preserving_an_external_future_state",
+      "exit_code": 0,
+      "summary": "The deterministic post-publication checkpoint uncertainty regression passed; the unissued operation was not reversed and an external exact future state remained preserved."
+    },
+    {
+      "command": "WSL Debian: focused test uncertain_apply_checkpoint_is_narrowed_before_preserving_an_external_future_state",
+      "exit_code": 0,
+      "summary": "The deterministic post-publication checkpoint uncertainty regression passed; the unissued operation was not reversed and an external exact future state remained preserved."
+    },
+    {
+      "command": "cargo build --locked --manifest-path rust/Cargo.toml -p repopact-engine",
+      "exit_code": 0,
+      "summary": "Built the local engine from the candidate source for semantic identity and documentation snapshot reconciliation."
+    },
+    {
+      "command": "python scripts/generate_engine_semantic_identity.py --check",
+      "exit_code": 0,
+      "summary": "The semantic input manifest matches the changed mutation and validation source."
+    },
+    {
+      "command": "REPOPACT_ENGINE=rust/target/debug/repopact-engine.exe repopact documentation snapshot mutation-transaction-safety",
+      "exit_code": 0,
+      "summary": "Updated the reviewed mutation safety mapping to source digest 08771ea43f868c890a599b74d54df79ac628fe6d0f1947e7adc9c5ff0a1d1990 and documentation digest c24c3a8797b379c7a9f7f2074b000d26b648a68989380e02961085c5fec563ed."
+    },
+    {
+      "command": "repopact documentation snapshot documentation-freshness-tooling",
+      "exit_code": 0,
+      "summary": "Reviewed the unchanged adopter guide against current mapping sources; source digest 99c1c2fb6036a49db231fe474d8e635d976e44cb3e6e2db038a88edac2463401 and documentation digest 6a7b56a721f7965e9cafedb5f980758d186016f15bb4be426b429c9c0d8b618b."
+    },
+    {
+      "command": "repopact documentation snapshot engine-semantic-compatibility",
+      "exit_code": 0,
+      "summary": "Reviewed the unchanged packaging guide against current semantic identity sources; source digest 3cbe18ffd08a91325fc56459f10239384f4a563d8afd0d88a8ecf0e78dab0e3e and documentation digest 882243d1ca40f60a54cf2d85527f571378e271eb4caf6fbf5347ba5e8e8db455."
+    },
+    {
+      "command": "cargo fmt --all --check --manifest-path rust/Cargo.toml",
+      "exit_code": 0,
+      "summary": "Rust formatting check passed."
+    },
+    {
+      "command": "git diff --check",
+      "exit_code": 0,
+      "summary": "Native Windows Git whitespace check passed. The WSL Git check could not resolve the Windows .git pointer path and was not used as validation evidence."
+    },
+    {
+      "command": "WSL git diff --check",
+      "exit_code": 128,
+      "summary": "Environment limitation: WSL resolved the Windows checkout's .git pointer as C:/Projects/... and could not access it. Native Windows git diff --check passed."
+    },
+    {
+      "command": "repopact dashboard --root .",
+      "exit_code": 0,
+      "summary": "Regenerated audits/reports/dashboard.md after attaching the correction evidence to WI085."
+    },
+    {
+      "command": "repopact validate --root .",
+      "exit_code": 0,
+      "summary": "Repository governance validation passed after updating the three reviewed documentation snapshots and generated dashboard."
+    },
+    {
+      "command": "repopact check-frozen --root . --base origin/main",
+      "exit_code": 0,
+      "summary": "No frozen-surface changes detected."
+    },
+    {
+      "command": "python scripts/generate_engine_semantic_identity.py --check",
+      "exit_code": 0,
+      "summary": "Semantic input manifest remained current after repository metadata reconciliation."
+    },
+    {
+      "command": "cargo fmt --all --check --manifest-path rust/Cargo.toml",
+      "exit_code": 0,
+      "summary": "Rust formatting check passed after final source reconciliation."
+    },
+    {
+      "command": "git diff --check",
+      "exit_code": 0,
+      "summary": "Native Windows Git whitespace check passed on the final repository records."
+    }
+  ],
+  "artifacts": [
+    "rust/crates/repopact-mutation/src/lib.rs",
+    "rust/crates/repopact-mutation/src/transaction_store.rs",
+    "rust/crates/repopact-validation/src/lib.rs",
+    "docs/guides/mutation-recovery.md",
+    "decisions/0080-ordinary-process-interruption-recovery-for-typed-mutations.md",
+    "governance/documentation-mappings.json",
+    "evidence/runs/20261129-wi085-cursor-storage-boundary-corrections.json"
+  ],
+  "environment": {
+    "source_candidate": {
+      "commit": "c9b009487dbd14b9e8d7df31730f449d905c49aa",
+      "tree": "9f06b2eaf17a135a0120809279e4623777009588",
+      "dirty_at_commit": false
+    },
+    "executions": [
+      {
+        "executor": "local",
+        "platform": "windows",
+        "rustc": "1.96.0",
+        "cargo": "1.96.0",
+        "target": "x86_64-pc-windows-msvc"
+      },
+      {
+        "executor": "local",
+        "platform": "linux (WSL Debian)",
+        "rustc": "1.97.1",
+        "cargo": "1.97.1",
+        "scope": "focused mutation and repository test packages, plus the targeted checkpoint uncertainty regression"
+      }
+    ],
+    "storage_observation": {
+      "fixture_operations": 3,
+      "windows_journal_json_bytes": 9822,
+      "windows_raw_before_plus_projected_file_bytes": 2270,
+      "windows_journal_bytes_over_raw_snapshots": 7552,
+      "linux_journal_json_bytes": 9324,
+      "linux_raw_before_plus_projected_file_bytes": 2182,
+      "linux_journal_bytes_over_raw_snapshots": 7142,
+      "note": "Observed from the existing create fixture; this is not a workload estimate or a benchmark."
+    },
+    "full_ci_profile": "not run per coordinator review boundary",
+    "hosted_ci_cd": "not invoked"
+  }
+}
