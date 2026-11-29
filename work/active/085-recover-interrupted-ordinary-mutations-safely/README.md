@@ -70,3 +70,14 @@ Correction authority: [PR #35 consolidated review](https://github.com/ForgeWireL
 4. Bound operation count and aggregate projection memory before allocation; validate typed paths, roots, parents, and lossless path representation; verify prepared read-back; check runtime-state exclusions with actual repository readers; document receipt-cap handling and measured existing-fixture storage overhead; add missing cross-process and child-transition interruption cases.
 
 No full CI profile or legacy comparator is authorized in this batch. The candidate is for coordinator review after focused Windows and Linux mutation-package regression evidence.
+
+
+## 2026-11-28 bounded final-assurance correction
+
+The failed assurance capture for the pinned 02de2da candidate remains preserved in evidence/runs/.in-progress/; its compact failure manifest is evidence/runs/20261129-wi085-final-assurance-failure.json. The partial log shows validation and canonical conformance passed, while the Python step failed with one error, one failure, and four skips; the Rust workspace had started without a captured exit status. The explicit comparator artifact was copied unchanged into evidence/runs/ and remains linked by the manifest. None of these records represents a completed CI profile.
+
+The takeover failure reproduced: bootstrap's first dashboard write created the private transaction lock, and later git add -A tracked it because the seeded repository had no ignore rule. The tracked-state guard then blocked storage, and takeover left a stale dashboard. Bootstrap now adds only /work/.repopact-transactions/ before the first engine write, preserving existing .gitignore bytes and rules. The strengthened takeover regression confirms that git add -A leaves the reserved path untracked and retirement validates afterward.
+
+The named adoption test passed in focused reruns with a canonical success response; its earlier capture contains only the generic wrapper error, so its original engine trigger cannot be identified from that run. The confirmed diagnostic-masking defect is repaired: the wrapper and CLI now preserve domain diagnostics and dashboard exits nonzero on a pending or tracked-state block. Adoption remains non-destructive and reports the exact ignore rule without changing the adopter's .gitignore.
+
+Seven affected Python regressions passed against the rebuilt engine at source commit ccb112255288cdef80db3539e85ee63104dcd0da, semantic identity 0379220740f373631bece72e43424b5a7f6a74ec7e30dc8c73dc09b5aa9b628c; see 20261129-wi085-bootstrap-dashboard-corrections. No full CI profile or Rust tests were run in this correction batch. AC-2, AC-3, and AC-4 remain pending for the separately authorized final assurance.

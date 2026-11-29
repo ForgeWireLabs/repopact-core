@@ -21,7 +21,7 @@
       ],
       "description": "The opt-in mapping diagnostics and snapshot command are explained by the adopter-facing freshness guide.",
       "snapshot": {
-        "source_digest": "99c1c2fb6036a49db231fe474d8e635d976e44cb3e6e2db038a88edac2463401",
+        "source_digest": "ba947a5944750ac4553a97214f71d1cf63d91ce1b52c8654d9c6cc1dc4b92751",
         "documentation_digest": "6a7b56a721f7965e9cafedb5f980758d186016f15bb4be426b429c9c0d8b618b"
       }
     },
@@ -80,8 +80,8 @@
       ],
       "description": "The installation and packaging guide explains semantic identity, same-process admission, exact runtime dependency checks, migration, no-replay handling for uncertain outcomes, wheel payload and packaged-engine verification, the separate WI079 self-audit reference corpus, and the limits of executable provenance.",
       "snapshot": {
-        "source_digest": "3cbe18ffd08a91325fc56459f10239384f4a563d8afd0d88a8ecf0e78dab0e3e",
-        "documentation_digest": "882243d1ca40f60a54cf2d85527f571378e271eb4caf6fbf5347ba5e8e8db455"
+        "source_digest": "be3078c53d8042d44e0608b896d696376e5116ca562813b5e21112abbb9644aa",
+        "documentation_digest": "c52357d7eb9f6de2e75b81b2bfdbe9bcc2370e1567317513043fa2c01dd1f73a"
       }
     },
     {
@@ -117,8 +117,8 @@
       ],
       "description": "The experimental self-audit CLI and opt-in instruction template explain candidate snapshots and freshness checks across committed, staged, unstaged, and nonignored untracked paths, controlled finding-status failures, and instruction-only limits.",
       "snapshot": {
-        "source_digest": "3c7db66a07d42b083de4fa988b95b81c0a62c4b8dc02c08a562bacf9b51f4507",
-        "documentation_digest": "e37a66b4ce054f44f258a5070e84a35d0fa4aa93361c42d561fe6c6e67b32741"
+        "source_digest": "28f68ccf933f85bb6f0f5eec2d6f62dc47b730369253208321e6f4d8bfe74bc3",
+        "documentation_digest": "f2c49508d18eecc791447758aa5022b6c61582b079e2e9aa4a698d6daefa88ca"
       }
     }
   ]

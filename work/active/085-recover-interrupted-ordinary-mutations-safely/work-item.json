@@ -35,7 +35,8 @@
         "20261127-wi085-ci-windows-passing",
         "20261128-wi085-mutation-subprocess-platforms",
         "20261128-wi085-focused-corrections",
-        "20261129-wi085-cursor-storage-boundary-corrections"
+        "20261129-wi085-cursor-storage-boundary-corrections",
+        "20261129-wi085-bootstrap-dashboard-corrections"
       ]
     },
     {
@@ -58,7 +59,9 @@
         "20261128-wi085-legacy-python-comparator",
         "20261128-wi085-closeout-validation",
         "20261128-wi085-focused-corrections",
-        "20261129-wi085-cursor-storage-boundary-corrections"
+        "20261129-wi085-cursor-storage-boundary-corrections",
+        "20261129-wi085-bootstrap-dashboard-corrections",
+        "20261129-wi085-final-assurance-failure"
       ]
     }
   ],
@@ -76,7 +79,8 @@
       "20261128-wi085-legacy-python-comparator",
       "20261128-wi085-closeout-validation",
       "20261128-wi085-focused-corrections",
-      "20261129-wi085-cursor-storage-boundary-corrections"
+      "20261129-wi085-cursor-storage-boundary-corrections",
+      "20261129-wi085-bootstrap-dashboard-corrections"
     ]
   },
   "created": "2026-11-27",
