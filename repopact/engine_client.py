@@ -973,7 +973,37 @@ def write_dashboard_canonically(root: Path, *, client: EngineClient | None = Non
     """Write the derived dashboard through the canonical Rust projection."""
     engine = client or EngineClient()
     response = engine.call("dashboard.write", root=root)
+    if response.get("ok") is not True:
+        error = response.get("error")
+        if isinstance(error, dict):
+            code = error.get("code", "engine.error")
+            message = error.get("message", "unknown engine error")
+            raise EngineSemanticError(f"Rust engine rejected dashboard.write: {code}: {message}")
+        raise EngineProtocolError("Rust engine dashboard.write response was not successful")
     result = response.get("result")
+    diagnostics = response.get("diagnostics")
+    result_diagnostics = result.get("diagnostics") if isinstance(result, dict) else None
+    errors_by_identity: dict[tuple[str, str], dict[str, Any]] = {}
+    for source in (diagnostics, result_diagnostics):
+        if not isinstance(source, list):
+            continue
+        for item in source:
+            if isinstance(item, dict) and item.get("severity") == "error":
+                identity = (
+                    str(item.get("code", "engine.error")),
+                    str(item.get("message", "unknown dashboard error")),
+                )
+                errors_by_identity.setdefault(identity, item)
+    errors = list(errors_by_identity.values())
+    if (isinstance(result, dict) and result.get("success") is False) or errors:
+        if errors:
+            details = "; ".join(
+                f"{item.get('code', 'engine.error')}: {item.get('message', 'unknown dashboard error')}"
+                for item in errors
+            )
+        else:
+            details = "engine reported success=false without an error diagnostic"
+        raise EngineSemanticError(f"Rust engine rejected dashboard.write: {details}")
     if not isinstance(result, dict) or result.get("path") != "audits/reports/dashboard.md":
         raise EngineProtocolError("Rust engine dashboard response omitted its canonical path")
 

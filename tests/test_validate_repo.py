@@ -1,12 +1,14 @@
 from __future__ import annotations
 
 import json
+import io
 import os
 import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
+from contextlib import redirect_stdout
 from unittest import mock
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
@@ -1202,6 +1204,8 @@ class RepositoryValidationTests(unittest.TestCase):
     def test_bootstrap_produces_valid_repo(self) -> None:
         target = self.temp_dir / "seeded"
         init_repo.bootstrap(target)
+        self.assertIn(init_repo.TRANSACTION_RUNTIME_IGNORE,
+                      (target / ".gitignore").read_text(encoding="utf-8").splitlines())
         self.assertTrue((target / "work" / "proposed").is_dir())
         readme = (target / "README.md").read_text(encoding="utf-8")
         self.assertIn("python -m repopact.verify_cli governance", readme)
@@ -1209,6 +1213,17 @@ class RepositoryValidationTests(unittest.TestCase):
         self.assertIn("after governed record or evidence changes", readme)
         self.assertNotIn("Run `repopact validate` to check", readme)
         self.assertEqual([], [p.message for p in validate(target)])
+
+    def test_bootstrap_appends_exact_runtime_ignore_without_replacing_existing_rules(self) -> None:
+        target = self.temp_dir / "seeded-existing-ignore"
+        target.mkdir()
+        original = b"# project rules\r\ncustom-output/\r\n"
+        (target / ".gitignore").write_bytes(original)
+        init_repo.bootstrap(target)
+        content = (target / ".gitignore").read_bytes()
+        self.assertTrue(content.startswith(original))
+        self.assertEqual(1, content.splitlines().count(
+            init_repo.TRANSACTION_RUNTIME_IGNORE.encode("ascii")))
 
     def test_bootstrap_uses_installed_tooling_instead_of_vendoring_modules(self) -> None:
         """A seeded repository contains state, while the package supplies tooling."""
@@ -1393,6 +1408,32 @@ class RepositoryValidationTests(unittest.TestCase):
             self.skipTest("git unavailable")
         self.assertTrue(any("evidence/runs/" in r for r in rep.gitignored),
                         f"expected an evidence record flagged as gitignored, got {rep.gitignored}")
+        self.assertTrue(rep.transaction_ignore_required)
+        output = io.StringIO()
+        with redirect_stdout(output):
+            adopt_repo._print_report(rep)
+        self.assertIn(init_repo.TRANSACTION_RUNTIME_IGNORE, output.getvalue())
+        self.assertIn("does not untrack files already in Git", output.getvalue())
+        self.assertEqual("runs/\n", (repo / ".gitignore").read_text(encoding="utf-8"))
+
+    def test_dashboard_writer_surfaces_tracked_runtime_block(self) -> None:
+        repo = self.temp_dir / "dashboard-tracked-runtime"
+        init_repo.bootstrap(repo)
+        try:
+            run = lambda *args: subprocess.run(
+                ["git", *args], cwd=repo, env=self.git_env(), check=True,
+                capture_output=True, text=True,
+            )
+            run("init")
+            run("add", "-f", "work/.repopact-transactions/ordinary-v1/repository.lock")
+        except (OSError, subprocess.CalledProcessError):
+            self.skipTest("git unavailable")
+
+        from repopact.engine_client import EngineSemanticError, write_dashboard_canonically
+        with self.assertRaises(EngineSemanticError) as caught:
+            write_dashboard_canonically(repo)
+        self.assertIn("dashboard.write-blocked", str(caught.exception))
+        self.assertIn("Git tracks content under reserved private runtime path", str(caught.exception))
 
     # --- ROG-014: explicit graph-enabled adoption ---------------------------
 
@@ -1628,6 +1669,8 @@ class RepositoryValidationTests(unittest.TestCase):
             run = lambda *a: subprocess.run(["git", *a], cwd=repo, env=self.git_env(), check=True, capture_output=True, text=True)
             run("init")
             run("-c", "user.email=t@t", "-c", "user.name=t", "add", "-A")
+            self.assertEqual([], run("ls-files", "--", "work/.repopact-transactions").stdout.splitlines())
+            self.assertEqual(0, run("check-ignore", "work/.repopact-transactions/ordinary-v1/repository.lock").returncode)
             run("-c", "user.email=t@t", "-c", "user.name=t", "commit", "-m", "seed")
         except (OSError, subprocess.CalledProcessError):
             self.skipTest("git unavailable")

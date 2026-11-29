@@ -17,6 +17,8 @@ verification contract is seeded independently (Decision 0043 / WI046).
 
 Everything it writes is created only if absent. Run with ``--dry-run`` to see the
 plan without touching the tree. The result is validated before it returns.
+Adoption does not edit an existing ``.gitignore``; the CLI reports the exact
+private transaction-store rule to add before staging or committing.
 """
 
 from __future__ import annotations
@@ -42,6 +44,7 @@ class Report:
         self.created: list[str] = []
         self.skipped: list[str] = []
         self.gitignored: list[str] = []  # created records an existing .gitignore would swallow (F-008)
+        self.transaction_ignore_required: bool = False
         # WI063 adoption/backfill/clean-clone checkpoint (ROG-014,
         # Decision 0051): graph bootstrap is opt-in and reported
         # distinctly from governance-adoption success. `graph_requested`
@@ -271,6 +274,7 @@ def adopt(
         engine.check_compatibility("validate", "dashboard.write")
     next_review = (today + timedelta(days=90)).isoformat()
     rep = Report(dry_run, client=engine)
+    rep.transaction_ignore_required = not init_repo.has_transaction_runtime_ignore_rule(target)
     if not dry_run:
         target.mkdir(parents=True, exist_ok=True)
 
@@ -466,6 +470,11 @@ def _print_report(rep: Report) -> None:
         for rel in sorted({f"!/{r.rsplit('/', 1)[0]}/" for r in rep.gitignored if "/" in r}):
             print(f"  {rel}")
         print("  (then re-include the files, e.g. `!/evidence/runs/*.json`).")
+    if rep.transaction_ignore_required:
+        verb = "Plan to add" if rep.dry_run else "Before staging or committing, add"
+        print(f"\n{verb} this exact private RepoPact runtime exclusion to `.gitignore`:")
+        print(f"  {init_repo.TRANSACTION_RUNTIME_IGNORE}")
+        print("RepoPact preserves an adopter's existing `.gitignore`; an ignore rule does not untrack files already in Git.")
     if rep.graph_requested:
         if rep.dry_run:
             print("\nGraph bootstrap requested (--graph): would run graph.build -> graph.verify -> "

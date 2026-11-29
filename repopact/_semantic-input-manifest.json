@@ -476,7 +476,7 @@
     },
     {
       "path": "repopact/adopt_repo.py",
-      "sha256": "e9da30809d9dcccbe8b2f69de4d23a17a172d895244d44ac9d72af0223385c6d"
+      "sha256": "302cc67dc27bac6833b63ed34e725cfe0ee721b2c0b21ea01cf03b734d5d5342"
     },
     {
       "path": "repopact/check_frozen_surface.py",
@@ -484,7 +484,7 @@
     },
     {
       "path": "repopact/cli.py",
-      "sha256": "fd3df08e8add83b6ddd94fd2ca22fb5ffc70f5c96d6e809dde21350dc9d94ea5"
+      "sha256": "7ea465e72df881f199ae778c9c3f53081275f649a4b05578725bb3140254ac35"
     },
     {
       "path": "repopact/confinement.py",
@@ -508,7 +508,7 @@
     },
     {
       "path": "repopact/engine_client.py",
-      "sha256": "4ea063b49e2dce316473ee299548fe713f179ce765b994ec3aa9bdbd2b2de9a6"
+      "sha256": "4deb06c918e0ec6d06416e9e2f385a1805224fcb7cfaa068fa13e65a7a484642"
     },
     {
       "path": "repopact/engine_session.py",
@@ -544,7 +544,7 @@
     },
     {
       "path": "repopact/init_repo.py",
-      "sha256": "56d9524b1ecc45aa3fb007587f5b3a777f2300c6698a04a87ad0c447dca38b20"
+      "sha256": "f0a12230c7a309a62007226e0d4fcb0184373106940b477ed9ec13cf8d56acec"
     },
     {
       "path": "repopact/legacy_validate.py",
@@ -1063,5 +1063,5 @@
       "sha256": "568ee233f91fcfc6afad4dfdb4fd6cbadd2761f0b795d91a089030c3b0b0bbb3"
     }
   ],
-  "semantic_identity": "repopact-semantic-v1:sha256:9db2413a12fc469f8980a798c3c2bb819a224c8bdb8eeea249439f90a367bac0"
+  "semantic_identity": "repopact-semantic-v1:sha256:0379220740f373631bece72e43424b5a7f6a74ec7e30dc8c73dc09b5aa9b628c"
 }

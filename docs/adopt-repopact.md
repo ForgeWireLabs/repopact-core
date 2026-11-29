@@ -27,6 +27,8 @@ Initialization validates the seeded repository before it returns. You now have a
 
 RepoPact tooling remains installed in the Python environment; the governed repository does not vendor a second copy of the implementation.
 
+Bootstrap also adds the exact `/work/.repopact-transactions/` rule to the new repository's `.gitignore` before the canonical dashboard writer creates its private recovery lock. This keeps `git add -A` from recording runtime state. When adopting an existing repository, RepoPact preserves its `.gitignore` and prints this scoped rule if it is missing; add it before staging or committing RepoPact's runtime files. An ignore rule does not remove paths that Git already tracks.
+
 ## 3. Make the governance yours
 
 Open `governance/invariants.json` and inspect the seeded invariant. Add or revise an invariant that matters for your project: a guarantee you do not want silently weakened.

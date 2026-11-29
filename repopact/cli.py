@@ -722,11 +722,11 @@ def main(argv: list[str] | None = None) -> int:
         return _rust_validate(root)
 
     if args.command == "dashboard":
-        from .engine_client import EngineError, EngineClient
+        from .engine_client import EngineError, write_dashboard_canonically
         try:
-            EngineClient().call("dashboard.write", root=root)
+            write_dashboard_canonically(root)
         except EngineError as exc:
-            print(f"Rust engine compatibility error: {exc}", file=sys.stderr)
+            print(f"Rust engine dashboard write failed: {exc}", file=sys.stderr)
             return 1
         print("Generated audits/reports/dashboard.md")
         return 0

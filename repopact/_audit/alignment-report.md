@@ -540,3 +540,22 @@
   validation, receipt, and rollback boundaries. The proof is process-level for
   a trusted local principal; it is not a power-loss guarantee or a defense
   against same-principal tampering.
+
+## 2026-11-28 bootstrap and dashboard integration correction
+
+- Greenfield bootstrap now adds the exact `/work/.repopact-transactions/`
+  exclusion before the canonical dashboard operation creates its private
+  lock. Existing ignore-file bytes and unrelated rules are preserved.
+- Brownfield adoption remains non-destructive and reports the exact rule to
+  add before staging or committing. Already-tracked runtime paths still block;
+  the adapter does not untrack them.
+- The Python dashboard wrapper and CLI now reject Rust domain-level failure
+  responses, preserve their diagnostics, and return nonzero instead of treating
+  an `ok: true` envelope as a successful write. Focused regressions exercise
+  the pending-transaction diagnostic and actual tracked-runtime guard.
+- The original partial WI085 CI capture remains incomplete and preserved. The
+  takeover defect reproduced and now passes its focused regression. The named
+  adoption test passed on the pinned candidate; its earlier generic wrapper
+  error had no captured raw engine response. The wrapper now preserves actual
+  domain diagnostics, covered with pending-state and tracked-state failures.
+  No full profile is claimed by this correction batch.

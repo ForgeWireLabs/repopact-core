@@ -5,7 +5,7 @@ import json
 import tempfile
 import unittest
 import subprocess
-from contextlib import redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
 from datetime import date
 from pathlib import Path
 from unittest import mock
@@ -14,6 +14,48 @@ from repopact import cli, engine_client, takeover, validate_repo
 
 
 class EngineClientContractTests(unittest.TestCase):
+    def test_dashboard_write_surfaces_pending_transaction_diagnostic(self) -> None:
+        diagnostic = {
+            "severity": "error",
+            "code": "dashboard.write-blocked",
+            "message": "ordinary mutation 'request-1' is pending; dashboard write is blocked until explicit recovery",
+        }
+        response = {
+            "ok": True,
+            "result": {"success": False, "diagnostics": [diagnostic]},
+            "diagnostics": [],
+        }
+        client = mock.Mock()
+        client.call.return_value = response
+        with tempfile.TemporaryDirectory() as temp:
+            with self.assertRaises(engine_client.EngineSemanticError) as caught:
+                engine_client.write_dashboard_canonically(Path(temp), client=client)
+        self.assertIn("dashboard.write-blocked", str(caught.exception))
+        self.assertIn("ordinary mutation 'request-1' is pending", str(caught.exception))
+
+    def test_dashboard_cli_returns_nonzero_for_pending_transaction(self) -> None:
+        diagnostic = {
+            "severity": "error",
+            "code": "dashboard.write-blocked",
+            "message": "ordinary mutation 'request-1' is pending; dashboard write is blocked until explicit recovery",
+        }
+        response = {
+            "ok": True,
+            "result": {"success": False, "diagnostics": [diagnostic]},
+            "diagnostics": [diagnostic],
+        }
+        with tempfile.TemporaryDirectory() as temp:
+            stdout = io.StringIO()
+            stderr = io.StringIO()
+            with mock.patch.object(engine_client, "EngineClient") as client_type:
+                client_type.return_value.call.return_value = response
+                with redirect_stdout(stdout), redirect_stderr(stderr):
+                    status = cli.main(["dashboard", "--root", temp])
+        self.assertEqual(1, status)
+        self.assertNotIn("Generated audits/reports/dashboard.md", stdout.getvalue())
+        self.assertIn("dashboard.write-blocked", stderr.getvalue())
+        self.assertIn("ordinary mutation 'request-1' is pending", stderr.getvalue())
+
     def test_inconsistent_canonical_validation_fails_closed(self) -> None:
         diagnostics = [{"severity": "error", "code": "invalid", "message": "bad"}]
         response = {

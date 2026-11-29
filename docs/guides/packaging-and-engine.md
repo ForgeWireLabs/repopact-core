@@ -56,6 +56,11 @@ inspect it with `repopact work mutation-status --request-key <key>`, and use
 recoverable pending transaction. Proposal requests continue to use their
 separate `--idempotency-key` and proposal-status receipt.
 
+The `dashboard` command also checks the canonical result, not only the engine
+transport envelope. If a pending transaction blocks the write, it reports the
+engine's diagnostic and exits nonzero; recover or resolve the reported state
+before retrying.
+
 This session contract uses engine protocol major 2. Major 1 used one JSON
 request per process and read stdin through EOF; major 2 uses newline-framed
 requests in one persistent process for handshake, admission, and operations.
