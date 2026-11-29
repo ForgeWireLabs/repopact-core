@@ -282,6 +282,11 @@ pub struct ApplyOptions {
     pub fail_after_operation: Option<usize>,
     pub external_drift_at: Option<usize>,
     pub external_drift_path: Option<String>,
+    /// Test seam that applies the selected write as an out-of-band edit before
+    /// its pre-write observation. The transaction must preserve that exact
+    /// future state because its operation checkpoint has not been armed.
+    #[doc(hidden)]
+    pub external_exact_after_at: Option<usize>,
     /// Test seam for a write between the initial stale check and preimage capture.
     pub external_drift_after_initial_check: Option<String>,
 }
@@ -969,6 +974,7 @@ pub fn mutation_status(root: impl AsRef<Path>, request_key: Option<&str>) -> Mut
             } else {
                 match journal.phase {
                     JournalPhase::Prepared => "prepared",
+                    JournalPhase::Ready => "ready",
                     JournalPhase::Applying => "applying",
                     JournalPhase::RollingBack => "rolling_back",
                 }
@@ -1717,6 +1723,22 @@ fn recover_journal(
     let cursor = journal.next_operation;
     let reachable_prefix = match journal.phase {
         JournalPhase::Prepared if cursor == 0 && current.entries == steps[0].entries => Some(0),
+        JournalPhase::Ready
+            if cursor <= operation_count && current.entries == steps[cursor].entries =>
+        {
+            Some(cursor)
+        }
+        // Version 1 used `applying(k)` for both the completed prefix and the
+        // subsequent intent checkpoint. Its authority is therefore narrowed
+        // to the known before-state; an old after-state remains preserved for
+        // operator review rather than being guessed as transaction-owned.
+        JournalPhase::Applying if journal.version == transaction_store::LEGACY_STORE_VERSION => {
+            if cursor <= operation_count && current.entries == steps[cursor].entries {
+                Some(cursor)
+            } else {
+                None
+            }
+        }
         JournalPhase::Applying if cursor < operation_count => {
             if current.entries == steps[cursor].entries {
                 Some(cursor)
@@ -1779,10 +1801,11 @@ fn recover_journal(
         return persist_journal_receipt(store, &journal, result);
     }
     journal.phase = JournalPhase::RollingBack;
+    journal.version = transaction_store::STORE_VERSION;
     while remaining > 0 {
         let index = remaining - 1;
         journal.next_operation = index;
-        if let Err(error) = store.write_journal(&journal, false) {
+        if let Err(error) = persist_journal_checkpoint(store, &journal) {
             result.transaction_outcome = "recovery_required".to_owned();
             result.diagnostics.push(MutationDiagnostic::error(
                 "mutation.recovery-required",
@@ -1873,6 +1896,20 @@ fn persist_journal_receipt(
         });
     }
     result
+}
+
+fn persist_journal_checkpoint(
+    store: &OrdinaryTransactionStore,
+    journal: &OrdinaryJournal,
+) -> Result<(), String> {
+    store.write_journal(journal, false)?;
+    match store.load_journal()? {
+        Some(persisted) if persisted == *journal => Ok(()),
+        Some(_) => {
+            Err("transaction checkpoint read-back did not match the exact payload".to_owned())
+        }
+        None => Err("transaction checkpoint is missing after publication".to_owned()),
+    }
 }
 
 fn durable_failure_with_rollback(
@@ -3547,20 +3584,9 @@ pub fn apply(plan: &MutationPlan, options: &ApplyOptions) -> MutationResult {
         .collect::<BTreeMap<_, _>>();
     let mut undo = Vec::<UndoRecord>::new();
     for (index, operation) in plan.file_operations.iter().enumerate() {
-        journal.phase = JournalPhase::Applying;
-        journal.next_operation = index;
-        if let Err(error) = store.write_journal(&journal, false) {
-            return durable_failure_with_rollback(
-                &repository,
-                undo,
-                result,
-                format!("unable to persist operation {index} checkpoint: {error}"),
-                None,
-                &store,
-                &mut journal,
-            );
-        }
         if index > 0 {
+            // The prior ready-prefix checkpoint is durable here, while the
+            // next operation has not yet been armed.
             pause_at_test_phase("between_writes");
         }
         if options.external_drift_at == Some(index) {
@@ -3580,6 +3606,19 @@ pub fn apply(plan: &MutationPlan, options: &ApplyOptions) -> MutationResult {
                         &mut journal,
                     );
                 }
+            }
+        }
+        if options.external_exact_after_at == Some(index) {
+            if let Err(error) = apply_operation(repository.root(), operation) {
+                return durable_failure_with_rollback(
+                    &repository,
+                    undo,
+                    result,
+                    format!("unable to inject exact external after-state before operation {index}: {error}"),
+                    None,
+                    &store,
+                    &mut journal,
+                );
             }
         }
         let operation_roots = match checked_operation_roots(operation, &repository) {
@@ -3646,6 +3685,59 @@ pub fn apply(plan: &MutationPlan, options: &ApplyOptions) -> MutationResult {
                 );
             }
         };
+
+        let prior_checkpoint = journal.clone();
+        let mut applying_checkpoint = journal.clone();
+        applying_checkpoint.phase = JournalPhase::Applying;
+        applying_checkpoint.next_operation = index;
+        if let Err(error) = persist_journal_checkpoint(&store, &applying_checkpoint) {
+            // The operation has not been called. If the intent checkpoint
+            // reached disk despite an uncertain response, narrow it back to
+            // the prior completed prefix before any earlier owned operation
+            // can be reversed.
+            match store.load_journal() {
+                Ok(Some(persisted)) if persisted == applying_checkpoint => {
+                    pause_at_test_phase("after_applying_checkpoint_error_before_narrowing");
+                    if let Err(narrow_error) = persist_journal_checkpoint(&store, &prior_checkpoint)
+                    {
+                        result.transaction_outcome = "recovery_required".to_owned();
+                        result.diagnostics.push(MutationDiagnostic::error(
+                            "mutation.recovery-required",
+                            format!("operation {index} was not issued; intent checkpoint publication was uncertain and the durable journal could not be narrowed ({error}; {narrow_error}); no governed path was changed by this operation"),
+                        ));
+                        return result;
+                    }
+                }
+                Ok(Some(persisted)) if persisted == prior_checkpoint => {}
+                verification => {
+                    result.transaction_outcome = "recovery_required".to_owned();
+                    let detail = match verification {
+                        Ok(Some(_)) => "a different durable checkpoint is present".to_owned(),
+                        Ok(None) => "the durable journal is missing".to_owned(),
+                        Err(verify_error) => {
+                            format!("durable checkpoint read-back failed: {verify_error}")
+                        }
+                    };
+                    result.diagnostics.push(MutationDiagnostic::error(
+                        "mutation.recovery-required",
+                        format!("operation {index} was not issued; intent checkpoint publication was uncertain ({error}; {detail}); the journal was preserved"),
+                    ));
+                    return result;
+                }
+            }
+            journal = prior_checkpoint;
+            return durable_failure_with_rollback(
+                &repository,
+                undo,
+                result,
+                format!("unable to persist operation {index} checkpoint; the operation was not issued: {error}"),
+                None,
+                &store,
+                &mut journal,
+            );
+        }
+        journal = applying_checkpoint;
+        pause_at_test_phase("after_apply_checkpoint_before_syscall");
         let apply_result = apply_operation(repository.root(), operation);
         let after = match capture_preimages(&repository, &operation_roots) {
             Ok(after) => after,
@@ -3683,6 +3775,7 @@ pub fn apply(plan: &MutationPlan, options: &ApplyOptions) -> MutationResult {
                 &mut journal,
             );
         }
+        pause_at_test_phase("after_apply_before_completion_checkpoint");
         let changed = after.entries != before.entries;
         if changed {
             undo.push(UndoRecord {
@@ -3707,8 +3800,9 @@ pub fn apply(plan: &MutationPlan, options: &ApplyOptions) -> MutationResult {
                 *state = observed;
             }
         }
+        journal.phase = JournalPhase::Ready;
         journal.next_operation = index + 1;
-        if let Err(error) = store.write_journal(&journal, false) {
+        if let Err(error) = persist_journal_checkpoint(&store, &journal) {
             return durable_failure_with_rollback(
                 &repository,
                 undo,
@@ -5458,6 +5552,34 @@ mod tests {
         fail_after: Option<&str>,
         alternate_temp: Option<&Path>,
     ) -> std::process::Child {
+        spawn_paused_child_at_with_checkpoint_failure(
+            root,
+            key,
+            phase,
+            mode,
+            fail_after,
+            alternate_temp,
+            false,
+        )
+    }
+
+    fn spawn_checkpoint_failure_child_at(
+        root: &Path,
+        key: &str,
+        phase: &str,
+    ) -> std::process::Child {
+        spawn_paused_child_at_with_checkpoint_failure(root, key, phase, "apply", None, None, true)
+    }
+
+    fn spawn_paused_child_at_with_checkpoint_failure(
+        root: &Path,
+        key: &str,
+        phase: &str,
+        mode: &str,
+        fail_after: Option<&str>,
+        alternate_temp: Option<&Path>,
+        fail_applying_checkpoint_after_publish: bool,
+    ) -> std::process::Child {
         let mut command = Command::new(std::env::current_exe().unwrap());
         command
             .arg("--exact")
@@ -5472,6 +5594,11 @@ mod tests {
             .stderr(Stdio::inherit());
         if let Some(index) = fail_after {
             command.env("REPOPACT_MUTATION_CHILD_FAIL_AFTER", index);
+        }
+        if fail_applying_checkpoint_after_publish {
+            command.env("REPOPACT_TEST_FAIL_APPLYING_CHECKPOINT_AFTER_PUBLISH", "1");
+        } else {
+            command.env_remove("REPOPACT_TEST_FAIL_APPLYING_CHECKPOINT_AFTER_PUBLISH");
         }
         if let Some(path) = alternate_temp {
             command
@@ -5612,6 +5739,8 @@ mod tests {
             ("before_prepare", None),
             ("after_prepare_before_write", None),
             ("between_writes", None),
+            ("after_apply_checkpoint_before_syscall", None),
+            ("after_apply_before_completion_checkpoint", None),
             ("after_last_write_before_validation", None),
             ("after_validation_before_terminal_receipt", None),
             ("after_terminal_receipt_before_journal_cleanup", None),
@@ -5678,10 +5807,10 @@ mod tests {
                 );
                 assert_eq!(status.active_request_key.as_deref(), Some(key.as_str()));
                 let recovered = recover_mutation(&root, Some(&key));
-                let expected_outcome = if phase == "after_prepare_before_write" {
-                    "not_applied"
-                } else {
-                    "rolled_back"
+                let expected_outcome = match phase {
+                    "after_prepare_before_write" => "not_applied",
+                    "after_apply_checkpoint_before_syscall" => "rejected",
+                    _ => "rolled_back",
                 };
                 assert_eq!(
                     recovered.transaction_outcome, expected_outcome,
@@ -5689,7 +5818,13 @@ mod tests {
                     recovered.diagnostics
                 );
                 assert!(!recovered.success);
-                assert_eq!(recovered.rolled_back, phase != "after_prepare_before_write");
+                assert_eq!(
+                    recovered.rolled_back,
+                    !matches!(
+                        phase,
+                        "after_prepare_before_write" | "after_apply_checkpoint_before_syscall"
+                    )
+                );
                 assert_eq!(capture_preimages(&repository, &roots).unwrap(), before);
                 let replay = recover_mutation(&root, Some(&key));
                 assert!(replay.replayed, "recovery receipt must be idempotent");
@@ -5697,6 +5832,97 @@ mod tests {
             }
             let _ = fs::remove_dir_all(root);
         }
+    }
+
+    #[test]
+    fn existing_create_fixture_reports_compact_journal_storage_observation() {
+        let (root, _) = fixture();
+        let key = format!("storage-observation-{}", std::process::id());
+        let mut child = spawn_paused_child_at(
+            &root,
+            &key,
+            "after_prepare_before_write",
+            "apply",
+            None,
+            None,
+        );
+        let journal_path = root.join("work/.repopact-transactions/ordinary-v1/journal.json");
+        let journal_bytes = fs::read(&journal_path).unwrap();
+        let value: Value = serde_json::from_slice(&journal_bytes).unwrap();
+        let payload = value.get("payload").unwrap();
+        let operation_count = payload["operations"].as_array().unwrap().len();
+        let raw_snapshot_bytes = ["before", "projected_after"]
+            .into_iter()
+            .flat_map(|name| {
+                payload[name]["entries"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .filter_map(|entry| entry["bytes_hex"].as_str())
+                    .map(|bytes_hex| bytes_hex.len() / 2)
+                    .collect::<Vec<_>>()
+            })
+            .sum::<usize>();
+        assert_eq!(operation_count, 3);
+        assert!(journal_bytes.len() as u64 <= transaction_store::MAX_JOURNAL_BYTES);
+        assert!(journal_bytes.len() >= raw_snapshot_bytes);
+        eprintln!(
+            "WI085_STORAGE_OBSERVATION os={} operations={} journal_json_bytes={} raw_before_plus_projected_file_bytes={} journal_bytes_over_raw_snapshots={}",
+            std::env::consts::OS,
+            operation_count,
+            journal_bytes.len(),
+            raw_snapshot_bytes,
+            journal_bytes.len() - raw_snapshot_bytes
+        );
+        child.kill().unwrap();
+        let _ = child.wait();
+        fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    fn uncertain_apply_checkpoint_is_narrowed_before_preserving_an_external_future_state() {
+        let (root, _) = fixture();
+        let key = format!("uncertain-apply-checkpoint-{}", std::process::id());
+        let mut child = spawn_checkpoint_failure_child_at(
+            &root,
+            &key,
+            "after_applying_checkpoint_error_before_narrowing",
+        );
+        let store = transaction_store::OrdinaryTransactionStore::open(&root).unwrap();
+        let journal = store.load_journal().unwrap().unwrap();
+        assert_eq!(journal.phase, JournalPhase::Applying);
+        assert_eq!(journal.next_operation, 0);
+        let (path, content) = match &journal.operations[0] {
+            PathOperation::Write { path, content } => (path.clone(), content.clone()),
+            PathOperation::Move { .. } => panic!("create operation zero should be a write"),
+        };
+        let external_path = root.join(&path);
+        fs::create_dir_all(external_path.parent().unwrap()).unwrap();
+        fs::write(&external_path, &content).unwrap();
+
+        child
+            .stdin
+            .as_mut()
+            .unwrap()
+            .write_all(b"continue")
+            .unwrap();
+        assert!(child.wait().unwrap().success());
+
+        let narrowed = store.load_journal().unwrap().unwrap();
+        assert_eq!(narrowed.phase, JournalPhase::Prepared);
+        assert_eq!(narrowed.next_operation, 0);
+        assert_eq!(fs::read(&external_path).unwrap(), content.as_bytes());
+        let journal_path = store.anchor().join("journal.json");
+        let journal_bytes = fs::read(&journal_path).unwrap();
+        let recovered = recover_mutation(&root, Some(&key));
+        assert_eq!(
+            recovered.transaction_outcome, "recovery_required",
+            "{recovered:?}"
+        );
+        assert!(!recovered.rolled_back);
+        assert_eq!(fs::read(&external_path).unwrap(), content.as_bytes());
+        assert_eq!(fs::read(&journal_path).unwrap(), journal_bytes);
+        fs::remove_dir_all(root).unwrap();
     }
 
     #[test]
@@ -5748,6 +5974,169 @@ mod tests {
                 assert_eq!(fs::read_to_string(path).unwrap(), content);
             }
             assert_eq!(fs::read(&journal_path).unwrap(), journal_bytes);
+            let _ = fs::remove_dir_all(root);
+        }
+    }
+
+    #[test]
+    fn ready_prefix_rejects_only_the_immediately_next_external_write() {
+        let (root, _) = fixture();
+        let key = format!("ready-prefix-future-{}", std::process::id());
+        terminate_mutation_child_at(&root, &key, "between_writes", None);
+        let store = transaction_store::OrdinaryTransactionStore::open(&root).unwrap();
+        let journal = store
+            .load_journal()
+            .unwrap()
+            .expect("child stopped after operation zero completion");
+        assert_eq!(journal.phase, JournalPhase::Ready);
+        assert_eq!(journal.next_operation, 1);
+        assert_eq!(journal.operations.len(), 3);
+
+        let PathOperation::Write {
+            path: next_path,
+            content: next_content,
+        } = &journal.operations[1]
+        else {
+            panic!("create work item should have a write as operation one");
+        };
+        let next_absolute = root.join(next_path);
+        fs::create_dir_all(next_absolute.parent().unwrap()).unwrap();
+        fs::write(&next_absolute, next_content).unwrap();
+
+        let PathOperation::Write {
+            path: completed_path,
+            content: completed_content,
+        } = &journal.operations[0]
+        else {
+            panic!("create work item should have a write as operation zero");
+        };
+        assert_eq!(
+            fs::read(root.join(completed_path)).unwrap(),
+            completed_content.as_bytes()
+        );
+
+        let journal_path = store.anchor().join("journal.json");
+        let journal_bytes = fs::read(&journal_path).unwrap();
+        let recovered = recover_mutation(&root, Some(&key));
+        assert_eq!(
+            recovered.transaction_outcome, "recovery_required",
+            "ready prefix cannot authorize operation one: {recovered:?}"
+        );
+        assert!(!recovered.success);
+        assert_eq!(fs::read(&next_absolute).unwrap(), next_content.as_bytes());
+        assert_eq!(fs::read(&journal_path).unwrap(), journal_bytes);
+        let _ = fs::remove_dir_all(root);
+    }
+
+    #[test]
+    fn legacy_applying_cursor_recovers_only_its_known_before_state() {
+        for external_after in [false, true] {
+            let (root, _) = fixture();
+            let key = format!(
+                "legacy-applying-before-{}-{}",
+                external_after,
+                std::process::id()
+            );
+            terminate_mutation_child_at(&root, &key, "between_writes", None);
+            let store = transaction_store::OrdinaryTransactionStore::open(&root).unwrap();
+            let mut journal = store.load_journal().unwrap().unwrap();
+            assert_eq!(journal.phase, JournalPhase::Ready);
+            assert_eq!(journal.next_operation, 1);
+            journal.version = transaction_store::LEGACY_STORE_VERSION;
+            journal.phase = JournalPhase::Applying;
+
+            let (path, content) = match &journal.operations[1] {
+                PathOperation::Write { path, content } => (path.clone(), content.clone()),
+                PathOperation::Move { .. } => {
+                    panic!("create work item should have a write as operation one")
+                }
+            };
+            if external_after {
+                let absolute = root.join(&path);
+                fs::create_dir_all(absolute.parent().unwrap()).unwrap();
+                fs::write(&absolute, &content).unwrap();
+            }
+
+            let payload = serde_json::to_vec(&journal).unwrap();
+            let envelope = transaction_store::Envelope {
+                payload: journal,
+                sha256: transaction_store::digest_hex(Sha256::digest(&payload)),
+            };
+            let journal_path = store.anchor().join("journal.json");
+            fs::write(&journal_path, serde_json::to_vec(&envelope).unwrap()).unwrap();
+            let legacy_bytes = fs::read(&journal_path).unwrap();
+            assert!(store.load_journal().unwrap().is_some());
+
+            let recovered = recover_mutation(&root, Some(&key));
+            if external_after {
+                assert_eq!(
+                    recovered.transaction_outcome, "recovery_required",
+                    "legacy cursor cannot authorize an ambiguous after-state: {recovered:?}"
+                );
+                assert!(!recovered.rolled_back);
+                assert_eq!(fs::read(root.join(&path)).unwrap(), content.as_bytes());
+                assert_eq!(fs::read(&journal_path).unwrap(), legacy_bytes);
+            } else {
+                assert_eq!(
+                    recovered.transaction_outcome, "rolled_back",
+                    "{recovered:?}"
+                );
+                assert!(recovered.rolled_back);
+                assert!(!root.join(&path).exists());
+            }
+            let _ = fs::remove_dir_all(root);
+        }
+    }
+
+    #[test]
+    fn in_process_exact_external_after_states_are_never_reversed_before_issue() {
+        for index in [0, 1] {
+            let (root, snapshot) = fixture();
+            let request_plan = plan(
+                &snapshot,
+                MutationRequest::create_work_item(create_request(
+                    &format!("External Exact After {index}"),
+                    "2026-11-28",
+                )),
+            )
+            .with_mutation_key(format!(
+                "exact-after-preissue-{index}-{}",
+                std::process::id()
+            ));
+            let result = request_plan.apply_with_options(&ApplyOptions {
+                external_exact_after_at: Some(index),
+                ..ApplyOptions::default()
+            });
+            assert!(!result.success, "{result:?}");
+            assert!(!result.rolled_back, "{result:?}");
+            assert_eq!(
+                result.transaction_outcome, "recovery_required",
+                "{result:?}"
+            );
+
+            let operation = &request_plan.file_operations[index];
+            let PathOperation::Write { path, content } = operation else {
+                panic!("create work item operations are writes");
+            };
+            assert_eq!(
+                fs::read(root.join(path)).unwrap(),
+                content.as_bytes(),
+                "operation {index} was never issued and its exact external after-state must survive"
+            );
+            let journal = transaction_store::OrdinaryTransactionStore::open(&root)
+                .unwrap()
+                .load_journal()
+                .unwrap()
+                .expect("ambiguous exact external state preserves the journal");
+            assert_eq!(
+                journal.phase,
+                if index == 0 {
+                    JournalPhase::Prepared
+                } else {
+                    JournalPhase::Ready
+                }
+            );
+            assert_eq!(journal.next_operation, index);
             let _ = fs::remove_dir_all(root);
         }
     }
@@ -6102,6 +6491,138 @@ mod tests {
         let _ = fs::remove_dir_all(alternate_temp);
     }
 
+    #[cfg(unix)]
+    #[test]
+    fn unsafe_unix_legacy_proposal_parent_is_preserved_without_permission_repair() {
+        use std::os::unix::fs::PermissionsExt;
+
+        let (root, _) = fixture();
+        let parent = root.join("work/.repopact-transactions");
+        fs::create_dir_all(&parent).unwrap();
+        let marker = parent.join("legacy-proposal-marker.json");
+        fs::write(&marker, b"preserve prior proposal state exactly").unwrap();
+        fs::set_permissions(&parent, fs::Permissions::from_mode(0o770)).unwrap();
+        let original_mode = fs::metadata(&parent).unwrap().permissions().mode() & 0o777;
+
+        let ordinary_error = transaction_store::OrdinaryTransactionStore::open(&root)
+            .err()
+            .expect("ordinary store must reject a writable legacy parent");
+        assert!(
+            ordinary_error.contains("unsafe permissions"),
+            "{ordinary_error}"
+        );
+        let proposal_error = transaction_store::ensure_proposal_anchor(&root)
+            .expect_err("proposal store must reject a writable legacy parent");
+        assert!(
+            proposal_error.contains("unsafe permissions"),
+            "{proposal_error}"
+        );
+        assert!(
+            !parent.join("ordinary-v1").exists(),
+            "the unsafe parent must not receive a new ordinary store"
+        );
+        assert_eq!(
+            fs::metadata(&parent).unwrap().permissions().mode() & 0o777,
+            original_mode,
+            "the existing parent mode must remain unchanged"
+        );
+        assert_eq!(
+            fs::read(marker).unwrap(),
+            b"preserve prior proposal state exactly"
+        );
+        fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    fn tracked_reserved_runtime_state_blocks_storage_and_is_reported_by_validation() {
+        let (root, _) = fixture();
+        assert!(
+            transaction_store::ensure_runtime_state_untracked(&root).is_ok(),
+            "a supported non-Git working copy remains valid"
+        );
+        let parent = root.join("work/.repopact-transactions");
+        fs::create_dir_all(&parent).unwrap();
+        let marker = parent.join("AGENTS.md");
+        fs::write(&marker, b"governed content must not be hidden").unwrap();
+        let init = Command::new("git")
+            .args(["init", "--quiet"])
+            .current_dir(&root)
+            .output()
+            .expect("initialize a disposable Git fixture");
+        assert!(
+            init.status.success(),
+            "{}",
+            String::from_utf8_lossy(&init.stderr)
+        );
+        assert!(
+            transaction_store::ensure_runtime_state_untracked(&root).is_ok(),
+            "an ordinary clean Git working copy remains valid"
+        );
+        let add = Command::new("git")
+            .args(["add", "-f", "--", "work/.repopact-transactions/AGENTS.md"])
+            .current_dir(&root)
+            .output()
+            .expect("stage the tracked reserved-path fixture");
+        assert!(
+            add.status.success(),
+            "{}",
+            String::from_utf8_lossy(&add.stderr)
+        );
+
+        let report = repopact_validation::validate(&root);
+        assert!(
+            report.diagnostics.iter().any(|diagnostic| {
+                diagnostic.code == "validation.transaction-runtime-tracked"
+                    && diagnostic.path.as_deref() == Some("work/.repopact-transactions/AGENTS.md")
+            }),
+            "tracked governed content must produce a blocking validation diagnostic"
+        );
+        let storage_error = transaction_store::OrdinaryTransactionStore::open(&root)
+            .err()
+            .expect("tracked reserved content must prevent private-store use");
+        assert!(
+            storage_error.contains("Git tracks content"),
+            "{storage_error}"
+        );
+        let proposal_error = transaction_store::ensure_proposal_anchor(&root)
+            .expect_err("tracked reserved content must prevent proposal-store use");
+        assert!(
+            proposal_error.contains("Git tracks content"),
+            "{proposal_error}"
+        );
+        assert!(
+            !parent.join("ordinary-v1").exists(),
+            "the reserved tracked directory must not be used as private runtime storage"
+        );
+        assert_eq!(
+            fs::read(marker).unwrap(),
+            b"governed content must not be hidden"
+        );
+        fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    fn git_tracking_discovery_failure_fails_closed_before_storage_creation() {
+        let (root, _) = fixture();
+        fs::write(root.join(".git"), b"invalid worktree metadata\n").unwrap();
+        let error = transaction_store::OrdinaryTransactionStore::open(&root)
+            .err()
+            .expect("invalid present Git metadata must not be treated as non-Git");
+        assert!(
+            error.contains(
+                "unable to determine whether reserved transaction runtime paths are tracked"
+            ),
+            "{error}"
+        );
+        assert!(
+            !root
+                .join("work/.repopact-transactions/ordinary-v1")
+                .exists(),
+            "unknown tracking state must not create the private anchor"
+        );
+        fs::remove_dir_all(root).unwrap();
+    }
+
     #[cfg(windows)]
     #[test]
     fn native_windows_acl_check_preserves_an_unsafe_legacy_proposal_anchor() {
@@ -6190,6 +6711,41 @@ mod tests {
             .iter()
             .any(|item| item.code == "mutation.request-key-conflict"));
         assert_eq!(fs::read_dir(root.join("work/active")).unwrap().count(), 2);
+        fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    fn legacy_v1_terminal_receipt_remains_replayable_after_cursor_upgrade() {
+        let (root, snapshot) = fixture();
+        let key = format!("legacy-receipt-{}", std::process::id());
+        let request_plan = plan(
+            &snapshot,
+            MutationRequest::create_work_item(create_request(
+                "Legacy Receipt Replay",
+                "2026-11-28",
+            )),
+        )
+        .with_mutation_key(key.clone());
+        assert!(request_plan.apply().success);
+
+        let store = transaction_store::OrdinaryTransactionStore::open(&root).unwrap();
+        let mut receipt = store.load_receipt(&key).unwrap().unwrap();
+        receipt.version = transaction_store::LEGACY_STORE_VERSION;
+        let payload = serde_json::to_vec(&receipt).unwrap();
+        let envelope = transaction_store::Envelope {
+            payload: receipt,
+            sha256: transaction_store::digest_hex(Sha256::digest(&payload)),
+        };
+        let receipt_path = store.anchor().join("receipts").join(format!(
+            "{}.json",
+            hex_digest(Sha256::digest(key.as_bytes()))
+        ));
+        fs::write(receipt_path, serde_json::to_vec(&envelope).unwrap()).unwrap();
+
+        let replay = request_plan.apply();
+        assert!(replay.success, "{replay:?}");
+        assert!(replay.replayed, "{replay:?}");
+        assert_eq!(replay.transaction_outcome, "replayed");
         fs::remove_dir_all(root).unwrap();
     }
 

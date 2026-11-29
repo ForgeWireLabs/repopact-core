@@ -89,13 +89,14 @@
       "kind": "manual",
       "source_paths": [
         "rust/crates/repopact-mutation/src/lib.rs",
-        "rust/crates/repopact-mutation/src/transaction_store.rs"
+        "rust/crates/repopact-mutation/src/transaction_store.rs",
+        "rust/crates/repopact-validation/src/lib.rs"
       ],
       "documentation_paths": [
         "docs/guides/governance-recovery.md",
         "docs/guides/mutation-recovery.md"
       ],
-      "description": "The recovery guides explain plan-fact reconciliation, path containment, hard-link and reparse rejection, exact rollback confirmation, and explicit process-interruption recovery for ordinary mutations.",
+      "description": "The recovery guides explain exact ready-prefix and in-flight cursor authority, checked rollback, path containment, private storage boundaries, tracked runtime-state rejection, and the limits of explicit process-interruption recovery for ordinary mutations.",
       "snapshot": {
         "source_digest": "cd47976ef0cac1a3102a9a30ee95061ae7a1f29b4697b30de7c215d3dd3ee66d",
         "documentation_digest": "be079274543364d7331a3e52322adc185de0731e8a4e1155ba470f67b99a9b4a"

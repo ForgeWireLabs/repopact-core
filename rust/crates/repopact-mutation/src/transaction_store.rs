@@ -10,7 +10,7 @@ use std::path::{Component, Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use repopact_repository::path_string;
+use repopact_repository::{path_string, Repository};
 use repopact_types::RepositoryIdentity;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -18,7 +18,8 @@ use sha2::{Digest, Sha256};
 
 use crate::{MutationRequest, MutationResult, PathOperation, PreimageEntry, Preimages};
 
-pub(super) const STORE_VERSION: u32 = 1;
+pub(super) const STORE_VERSION: u32 = 2;
+pub(super) const LEGACY_STORE_VERSION: u32 = 1;
 pub(super) const MAX_RECEIPTS: usize = 1024;
 pub(super) const MAX_PREIMAGE_BYTES: u64 = 64 * 1024 * 1024;
 pub(super) const MAX_JOURNAL_BYTES: u64 = 256 * 1024 * 1024;
@@ -36,6 +37,7 @@ static TEMPORARY_COUNTER: AtomicU64 = AtomicU64::new(TEMPORARY_COUNTER_START);
 #[serde(rename_all = "snake_case")]
 pub(super) enum Phase {
     Prepared,
+    Ready,
     Applying,
     RollingBack,
 }
@@ -223,6 +225,7 @@ impl OrdinaryTransactionStore {
     pub(super) fn open(root: &Path) -> Result<Self, String> {
         let canonical_root = fs::canonicalize(root)
             .map_err(|error| format!("canonicalize transaction repository root: {error}"))?;
+        ensure_runtime_state_untracked(&canonical_root)?;
         let root_metadata = fs::symlink_metadata(&canonical_root)
             .map_err(|error| format!("inspect transaction repository root: {error}"))?;
         if !root_metadata.is_dir() || is_reparse_point(&root_metadata) {
@@ -244,11 +247,11 @@ impl OrdinaryTransactionStore {
     pub(super) fn open_read_only(root: &Path) -> Result<Option<Self>, String> {
         let canonical_root = fs::canonicalize(root)
             .map_err(|error| format!("canonicalize transaction repository root: {error}"))?;
+        ensure_runtime_state_untracked(&canonical_root)?;
         let anchor = canonical_root.join(ANCHOR.replace('/', std::path::MAIN_SEPARATOR_STR));
         if !validate_anchor_chain(&canonical_root)? {
             return Ok(None);
         }
-        #[cfg(windows)]
         check_private_directory(&canonical_root.join("work/.repopact-transactions"))?;
         check_private_directory(&anchor)?;
         let receipts_path = anchor.join(RECEIPTS_DIR);
@@ -429,7 +432,7 @@ impl OrdinaryTransactionStore {
         if envelope.sha256 != digest_hex(Sha256::digest(&encoded)) {
             return Err("transaction journal integrity digest does not match".to_owned());
         }
-        if envelope.payload.version != STORE_VERSION {
+        if !supported_store_version(envelope.payload.version) {
             return Err("transaction journal version is unsupported".to_owned());
         }
         if envelope.payload.repository_identity.root != path_string(&self.root)
@@ -463,11 +466,23 @@ impl OrdinaryTransactionStore {
         }
         let _ = envelope.payload.before.to_live()?;
         let _ = envelope.payload.projected_after.to_live()?;
-        if envelope.payload.step_sha256.len() != envelope.payload.operations.len() + 1
-            || envelope.payload.next_operation > envelope.payload.operations.len()
-            || (envelope.payload.phase == Phase::Prepared && envelope.payload.next_operation != 0)
-            || (envelope.payload.phase == Phase::RollingBack
-                && envelope.payload.next_operation >= envelope.payload.operations.len())
+        let operation_count = envelope.payload.operations.len();
+        let cursor = envelope.payload.next_operation;
+        let phase_is_invalid = match envelope.payload.phase {
+            Phase::Prepared => cursor != 0,
+            Phase::Ready => envelope.payload.version < STORE_VERSION || cursor > operation_count,
+            Phase::Applying => {
+                if envelope.payload.version == LEGACY_STORE_VERSION {
+                    cursor > operation_count
+                } else {
+                    cursor >= operation_count
+                }
+            }
+            Phase::RollingBack => cursor >= operation_count,
+        };
+        if envelope.payload.step_sha256.len() != operation_count + 1
+            || cursor > operation_count
+            || phase_is_invalid
         {
             return Err("transaction journal sequence is inconsistent".to_owned());
         }
@@ -489,7 +504,15 @@ impl OrdinaryTransactionStore {
         if bytes.len() as u64 > MAX_JOURNAL_BYTES {
             return Err("transaction journal exceeds the 256 MiB limit".to_owned());
         }
-        atomic_write(&self.journal_path, &bytes, !create)
+        atomic_write(&self.journal_path, &bytes, !create)?;
+        #[cfg(test)]
+        if journal.phase == Phase::Applying
+            && std::env::var("REPOPACT_TEST_FAIL_APPLYING_CHECKPOINT_AFTER_PUBLISH").as_deref()
+                == Ok("1")
+        {
+            return Err("injected applying checkpoint error after publication".to_owned());
+        }
+        Ok(())
     }
 
     pub(super) fn delete_journal(&self) -> Result<(), String> {
@@ -526,7 +549,7 @@ impl OrdinaryTransactionStore {
         let payload = serde_json::to_vec(&envelope.payload)
             .map_err(|error| format!("verify terminal receipt: {error}"))?;
         if envelope.sha256 != digest_hex(Sha256::digest(&payload))
-            || envelope.payload.version != STORE_VERSION
+            || !supported_store_version(envelope.payload.version)
             || envelope.payload.request_key != key
         {
             return Err("terminal receipt integrity or identity check failed".to_owned());
@@ -637,7 +660,7 @@ impl OrdinaryTransactionStore {
             let payload = serde_json::to_vec(&envelope.payload)
                 .map_err(|error| format!("verify terminal receipt: {error}"))?;
             if envelope.sha256 != digest_hex(Sha256::digest(&payload))
-                || envelope.payload.version != STORE_VERSION
+                || !supported_store_version(envelope.payload.version)
                 || self.receipt_path(&envelope.payload.request_key) != entry.path()
                 || envelope.payload.repository_identity.root != path_string(&self.root)
                 || envelope.payload.native_root != NativeRootIdentity::capture(&self.root)?
@@ -731,14 +754,80 @@ pub(super) fn validate_key(key: &str) -> Result<(), String> {
     Ok(())
 }
 
+pub(super) fn ensure_runtime_state_untracked(root: &Path) -> Result<(), String> {
+    const RESERVED_PATH: &[u8] = b"work/.repopact-transactions";
+    match fs::symlink_metadata(root.join(".git")) {
+        Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(()),
+        Err(error) => return Err(format!("inspect repository Git metadata: {error}")),
+        Ok(_) => {}
+    }
+    let repository = Repository::open(root);
+    let output = repository
+        .git_query(
+            &[
+                "ls-files",
+                "--cached",
+                "-z",
+                "--",
+                "work/.repopact-transactions",
+            ],
+            "tracked-transaction-runtime-state",
+        )
+        .map_err(|error| {
+            format!("unable to determine tracked transaction runtime paths: {error}")
+        })?;
+    if !output.status.success() {
+        let detail = String::from_utf8_lossy(&output.stderr);
+        return Err(format!(
+            "unable to determine whether reserved transaction runtime paths are tracked (git ls-files exited {}): {}; mutation storage was not created or used",
+            output.status,
+            detail.trim()
+        ));
+    }
+    if output
+        .stdout
+        .split(|byte| *byte == 0)
+        .any(|path| is_reserved_runtime_git_path(path, RESERVED_PATH))
+    {
+        return Err(
+            "Git tracks content under reserved private runtime path 'work/.repopact-transactions'; mutation storage was not created or used. Untrack that path so governed content remains visible to validation".to_owned(),
+        );
+    }
+    Ok(())
+}
+
+fn is_reserved_runtime_git_path(path: &[u8], prefix: &[u8]) -> bool {
+    #[cfg(windows)]
+    {
+        let path = String::from_utf8_lossy(path)
+            .replace('\\', "/")
+            .to_ascii_lowercase();
+        let prefix = String::from_utf8_lossy(prefix).to_ascii_lowercase();
+        path == prefix
+            || path
+                .strip_prefix(&prefix)
+                .is_some_and(|suffix| suffix.starts_with('/'))
+    }
+    #[cfg(not(windows))]
+    {
+        path == prefix
+            || path
+                .strip_prefix(prefix)
+                .is_some_and(|suffix| suffix.starts_with(b"/"))
+    }
+}
+
+fn supported_store_version(version: u32) -> bool {
+    matches!(version, LEGACY_STORE_VERSION | STORE_VERSION)
+}
+
 fn ensure_anchor(root: &Path) -> Result<PathBuf, String> {
     ensure_repository_directory(root, Path::new("work"))?;
     ensure_repository_directory(root, Path::new("work/.repopact-transactions"))?;
-    #[cfg(windows)]
     {
         let proposal_parent = root.join("work/.repopact-transactions");
         check_private_directory(&proposal_parent).map_err(|error| {
-            format!("existing proposal transaction anchor has an unsafe ACL; its contents were preserved and no ACL repair was attempted: {error}")
+            format!("existing proposal transaction anchor has unsafe permissions; its contents were preserved and no ACL repair was attempted: {error}")
         })?;
     }
     ensure_repository_directory(root, Path::new(ANCHOR))?;
@@ -753,6 +842,7 @@ fn ensure_anchor(root: &Path) -> Result<PathBuf, String> {
 }
 
 pub(super) fn ensure_proposal_anchor(root: &Path) -> Result<PathBuf, String> {
+    ensure_runtime_state_untracked(root)?;
     let relative = Path::new("work/.repopact-transactions");
     ensure_repository_directory(root, relative)?;
     let anchor = root.join(relative);

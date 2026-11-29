@@ -1,5 +1,25 @@
 # Tooling Alignment Report
 
+## 2026-11-28 WI085 cursor and storage-boundary correction
+
+- Ordinary recovery now distinguishes a verified completed prefix from the
+  immediately issued operation. A `ready(k)` cursor accepts only step *k*;
+  `applying(k)` is persisted and read back after pre-write checks, directly
+  before its syscall. Rollback checkpoints use the exact forward operation
+  index and are verified before reversal. Ambiguous version-1 applying
+  after-states remain pending rather than being inferred as owned.
+- The private transaction store checks the proposal parent on Unix and
+  Windows, fails closed when Git cannot determine whether the exact reserved
+  runtime subtree is tracked, and preserves unsafe legacy state. Full Rust
+  validation reports tracked content that the repository snapshot deliberately
+  excludes. Adopters use an exact ignore entry; no adopter ignore file is
+  changed by RepoPact.
+- A synchronized three-write fixture measured a 9,822-byte prepared Windows
+  journal and a 9,324-byte Linux journal. Their before/projected file snapshots
+  totalled 2,270 and 2,182 raw bytes, with 7,552 and 7,142 bytes of encoding
+  and metadata overhead. These are fixture observations, not workload
+  estimates.
+
 ## 2026-10-27 operation-scoped proposal admission
 
 - Baseline reproduction on clean ForgeWireLabs Core commit `e5581a3` found two

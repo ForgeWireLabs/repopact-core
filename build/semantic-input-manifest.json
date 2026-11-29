@@ -956,11 +956,11 @@
     },
     {
       "path": "rust/crates/repopact-mutation/src/lib.rs",
-      "sha256": "415774cbfff16f3ccfdf1ed1b64c1b057d306ebc1bb0e88c77f0d1e183a0d940"
+      "sha256": "0b7ec364ee62d69490ae11fb8eac5abc5beec61eef178b488514db3b9f208d54"
     },
     {
       "path": "rust/crates/repopact-mutation/src/transaction_store.rs",
-      "sha256": "7d3ffe54ffb2a547951e388f5cbb57aa4742c6b8286467cbf9f62acefebf49df"
+      "sha256": "c5dba1fc53c12357d3268bfa804d01d2dfc1b16f109003519f716a443ff09191"
     },
     {
       "path": "rust/crates/repopact-mutation/tests/fixtures/edit/after/work-item.json",
@@ -1044,7 +1044,7 @@
     },
     {
       "path": "rust/crates/repopact-validation/src/lib.rs",
-      "sha256": "40a53ba369aa487be7041e800e37d43454a563aa518ff792ecf2bb9931d6a3a0"
+      "sha256": "471264050d559c624380d7dad35788c515cc9c175ac1aad370414b9f864ddc61"
     },
     {
       "path": "rust/crates/repopact-validation/src/research.rs",
@@ -1063,5 +1063,5 @@
       "sha256": "568ee233f91fcfc6afad4dfdb4fd6cbadd2761f0b795d91a089030c3b0b0bbb3"
     }
   ],
-  "semantic_identity": "repopact-semantic-v1:sha256:9e59b21b2e392c3120315bf74ca5c639b1cdb5c26b8b528a43bbfccb5d8094fa"
+  "semantic_identity": "repopact-semantic-v1:sha256:9db2413a12fc469f8980a798c3c2bb819a224c8bdb8eeea249439f90a367bac0"
 }
