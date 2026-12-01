@@ -49,3 +49,7 @@ Use a disposable copy of an actual stable 3.1.3 governed repo and a fresh adopte
 - Full release-profile qualification and reproducible builds for this release commit are not yet available on any of the required platforms. Windows and WSL development checks are not release artifacts. macOS host access and hosted availability are unverified.
 - PyPI publisher configuration, unused final version/tag, current public index state, and release authorization are not verified.
 - No build, install, upload, tag, publication, or hosted execution was performed by this source audit. No broad Workbench or research work is required to close these Core release gates.
+
+## Parallel packaging preparation — draft implementation
+
+The release branch now contains exact dependency metadata mirrors, the root requirements mirror, conditional-extra archive metadata comparison, and regression tests. The lock and runtime admission are unchanged. This is preparation under WI074 and Decision 0081; no release version or candidate freeze has been authorized. Reconcile against integrated WI085, register the bounded release work item, regenerate canonical semantic identity and documentation snapshots, and run the focused tests and real artifact checks before claiming this finding closed. No native build or installed-package validation is claimed.

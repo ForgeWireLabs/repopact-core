@@ -628,9 +628,33 @@ def _maturin_requirement(value: str, extra: str | None = None) -> str:
         marker = marker.strip().replace("python_version", "python_full_version")
         requirement += " ; " + marker
     if extra is not None:
-        requirement += " ; " if separator else " ; "
+        requirement += " and " if separator else " ; "
         requirement += f"extra == '{extra}'"
     return requirement
+
+
+def _dependency_metadata_key(value: str) -> tuple[str, tuple[tuple[str, str, str], ...]]:
+    """Compare supported conjunctive PEP 508 markers without order sensitivity.
+
+    Maturin may reorder marker atoms or change quoting. Reject unsupported
+    expressions rather than dropping marker constraints or accepting malformed
+    metadata (including a second semicolon).
+    """
+    requirement, separator, marker = value.partition(";")
+    atoms: list[tuple[str, str, str]] = []
+    if separator:
+        for atom in re.split(r"\s+and\s+", marker.strip()):
+            match = re.fullmatch(
+                r"""\s*([a-zA-Z_][a-zA-Z_0-9]*)\s*(==|!=|<=|>=|<|>)\s*(['"])([^'"]*)\3\s*""",
+                atom,
+            )
+            if match is None:
+                raise ArchiveIdentityError(f"unsupported dependency metadata marker: {value!r}")
+            variable, operator, _, literal = match.groups()
+            atoms.append((variable, operator, literal))
+        if len(atoms) != len(set(atoms)):
+            raise ArchiveIdentityError(f"duplicate dependency metadata marker: {value!r}")
+    return requirement.strip(), tuple(sorted(atoms))
 
 
 def _validate_metadata(raw: bytes, source: PackageSource, description: str) -> None:
@@ -681,15 +705,17 @@ def _validate_metadata(raw: bytes, source: PackageSource, description: str) -> N
     ):
         raise ArchiveIdentityError("trusted source optional dependencies are malformed")
     expected_requirements = {
-        _maturin_requirement(item) for item in dependencies
+        _dependency_metadata_key(_maturin_requirement(item)) for item in dependencies
     }
     for extra, items in optional.items():
-        expected_requirements.update(_maturin_requirement(item, extra) for item in items)
-    if set(message.get_all("Requires-Dist", [])) != expected_requirements:
+        expected_requirements.update(
+            _dependency_metadata_key(_maturin_requirement(item, extra)) for item in items
+        )
+    actual_requirements = message.get_all("Requires-Dist", [])
+    if {_dependency_metadata_key(item) for item in actual_requirements} != expected_requirements:
         raise ArchiveIdentityError(
             f"{description} runtime or optional dependency metadata differs from source pyproject"
         )
-    actual_requirements = message.get_all("Requires-Dist", [])
     if len(actual_requirements) != len(expected_requirements):
         raise ArchiveIdentityError(f"{description} repeats a dependency metadata entry")
     actual_extras = message.get_all("Provides-Extra", [])
