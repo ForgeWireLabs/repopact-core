@@ -1,0 +1,400 @@
+{
+  "$schema": "../../repopact/schemas/evidence-run.schema.json",
+  "artifacts": [
+    "conformance/manifest.json",
+    "build/semantic-input-manifest.json",
+    "repopact/self_audit_conformance.py"
+  ],
+  "commands": [
+    {
+      "command": "python -m repopact.run_conformance (canonical Rust engine; process-image provenance)",
+      "exit_code": 1,
+      "summary": "canonical=43/43; WI050=8/8; process-image provenance=incomplete; WI079-reference=10/10"
+    }
+  ],
+  "environment": {
+    "build_identity": "repopact-build-v1:sha256:22dc948cd251b4279f31edc02e085b2f5c4379b0f048f69e1e2190fd149b9dbd",
+    "conformance": {
+      "cases": [
+        {
+          "detail": "accepted",
+          "id": "valid-minimal",
+          "status": "PASS"
+        },
+        {
+          "detail": "accepted",
+          "id": "valid-proposed-work",
+          "status": "PASS"
+        },
+        {
+          "detail": "rejected with 'depends on proposed work item'",
+          "id": "active-depends-on-proposed",
+          "status": "PASS"
+        },
+        {
+          "detail": "rejected with 'completed item has pending criterion'",
+          "id": "completed-with-pending",
+          "status": "PASS"
+        },
+        {
+          "detail": "rejected with 'satisfied without evidence'",
+          "id": "satisfied-without-evidence",
+          "status": "PASS"
+        },
+        {
+          "detail": "rejected with 'unknown dependency'",
+          "id": "unknown-dependency",
+          "status": "PASS"
+        },
+        {
+          "detail": "rejected with 'not registered in audits/registry.json'",
+          "id": "unregistered-contract",
+          "status": "PASS"
+        },
+        {
+          "detail": "rejected with 'dependency cycle'",
+          "id": "dependency-cycle",
+          "status": "PASS"
+        },
+        {
+          "detail": "accepted",
+          "id": "valid-provisional-work",
+          "status": "PASS"
+        },
+        {
+          "detail": "rejected with 'cannot be completed; ratchet to concrete first (P2)'",
+          "id": "completed-provisional-work",
+          "status": "PASS"
+        },
+        {
+          "detail": "rejected with 'status 'active' does not match directory 'completed''",
+          "id": "status-directory-mismatch",
+          "status": "PASS"
+        },
+        {
+          "detail": "rejected with 'must be semantic (MAJOR.MINOR.PATCH)'",
+          "id": "invalid-semantic-version",
+          "status": "PASS"
+        },
+        {
+          "detail": "accepted",
+          "id": "valid-release-label",
+          "status": "PASS"
+        },
+        {
+          "detail": "rejected with 'must equal VERSION'",
+          "id": "release-label-version-mismatch",
+          "status": "PASS"
+        },
+        {
+          "detail": "rejected with 'schema result: 'unknown' is not one of'",
+          "id": "schema-invalid-evidence",
+          "status": "PASS"
+        },
+        {
+          "detail": "rejected with 'does not name a declared verification profile'",
+          "id": "verification-default-profile",
+          "status": "PASS"
+        },
+        {
+          "detail": "rejected with 'work directory holds planning content'",
+          "id": "orphan-work-directory",
+          "status": "PASS"
+        },
+        {
+          "detail": "rejected with 'active scope conflict'",
+          "id": "disjoint-active-scopes",
+          "status": "PASS"
+        },
+        {
+          "detail": "rejected with 'missing generated dashboard'",
+          "id": "missing-dashboard",
+          "status": "PASS"
+        },
+        {
+          "detail": "rejected with 'dashboard is stale'",
+          "id": "stale-dashboard",
+          "status": "PASS"
+        },
+        {
+          "detail": "rejected with 'but VERSION is'",
+          "id": "readme-release-drift",
+          "status": "PASS"
+        },
+        {
+          "detail": "rejected with 'checkbox is unchecked'",
+          "id": "readme-checkbox-mismatch",
+          "status": "PASS"
+        },
+        {
+          "detail": "accepted",
+          "id": "valid-assurance-mapping-minimal",
+          "status": "PASS"
+        },
+        {
+          "detail": "accepted",
+          "id": "valid-assurance-mapping-full",
+          "status": "PASS"
+        },
+        {
+          "detail": "accepted",
+          "id": "valid-assurance-mapping-not-applicable",
+          "status": "PASS"
+        },
+        {
+          "detail": "rejected with 'is not one of'",
+          "id": "assurance-schema-invalid",
+          "status": "PASS"
+        },
+        {
+          "detail": "rejected with 'requires a rationale'",
+          "id": "assurance-applicability-rationale-missing",
+          "status": "PASS"
+        },
+        {
+          "detail": "rejected with 'references unknown decision'",
+          "id": "assurance-unknown-decision",
+          "status": "PASS"
+        },
+        {
+          "detail": "rejected with 'escapes the repository'",
+          "id": "assurance-implementation-path-escapes",
+          "status": "PASS"
+        },
+        {
+          "detail": "rejected with 'does not exist'",
+          "id": "assurance-implementation-reference-missing",
+          "status": "PASS"
+        },
+        {
+          "detail": "rejected with 'references unknown evidence run'",
+          "id": "assurance-unknown-evidence-run",
+          "status": "PASS"
+        },
+        {
+          "detail": "accepted",
+          "id": "valid-assurance-mapping-forgewire",
+          "status": "PASS"
+        },
+        {
+          "detail": "accepted",
+          "id": "valid-assurance-restricted-artifact-warning",
+          "status": "PASS"
+        },
+        {
+          "detail": "rejected with 'private-key marker'",
+          "id": "assurance-private-key-evidence",
+          "status": "PASS"
+        },
+        {
+          "detail": "rejected with 'no corresponding data to support it'",
+          "id": "assurance-documentation-claim-basis-unsupported",
+          "status": "PASS"
+        },
+        {
+          "detail": "rejected with 'completed item requires a resolved documentation_impact'",
+          "id": "documentation-impact-missing-on-completed",
+          "status": "PASS"
+        },
+        {
+          "detail": "rejected with 'documentation_impact references unknown evidence'",
+          "id": "documentation-impact-affected-unknown-evidence",
+          "status": "PASS"
+        },
+        {
+          "detail": "rejected with 'documentation_impact/evidence'",
+          "id": "documentation-impact-affected-evidence-empty",
+          "status": "PASS"
+        },
+        {
+          "detail": "accepted",
+          "id": "documentation-impact-justified-none",
+          "status": "PASS"
+        },
+        {
+          "detail": "accepted",
+          "id": "documentation-impact-affected-updated",
+          "status": "PASS"
+        },
+        {
+          "detail": "accepted",
+          "id": "documentation-mapping-neutral-current",
+          "status": "PASS"
+        },
+        {
+          "detail": "rejected with 'mapped source changed while related documentation stayed at its reviewed bytes'",
+          "id": "documentation-mapping-forgewire-stale",
+          "status": "PASS"
+        },
+        {
+          "detail": "rejected with 'mapped source/generator changed while generated documentation stayed at its reviewed bytes'",
+          "id": "documentation-generated-output-stale",
+          "status": "PASS"
+        }
+      ],
+      "failed": 0,
+      "manifest": "D:\\Projects\\repopact-core-transaction-recovery-20261127\\conformance\\manifest.json",
+      "passed": 43,
+      "suite_version": "3.1.4",
+      "wi050_admission_corpus": {
+        "cases": [
+          {
+            "detail": "mutation is not a no-lease operation",
+            "id": "WI050-no-lease-taxonomy",
+            "status": "PASS"
+          },
+          {
+            "detail": "signed receipt verifies",
+            "id": "WI050-receipt-binding",
+            "status": "PASS"
+          },
+          {
+            "detail": "receipt class mutation is rejected",
+            "id": "WI050-receipt-class-tamper",
+            "status": "PASS"
+          },
+          {
+            "detail": "strict child authority accepted",
+            "id": "WI050-delegation-subset",
+            "status": "PASS"
+          },
+          {
+            "detail": "path widening rejected",
+            "id": "WI050-delegation-widening",
+            "status": "PASS"
+          },
+          {
+            "detail": "pre-action family advertised",
+            "id": "WI050-adapter-pre-action",
+            "status": "PASS"
+          },
+          {
+            "detail": "independent lower-assurance family reported honestly",
+            "id": "WI050-adapter-launcher",
+            "status": "PASS"
+          },
+          {
+            "detail": "denial cannot downgrade to advisory",
+            "id": "WI050-fail-closed",
+            "status": "PASS"
+          }
+        ],
+        "failed": 0,
+        "passed": 8
+      },
+      "wi079_self_audit_corpus": {
+        "assurance": "instruction-only",
+        "cases": [
+          {
+            "detail": "expected exit=0, result=self-report-current; actual exit=0, result=self-report-current; assurance=instruction-only",
+            "id": "WI079-current-report",
+            "status": "PASS"
+          },
+          {
+            "detail": "expected exit=2, result=incomplete; actual exit=2, result=incomplete; assurance=none",
+            "id": "WI079-missing-report",
+            "status": "PASS"
+          },
+          {
+            "detail": "expected exit=2, result=incomplete; actual exit=2, result=incomplete; assurance=none",
+            "id": "WI079-incomplete-report",
+            "status": "PASS"
+          },
+          {
+            "detail": "expected exit=2, result=incomplete; actual exit=2, result=incomplete; assurance=none",
+            "id": "WI079-stale-report",
+            "status": "PASS"
+          },
+          {
+            "detail": "expected exit=2, result=incomplete; actual exit=2, result=incomplete; assurance=none",
+            "id": "WI079-omitted-untracked",
+            "status": "PASS"
+          },
+          {
+            "detail": "expected exit=2, result=incomplete; actual exit=2, result=incomplete; assurance=none",
+            "id": "WI079-root-approval",
+            "status": "PASS"
+          },
+          {
+            "detail": "expected exit=2, result=incomplete; actual exit=2, result=incomplete; assurance=none",
+            "id": "WI079-review-approval",
+            "status": "PASS"
+          },
+          {
+            "detail": "expected exit=2, result=incomplete; actual exit=2, result=incomplete; assurance=none",
+            "id": "WI079-finding-approval",
+            "status": "PASS"
+          },
+          {
+            "detail": "expected exit=1, result=fail; actual exit=1, result=fail; assurance=none",
+            "id": "WI079-blocking-finding",
+            "status": "PASS"
+          },
+          {
+            "detail": "expected exit=0, result=self-report-current; actual exit=0, result=self-report-current; assurance=instruction-only",
+            "id": "WI079-reported-fixed",
+            "status": "PASS"
+          }
+        ],
+        "failed": 0,
+        "implementation": "python-reference-self-audit",
+        "passed": 10
+      }
+    },
+    "engine": {
+      "authenticity": "not established by semantic identity or this file digest",
+      "engine": {
+        "build_info": {
+          "profile": "debug",
+          "rustc_version": "rustc 1.96.0 (ac68faa20 2026-05-25); binary: rustc; commit-hash: ac68faa20c58cbccd01ee7208bf3b6e93a7d7f96; commit-date: 2026-05-25; host: x86_64-pc-windows-msvc; release: 1.96.0; LLVM version: 22.1.2",
+          "source_revision": "ad538bc9cba102a8c76238132260a24a24cc91b7",
+          "target": "x86_64-pc-windows-msvc"
+        },
+        "product_version": "3.1.4.dev0",
+        "protocol": "repopact-engine",
+        "protocol_version": 2,
+        "semantic_identity": "repopact-semantic-v1:sha256:14f0bbeabdcf5e818b23ac94c0ea6c8caecc12179fa0047f33c8dfffd845c96c"
+      },
+      "executable": {
+        "file_identity": {
+          "device": 7405843447910182613,
+          "file_index": 1125899908051772,
+          "mtime_ns": 1796089543477691500,
+          "size": 22751744
+        },
+        "pid": 10012,
+        "process_image_path": "D:\\Projects\\repopact-core-mutation-preservation-final-20261127\\rust\\target\\debug\\repopact-engine.exe",
+        "selected_path": "D:\\Projects\\repopact-core-mutation-preservation-final-20261127\\rust\\target\\debug\\repopact-engine.exe",
+        "sha256": "a0cbed53d040e5958572cc8a52bcd4de458f0212d7b7aa59385e7b9e58fea053",
+        "sha256_after_run": "a0cbed53d040e5958572cc8a52bcd4de458f0212d7b7aa59385e7b9e58fea053",
+        "sha256_at_process_image": "a0cbed53d040e5958572cc8a52bcd4de458f0212d7b7aa59385e7b9e58fea053",
+        "sha256_before_launch": "a0cbed53d040e5958572cc8a52bcd4de458f0212d7b7aa59385e7b9e58fea053"
+      },
+      "format_version": 1,
+      "incomplete_reasons": [
+        "source checkout is dirty; the source commit alone does not identify its working tree"
+      ],
+      "python": {
+        "executable": "C:\\Program Files\\Python312\\python.exe",
+        "implementation": "CPython",
+        "version": "3.12.4"
+      },
+      "status": "incomplete"
+    },
+    "evidence_kind": "repopact-engine-conformance-provenance-v1",
+    "source": {
+      "dirty": true,
+      "ignored_runtime_artifacts": [
+        "evidence/runs/.in-progress/20261201-wi085-final-corrective-ci.state.json",
+        "evidence/runs/.in-progress/20261201-wi085-final-corrective-ci.steps.jsonl.partial"
+      ],
+      "revision": "ad538bc9cba102a8c76238132260a24a24cc91b7",
+      "status_porcelain": "M audits/reports/dashboard.md\n M build/semantic-input-manifest.json\n M docs/guides/packaging-and-engine.md\n D evidence/runs/.in-progress/20261129-wi085-final-assurance-ci.state.json\n D evidence/runs/.in-progress/20261129-wi085-final-assurance-ci.steps.jsonl.partial\n M governance/documentation-mappings.json\n M repopact/_audit/alignment-report.md\n M repopact/_audit/inventory.md\n M repopact/_semantic-input-manifest.json\n M repopact/_semantic_identity.json\n M repopact/adopt_repo.py\n M repopact/takeover.py\n M rust/crates/repopact-repository/src/git.rs\n M tests/test_validate_repo.py\n M tests/test_verify_status.py\n M work/active/085-recover-interrupted-ordinary-mutations-safely/README.md\n M work/active/085-recover-interrupted-ordinary-mutations-safely/work-item.json\n?? evidence/runs/20261130-wi085-adoption-isolation-regression-failure.json\n?? evidence/runs/20261130-wi085-documentation-mapping-stale-failure.json\n?? evidence/runs/20261130-wi085-environment-isolation-failure.json\n?? evidence/runs/20261130-wi085-focused-stale-engine-failure.json\n?? evidence/runs/20261130-wi085-git-isolation-ordered-focused-pass.json\n?? evidence/runs/20261130-wi085-git-runner-cross-platform-focused-pass.json\n?? evidence/runs/20261130-wi085-ordered-runner-harness-error-2.json\n?? evidence/runs/20261130-wi085-ordered-runner-harness-error.json\n?? evidence/runs/20261130-wi085-targeted-mutation-test-failure.json\n?? evidence/runs/20261201-wi085-dashboard-stale-after-mapping-refresh.json\n?? evidence/runs/20261201-wi085-documentation-snapshot-default-engine-timeout.json\n?? evidence/runs/20261201T005309888436Z-wi076-ac6-engine-conformance.json\n?? evidence/runs/history/20261130-wi085-environment-isolation/ad538-final-assurance/20261130-wi085-final-ci-ad538.state.json\n?? evidence/runs/history/20261130-wi085-environment-isolation/ad538-final-assurance/20261130-wi085-final-ci-ad538.steps.jsonl.partial\n?? evidence/runs/history/20261130-wi085-environment-isolation/documentation-snapshot-default-engine-timeout/snapshot.stderr.txt\n?? evidence/runs/history/20261130-wi085-environment-isolation/final-targeted-mutation-test-failure/targeted.stderr.txt\n?? evidence/runs/history/20261130-wi085-environment-isolation/final-targeted-mutation-test-failure/targeted.stdout.txt\n?? evidence/runs/history/20261130-wi085-environment-isolation/linux-repository-crate/cargo-test.log\n?? evidence/runs/history/20261130-wi085-environment-isolation/ordered-focused-passing/ordered.stderr.txt\n?? evidence/runs/history/20261130-wi085-environment-isolation/ordered-focused-passing/ordered.stdout.txt\n?? evidence/runs/history/20261130-wi085-environment-isolation/ordered-runner-harness-error-2/ordered.stderr.txt\n?? evidence/runs/history/20261130-wi085-environment-isolation/ordered-runner-harness-error-2/ordered.stdout.txt\n?? evidence/runs/history/20261130-wi085-environment-isolation/ordered-runner-harness-error/ordered.stderr.txt\n?? evidence/runs/history/20261130-wi085-environment-isolation/ordered-runner-harness-error/ordered.stdout.txt\n?? evidence/runs/history/20261130-wi085-environment-isolation/post-fix-adoption-failure/isolated-adoption.stderr.bin\n?? evidence/runs/history/20261130-wi085-environment-isolation/post-fix-adoption-failure/isolated-adoption.stdout.bin\n?? evidence/runs/history/20261130-wi085-environment-isolation/post-fix-adoption-failure/ordered-regressions.stderr.bin\n?? evidence/runs/history/20261130-wi085-environment-isolation/post-fix-adoption-failure/ordered-regressions.stdout.bin\n?? evidence/runs/history/20261130-wi085-environment-isolation/pre-fix-reproduction/pre-fix-reproduction-environment.json\n?? evidence/runs/history/20261130-wi085-environment-isolation/pre-fix-reproduction/takeover-diagnostic.json\n?? evidence/runs/history/20261130-wi085-environment-isolation/pre-fix-reproduction/test_adopt_warns_on_gitignored_records.stderr.bin\n?? evidence/runs/history/20261130-wi085-environment-isolation/pre-fix-reproduction/test_adopt_warns_on_gitignored_records.stdout.bin\n?? evidence/runs/history/20261130-wi085-environment-isolation/pre-fix-reproduction/test_dashboard_writer_surfaces_tracked_runtime_block.stderr.bin\n?? evidence/runs/history/20261130-wi085-environment-isolation/pre-fix-reproduction/test_dashboard_writer_surfaces_tracked_runtime_block.stdout.bin\n?? evidence/runs/history/20261130-wi085-environment-isolation/pre-fix-reproduction/test_takeover_delete_documents_and_deletes_when_git_recoverable.stderr.bin\n?? evidence/runs/history/20261130-wi085-environment-isolation/pre-fix-reproduction/test_takeover_delete_documents_and_deletes_when_git_recoverable.stdout.bin\n?? evidence/runs/history/20261130-wi085-environment-isolation/pre-fix-reproduction/test_unfinished_capture_overrides_effective_status_to_incomplete.stderr.bin\n?? evidence/runs/history/20261130-wi085-environment-isolation/pre-fix-reproduction/test_unfinished_capture_overrides_effective_status_to_incomplete.stdout.bin\n?? evidence/runs/history/20261130-wi085-environment-isolation/previous-final-assurance/20261129-wi085-final-assurance-ci.state.json\n?? evidence/runs/history/20261130-wi085-environment-isolation/previous-final-assurance/20261129-wi085-final-assurance-ci.steps.jsonl.partial\n?? evidence/runs/history/20261130-wi085-environment-isolation/stale-dashboard-after-mapping-refresh/validate.stderr.txt\n?? evidence/runs/history/20261130-wi085-environment-isolation/stale-documentation-mapping/validate.stderr.txt\n?? evidence/runs/history/20261130-wi085-environment-isolation/stale-engine-focused-run/ordered.stderr.txt\n?? evidence/runs/history/20261130-wi085-environment-isolation/stale-engine-focused-run/ordered.stdout.txt"
+    }
+  },
+  "id": "20261201T212532056320Z-wi076-ac6-engine-conformance",
+  "provenance": "provisional",
+  "result": "partial",
+  "timestamp": "2026-12-01T21:25:32.056320Z",
+  "work_item": "076"
+}

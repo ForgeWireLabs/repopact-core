@@ -1,0 +1,31 @@
+{
+  "$schema": "../../repopact/schemas/evidence-run.schema.json",
+  "id": "20261201-wi085-mutation-child-pipe-failure",
+  "timestamp": "2026-12-01T21:38:51.025Z",
+  "work_item": "085",
+  "result": "failed",
+  "provenance": "concrete",
+  "commands": [
+    {
+      "command": "cargo test -p repopact-mutation --locked --manifest-path rust/Cargo.toml --lib",
+      "exit_code": 101,
+      "summary": "72 tests passed; uncertain_apply_checkpoint_is_narrowed_before_preserving_an_external_future_state failed because the resumed synchronized child exited nonzero. The exact test passes when run alone."
+    }
+  ],
+  "artifacts": [
+    "evidence/runs/history/20261130-wi085-environment-isolation/parallel-mutation-crate-failure/cargo-test.log"
+  ],
+  "environment": {
+    "platform": "windows",
+    "executor": "local",
+    "target": "D:\\Projects\\repopact-core-mutation-preservation-final-20261127\\rust\\target",
+    "diagnostic": "error: io error when listing tests: Os { code: 232, kind: BrokenPipe, message: \"The pipe is being closed.\" }",
+    "raw_artifacts": [
+      {
+        "sha256": "3b0656cdd0802ce824273c02523e5654c7a4084e67e0a64bd2a0a65179ff50f3",
+        "size_bytes": 7203,
+        "path": "evidence/runs/history/20261130-wi085-environment-isolation/parallel-mutation-crate-failure/cargo-test.log"
+      }
+    ]
+  }
+}

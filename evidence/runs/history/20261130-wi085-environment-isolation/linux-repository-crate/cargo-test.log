@@ -1,0 +1,59 @@
+   Compiling version_check v0.9.5
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling typenum v1.20.1
+   Compiling unicode-ident v1.0.24
+   Compiling serde_core v1.0.229
+   Compiling zmij v1.0.23
+   Compiling equivalent v1.0.2
+   Compiling serde v1.0.229
+   Compiling serde_json v1.0.151
+   Compiling hashbrown v0.17.1
+   Compiling generic-array v0.14.7
+   Compiling indexmap v2.14.2
+   Compiling memchr v2.8.3
+   Compiling cpufeatures v0.2.17
+   Compiling cfg-if v1.0.4
+   Compiling itoa v1.0.18
+   Compiling block-buffer v0.10.4
+   Compiling crypto-common v0.1.7
+   Compiling syn v3.0.5
+   Compiling digest v0.10.7
+   Compiling libc v0.2.189
+   Compiling sha2 v0.10.9
+   Compiling serde_derive v1.0.229
+   Compiling repopact-types v0.1.0 (/mnt/d/Projects/repopact-core-transaction-recovery-20261127/rust/crates/repopact-types)
+   Compiling repopact-repository v0.1.0 (/mnt/d/Projects/repopact-core-transaction-recovery-20261127/rust/crates/repopact-repository)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1m 55s
+     Running unittests src/lib.rs (rust/target/debug/deps/repopact_repository-e8f3f5a3254226c1)
+
+running 20 tests
+test git::tests::production_timeout_path_uses_process_containment ... ok
+test tests::editing_fixture_content_does_not_change_the_observed_boundary ... ok
+test tests::a_fixture_boundary_is_classified_without_traversing_its_contents ... ok
+test tests::ignored_paths_and_contract_order_are_deterministic ... ok
+test tests::adopter_overlay_escaping_via_relative_traversal_is_not_ingested ... ok
+test tests::adopter_overlay_escaping_via_symlink_is_not_ingested ... ok
+test tests::adopter_overlay_escaping_via_absolute_path_is_not_ingested ... ok
+test tests::exact_local_transaction_state_is_absent_from_repository_reads ... ok
+test tests::research_reference_escaping_via_absolute_path_is_not_ingested ... ok
+test tests::references_are_resolved_from_the_declaring_record ... ok
+test tests::research_reference_escaping_via_relative_traversal_is_not_ingested ... ok
+test tests::valid_relative_adopter_overlay_is_ingested ... ok
+test tests::production_git_spawning_is_centralized_in_the_approved_helper ... ok
+test tests::valid_relative_research_reference_is_ingested ... ok
+test git::tests::native_runner_terminates_and_reaps_a_timed_out_child ... ok
+test tests::a_worktree_roots_own_git_pointer_file_is_excluded_from_files_under ... ok
+test tests::stale_linked_worktree_git_file_is_structurally_excluded ... ok
+test git::tests::native_runner_ignores_ambient_repository_index_and_config_redirects ... ok
+test tests::snapshot_git_invocation_count_is_bounded_independent_of_work_items ... ok
+test tests::registered_nonconventional_linked_worktree_is_excluded_and_identity_is_shared ... ok
+
+test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.44s
+
+   Doc-tests repopact_repository
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

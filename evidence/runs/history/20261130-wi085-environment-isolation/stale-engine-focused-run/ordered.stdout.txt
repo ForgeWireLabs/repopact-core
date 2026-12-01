@@ -1,0 +1,67 @@
+{
+  "admission_enforcement": {
+    "coverage": "not configured",
+    "effectiveness": "not-proven",
+    "enforcement_closure": "not-proven",
+    "invocation": "unknown"
+  },
+  "candidate": {
+    "commit": "301a1c7f62dec5493ffbb62a2f5333832c415492",
+    "dirty": false,
+    "tree": "c0f86625bbd06d2b59d854fc43681b04fee2e639"
+  },
+  "format": "repopact-verify-status-v1",
+  "hosted_cd": {
+    "actual_remote_state": "unknown; the gating repository variable's live value cannot be read without a remote API call, which this local status view never makes",
+    "adapter_workflow_present": true,
+    "gate_variable": "REPOPACT_GITHUB_CD",
+    "policy_default_enabled": false
+  },
+  "hosted_ci": {
+    "actual_remote_state": "unknown; the gating repository variable's live value cannot be read without a remote API call, which this local status view never makes",
+    "adapter_workflow_present": true,
+    "gate_variable": "REPOPACT_GITHUB_CI",
+    "policy_default_enabled": false
+  },
+  "local_verification": {
+    "contract_present": true,
+    "default_profile": "quick",
+    "effective_status": "pass",
+    "incomplete_captures": [],
+    "latest_evidence": {
+      "candidate": {
+        "commit": "17e828f1301699bb7ce692fecc5e7f6c58e0c576",
+        "dirty": true,
+        "tree": "32568a6640ee9acfbb36042d74a55448190f9bc6"
+      },
+      "evidence_id": "20261127-wi085-ci-windows-passing",
+      "path": "evidence/runs/20261127-wi085-ci-windows-passing.json",
+      "profile": "ci",
+      "status": "pass",
+      "timestamp": "2026-11-28T03:25:22Z"
+    },
+    "profiles": [
+      "ci",
+      "quick",
+      "release"
+    ]
+  },
+  "release": {
+    "aggregate_ready": false,
+    "failed_platforms": [],
+    "host_preparation": "not evidenced; no release-readiness.json supplied to this status view",
+    "missing_platforms": [
+      "linux",
+      "macos",
+      "windows"
+    ],
+    "platforms_with_evidence": [],
+    "required_platforms": [
+      "linux",
+      "macos",
+      "windows"
+    ],
+    "wrong_candidate_platforms": []
+  }
+}
+ORDERED_FOCUSED_SUMMARY={"git_environment_shape": {"count": "1", "key_0": "core.worktree", "value_0_present": false}, "groups": [{"errors": 0, "failures": 0, "git_environment_restored": true, "group": "tests.test_dev_fixtures", "skipped": 0, "tests": 15}, {"errors": 0, "failures": 0, "git_environment_restored": true, "group": "tests.test_conformance_provenance_identity", "skipped": 0, "tests": 7}, {"errors": 0, "failures": 0, "git_environment_restored": true, "group": "tests.test_verification", "skipped": 0, "tests": 22}, {"errors": 0, "failures": 0, "git_environment_restored": true, "group": "tests.test_verify_capture", "skipped": 0, "tests": 9}, {"errors": 0, "failures": 0, "git_environment_restored": true, "group": "tests.test_verify_status", "skipped": 0, "tests": 9}, {"errors": 1, "failures": 0, "git_environment_restored": true, "group": "tests.test_validate_repo.RepositoryValidationTests.test_bootstrap_produces_valid_repo", "skipped": 0, "tests": 1}, {"errors": 1, "failures": 0, "git_environment_restored": true, "group": "tests.test_validate_repo.RepositoryValidationTests.test_adopt_warns_on_gitignored_records", "skipped": 0, "tests": 1}, {"errors": 1, "failures": 0, "git_environment_restored": true, "group": "tests.test_validate_repo.RepositoryValidationTests.test_dashboard_writer_surfaces_tracked_runtime_block", "skipped": 0, "tests": 1}, {"errors": 1, "failures": 0, "git_environment_restored": true, "group": "tests.test_validate_repo.RepositoryValidationTests.test_takeover_delete_documents_and_deletes_when_git_recoverable", "skipped": 0, "tests": 1}, {"errors": 0, "failures": 0, "git_environment_restored": true, "group": "tests.test_validate_repo.RepositoryValidationTests.test_takeover_git_queries_ignore_ambient_repository_and_index_redirects", "skipped": 0, "tests": 1}, {"errors": 1, "failures": 0, "git_environment_restored": true, "group": "tests.test_validate_repo.RepositoryValidationTests.test_takeover_delete_downgrades_when_dir_has_gitignored_files", "skipped": 0, "tests": 1}, {"errors": 1, "failures": 0, "git_environment_restored": true, "group": "tests.test_validate_repo.RepositoryValidationTests.test_takeover_delete_downgrades_to_archive_when_not_recoverable", "skipped": 0, "tests": 1}], "passed": false}

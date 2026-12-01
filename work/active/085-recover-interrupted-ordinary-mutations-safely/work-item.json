@@ -47,7 +47,10 @@
         "20261128-wi085-mutation-subprocess-platforms",
         "20261127-wi085-ci-windows-passing",
         "20261128-wi085-focused-corrections",
-        "20261129-wi085-cursor-storage-boundary-corrections"
+        "20261129-wi085-cursor-storage-boundary-corrections",
+        "20261130-wi085-git-runner-cross-platform-focused-pass",
+        "20261201-wi085-mutation-child-pipe-failure",
+        "20261201-wi085-mutation-child-pipe-fix-focused-pass"
       ]
     },
     {
@@ -61,7 +64,20 @@
         "20261128-wi085-focused-corrections",
         "20261129-wi085-cursor-storage-boundary-corrections",
         "20261129-wi085-bootstrap-dashboard-corrections",
-        "20261129-wi085-final-assurance-failure"
+        "20261129-wi085-final-assurance-failure",
+        "20261130-wi085-adoption-isolation-regression-failure",
+        "20261130-wi085-ordered-runner-harness-error",
+        "20261130-wi085-ordered-runner-harness-error-2",
+        "20261130-wi085-focused-stale-engine-failure",
+        "20261130-wi085-targeted-mutation-test-failure",
+        "20261130-wi085-git-isolation-ordered-focused-pass",
+        "20261130-wi085-git-runner-cross-platform-focused-pass",
+        "20261130-wi085-documentation-mapping-stale-failure",
+        "20261201-wi085-documentation-snapshot-default-engine-timeout",
+        "20261201-wi085-dashboard-stale-after-mapping-refresh",
+        "20261201-wi085-mutation-child-pipe-failure",
+        "20261201-wi085-final-corrective-ci",
+        "20261201-wi085-mutation-child-pipe-fix-focused-pass"
       ]
     }
   ],
@@ -80,10 +96,18 @@
       "20261128-wi085-closeout-validation",
       "20261128-wi085-focused-corrections",
       "20261129-wi085-cursor-storage-boundary-corrections",
-      "20261129-wi085-bootstrap-dashboard-corrections"
+      "20261129-wi085-bootstrap-dashboard-corrections",
+      "20261130-wi085-adoption-isolation-regression-failure",
+      "20261130-wi085-ordered-runner-harness-error",
+      "20261130-wi085-ordered-runner-harness-error-2",
+      "20261130-wi085-focused-stale-engine-failure",
+      "20261130-wi085-targeted-mutation-test-failure",
+      "20261130-wi085-git-isolation-ordered-focused-pass",
+      "20261130-wi085-git-runner-cross-platform-focused-pass",
+      "20261201-wi085-mutation-child-pipe-fix-focused-pass"
     ]
   },
   "created": "2026-11-27",
-  "updated": "2026-11-28",
+  "updated": "2026-12-01",
   "lead": "tooling-owner"
 }

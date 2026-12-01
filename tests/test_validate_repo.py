@@ -1403,7 +1403,26 @@ class RepositoryValidationTests(unittest.TestCase):
             run("init")
             # the classic collision: a broad `runs/` rule that also matches evidence/runs/
             (repo / ".gitignore").write_text("runs/\n", encoding="utf-8")
-            rep = adopt_repo.adopt(repo)
+            with mock.patch.dict(
+                os.environ,
+                {"GIT_CONFIG_COUNT": "1", "GIT_CONFIG_KEY_0": "core.worktree"},
+                clear=False,
+            ):
+                os.environ.pop("GIT_CONFIG_VALUE_0", None)
+                inherited_git_environment = {
+                    key: value
+                    for key, value in os.environ.items()
+                    if key.upper().startswith("GIT_")
+                }
+                rep = adopt_repo.adopt(repo)
+                self.assertEqual(
+                    inherited_git_environment,
+                    {
+                        key: value
+                        for key, value in os.environ.items()
+                        if key.upper().startswith("GIT_")
+                    },
+                )
         except (OSError, subprocess.CalledProcessError):
             self.skipTest("git unavailable")
         self.assertTrue(any("evidence/runs/" in r for r in rep.gitignored),
@@ -1686,6 +1705,75 @@ class RepositoryValidationTests(unittest.TestCase):
         self.assertIn("git checkout", adr)
         self.assertEqual([], [p.message for p in validate(repo)])
 
+    def test_takeover_git_queries_ignore_ambient_repository_and_index_redirects(self) -> None:
+        target = self.temp_dir / "takeover-git-target"
+        redirected = self.temp_dir / "takeover-git-redirected"
+        target.mkdir()
+        redirected.mkdir()
+
+        def git(root: Path, *args: str) -> None:
+            subprocess.run(
+                ["git", *args], cwd=root, env=self.git_env(), check=True,
+                capture_output=True, text=True,
+            )
+
+        git(target, "init", "-q")
+        git(redirected, "init", "-q")
+        (target / "target.txt").write_text("target\n", encoding="utf-8")
+        (redirected / "redirected.txt").write_text("redirected\n", encoding="utf-8")
+        git(target, "add", "--", "target.txt")
+        git(redirected, "add", "--", "redirected.txt")
+
+        global_config = self.temp_dir / "git-global.config"
+        system_config = self.temp_dir / "git-system.config"
+        global_config.write_text(
+            f"[safe]\n\tdirectory = {target.as_posix()}\n",
+            encoding="utf-8",
+        )
+        system_config.write_text("[core]\n\tquotePath = false\n", encoding="utf-8")
+        hostile_env = self.git_env(
+            {
+                "GIT_DIR": str(redirected / ".git"),
+                "GIT_WORK_TREE": str(redirected),
+                "GIT_INDEX_FILE": str(redirected / ".git" / "index"),
+                "GIT_CONFIG_COUNT": "1",
+                "GIT_CONFIG_KEY_0": "core.worktree",
+                "GIT_CONFIG_GLOBAL": str(global_config),
+                "GIT_CONFIG_SYSTEM": str(system_config),
+            }
+        )
+        original_git_env = {
+            key: value
+            for key, value in os.environ.items()
+            if key.upper().startswith("GIT_")
+        }
+        with mock.patch.dict(os.environ, hostile_env, clear=True):
+            scoped_before = dict(os.environ)
+            root = takeover._git(target, ["rev-parse", "--show-toplevel"])
+            indexed = takeover._git(target, ["ls-files", "--error-unmatch", "--", "target.txt"])
+            wrong_index = takeover._git(
+                target, ["ls-files", "--error-unmatch", "--", "redirected.txt"]
+            )
+            safe_directory = takeover._git(target, ["config", "--get-all", "safe.directory"])
+            system_config_value = takeover._git(target, ["config", "--get", "core.quotePath"])
+            self.assertEqual(target.resolve(), Path(root.strip()).resolve())
+            self.assertEqual("target.txt", indexed.strip())
+            self.assertIsNone(wrong_index)
+            self.assertEqual(target.as_posix(), safe_directory.strip())
+            self.assertEqual("false", system_config_value.strip())
+            child_env = takeover._root_bound_git_environment()
+            self.assertEqual(str(global_config), child_env["GIT_CONFIG_GLOBAL"])
+            self.assertEqual(str(system_config), child_env["GIT_CONFIG_SYSTEM"])
+            self.assertEqual(scoped_before, dict(os.environ))
+        self.assertEqual(
+            original_git_env,
+            {
+                key: value
+                for key, value in os.environ.items()
+                if key.upper().startswith("GIT_")
+            },
+        )
+
     def test_takeover_delete_downgrades_when_dir_has_gitignored_files(self) -> None:
         import subprocess
         repo = self.temp_dir / "tk6"
@@ -1697,7 +1785,8 @@ class RepositoryValidationTests(unittest.TestCase):
             run = lambda *a: subprocess.run(["git", *a], cwd=repo, env=self.git_env(), check=True, capture_output=True, text=True)
             run("init")
             # a present-but-ignored file under the plan dir: not in history, so deleting loses it
-            (repo / ".gitignore").write_text("todos/12-search/out/\n", encoding="utf-8")
+            with (repo / ".gitignore").open("a", encoding="utf-8") as ignore_file:
+                ignore_file.write("todos/12-search/out/\n")
             (repo / "todos" / "12-search" / "out").mkdir()
             (repo / "todos" / "12-search" / "out" / "build.bin").write_text("ignored output\n", encoding="utf-8")
             run("-c", "user.email=t@t", "-c", "user.name=t", "add", "-A")

@@ -5612,9 +5612,10 @@ mod tests {
         std::thread::spawn(move || {
             use std::io::BufRead;
             for line in std::io::BufReader::new(stdout).lines() {
-                if line_tx.send(line).is_err() {
-                    break;
-                }
+                // The caller drops the receiver after observing the pause
+                // signal, but may resume the child later. Keep draining its
+                // stdout until exit so its test harness cannot hit BrokenPipe.
+                let _ = line_tx.send(line);
             }
         });
         let expected_signal = format!("REPOPACT_MUTATION_PHASE:{phase}");

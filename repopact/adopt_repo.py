@@ -35,6 +35,34 @@ from . import init_repo  # reuse _seed_dir, _json/_write semantics, LIFECYCLE
 from . import verification
 
 
+# Git probes in adoption are bound to the explicit target root. Do not let a
+# caller's repository, index, or command-line-config overrides redirect them.
+_ROOT_BOUND_GIT_ENV_NAMES = frozenset(
+    {
+        "GIT_DIR",
+        "GIT_WORK_TREE",
+        "GIT_INDEX_FILE",
+        "GIT_COMMON_DIR",
+        "GIT_OBJECT_DIRECTORY",
+        "GIT_ALTERNATE_OBJECT_DIRECTORIES",
+    }
+)
+
+
+def _root_bound_git_environment() -> dict[str, str]:
+    env = os.environ.copy()
+    for name in tuple(env):
+        normalized = name.upper()
+        if (
+            normalized in _ROOT_BOUND_GIT_ENV_NAMES
+            or normalized in {"GIT_CONFIG_COUNT", "GIT_CONFIG_PARAMETERS"}
+            or normalized.startswith("GIT_CONFIG_KEY_")
+            or normalized.startswith("GIT_CONFIG_VALUE_")
+        ):
+            env.pop(name, None)
+    return env
+
+
 # --- non-destructive primitives --------------------------------------------
 
 class Report:
@@ -155,7 +183,19 @@ def find_nested_contracts(root: Path) -> list[Path]:
 def git_stats(root: Path) -> dict[str, object]:
     def run(args: list[str]) -> str | None:
         try:
-            r = subprocess.run(["git", *args], cwd=root, capture_output=True, text=True, check=True, timeout=5, env={**os.environ, "GIT_TERMINAL_PROMPT": "0", "GIT_OPTIONAL_LOCKS": "0"})
+            r = subprocess.run(
+                ["git", *args],
+                cwd=root,
+                capture_output=True,
+                text=True,
+                check=True,
+                timeout=5,
+                env={
+                    **_root_bound_git_environment(),
+                    "GIT_TERMINAL_PROMPT": "0",
+                    "GIT_OPTIONAL_LOCKS": "0",
+                },
+            )
             return r.stdout.strip()
         except (OSError, subprocess.CalledProcessError, subprocess.TimeoutExpired):
             return None
@@ -182,10 +222,19 @@ def gitignored_records(root: Path, rels: list[str]) -> list[str]:
     if not rels:
         return []
     try:
-        result = subprocess.run(["git", "check-ignore", "--stdin"], cwd=root,
-                                input="\n".join(rels), capture_output=True, text=True,
-                                timeout=5,
-                                env={**os.environ, "GIT_TERMINAL_PROMPT": "0", "GIT_OPTIONAL_LOCKS": "0"})
+        result = subprocess.run(
+            ["git", "check-ignore", "--stdin"],
+            cwd=root,
+            input="\n".join(rels),
+            capture_output=True,
+            text=True,
+            timeout=5,
+            env={
+                **_root_bound_git_environment(),
+                "GIT_TERMINAL_PROMPT": "0",
+                "GIT_OPTIONAL_LOCKS": "0",
+            },
+        )
     except (OSError, subprocess.TimeoutExpired):
         return []
     if result.returncode not in (0, 1):  # 0 = some ignored, 1 = none ignored

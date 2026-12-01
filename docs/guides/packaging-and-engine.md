@@ -90,6 +90,12 @@ and loose-to-packed transitions. This refreshes provenance after a branch
 advance even when no Rust source file changed, without registering an absent
 `packed-refs` path as a build input.
 
+Git subprocesses that inspect an explicit repository root also discard inherited
+repository and index redirects plus indexed process-local `GIT_CONFIG_*`
+overrides. The cleanup applies only to each child process. System and global
+Git configuration remains active, including `safe.directory`, and the caller's
+environment is unchanged.
+
 ## Build from source
 
 Use a supported Rust toolchain with Cargo and Maturin 1.15 or newer but below

@@ -1,5 +1,33 @@
 # Tooling Alignment Report
 
+## 2026-12-01 WI085 synchronized-child test output
+
+- A preserved Windows full-profile failure isolated the synchronized child
+  test helper: it stopped draining stdout after the parent dropped the
+  notification receiver, so the resumed child could encounter a closed pipe.
+- The helper now continues reading through EOF after a failed notification
+  send. The mutation crate passed 73 tests on Windows; the affected test passed
+  individually on Debian WSL. This is test-harness behavior only and does not
+  change the mutation protocol or transaction guarantees.
+- The failed full-profile evidence and raw capture remain recorded. One clean
+  complete local profile and the explicit legacy comparator are still needed
+  before AC-4 can be satisfied.
+
+## 2026-11-30 WI085 Git environment and capture isolation
+
+- Native Git subprocesses that operate on an explicit repository root no longer
+  inherit ambient repository, index, or indexed `GIT_CONFIG_*` overrides.
+  System and global Git configuration stays enabled, and environment cleanup is
+  scoped to each child process. Adoption and takeover use the same boundary.
+- Verification-status fixtures archive only validated capture pairs inside the
+  disposable fixture copy, then test historical and live-incomplete state
+  separately. Two known failed task-owned captures were retained byte-for-byte
+  under `evidence/runs/history/`; no other capture was removed.
+- The original malformed-Git repro and exact takeover `post_validate_error` are
+  retained in the linked failure evidence. The corrected ordered Python run
+  passed 69 focused tests with environment restoration checks; the repository
+  crate passed 20 focused tests on Windows and 20 on Debian WSL.
+
 ## 2026-11-28 WI085 cursor and storage-boundary correction
 
 - Ordinary recovery now distinguishes a verified completed prefix from the

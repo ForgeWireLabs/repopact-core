@@ -1,0 +1,167 @@
+----------------------------------------------------------------------
+Ran 15 tests in 12.854s
+
+OK
+----------------------------------------------------------------------
+Ran 7 tests in 0.869s
+
+OK
+----------------------------------------------------------------------
+Ran 22 tests in 4.070s
+
+OK
+RepoPact verification output capture failed; result is INCOMPLETE: [Errno 28] simulated disk full during output capture
+RepoPact verification was interrupted; result is INCOMPLETE
+RepoPact verification output capture failed; result is INCOMPLETE: short verification output write: 1254 of 1255 characters
+----------------------------------------------------------------------
+Ran 9 tests in 1.959s
+
+OK
+----------------------------------------------------------------------
+Ran 9 tests in 178.294s
+
+OK
+======================================================================
+ERROR: test_bootstrap_produces_valid_repo (tests.test_validate_repo.RepositoryValidationTests.test_bootstrap_produces_valid_repo)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Projects\repopact-core-transaction-recovery-20261127\tests\test_validate_repo.py", line 1206, in test_bootstrap_produces_valid_repo
+    init_repo.bootstrap(target)
+  File "D:\Projects\repopact-core-transaction-recovery-20261127\repopact\init_repo.py", line 107, in bootstrap
+    engine.check_compatibility("dashboard.write")
+  File "D:\Projects\repopact-core-transaction-recovery-20261127\repopact\engine_client.py", line 457, in check_compatibility
+    self._ensure_admitted()
+  File "D:\Projects\repopact-core-transaction-recovery-20261127\repopact\engine_client.py", line 618, in _ensure_admitted
+    handshake = self._session_exchange(handshake_request)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\repopact-core-transaction-recovery-20261127\repopact\engine_client.py", line 742, in _session_exchange
+    self._verify_response(
+  File "D:\Projects\repopact-core-transaction-recovery-20261127\repopact\engine_client.py", line 903, in _verify_response
+    raise EngineProtocolError(
+repopact.engine_client.EngineProtocolError: Rust engine semantic identity mismatch during handshake
+
+----------------------------------------------------------------------
+Ran 1 test in 0.993s
+
+FAILED (errors=1)
+======================================================================
+ERROR: test_adopt_warns_on_gitignored_records (tests.test_validate_repo.RepositoryValidationTests.test_adopt_warns_on_gitignored_records)
+F-008: a .gitignore that swallows evidence records must be flagged.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Projects\repopact-core-transaction-recovery-20261127\tests\test_validate_repo.py", line 1417, in test_adopt_warns_on_gitignored_records
+    rep = adopt_repo.adopt(repo)
+          ^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\repopact-core-transaction-recovery-20261127\repopact\adopt_repo.py", line 323, in adopt
+    engine.check_compatibility("validate", "dashboard.write")
+  File "D:\Projects\repopact-core-transaction-recovery-20261127\repopact\engine_client.py", line 457, in check_compatibility
+    self._ensure_admitted()
+  File "D:\Projects\repopact-core-transaction-recovery-20261127\repopact\engine_client.py", line 618, in _ensure_admitted
+    handshake = self._session_exchange(handshake_request)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\repopact-core-transaction-recovery-20261127\repopact\engine_client.py", line 742, in _session_exchange
+    self._verify_response(
+  File "D:\Projects\repopact-core-transaction-recovery-20261127\repopact\engine_client.py", line 903, in _verify_response
+    raise EngineProtocolError(
+repopact.engine_client.EngineProtocolError: Rust engine semantic identity mismatch during handshake
+
+----------------------------------------------------------------------
+Ran 1 test in 1.165s
+
+FAILED (errors=1)
+======================================================================
+ERROR: test_dashboard_writer_surfaces_tracked_runtime_block (tests.test_validate_repo.RepositoryValidationTests.test_dashboard_writer_surfaces_tracked_runtime_block)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Projects\repopact-core-transaction-recovery-20261127\tests\test_validate_repo.py", line 1440, in test_dashboard_writer_surfaces_tracked_runtime_block
+    init_repo.bootstrap(repo)
+  File "D:\Projects\repopact-core-transaction-recovery-20261127\repopact\init_repo.py", line 107, in bootstrap
+    engine.check_compatibility("dashboard.write")
+  File "D:\Projects\repopact-core-transaction-recovery-20261127\repopact\engine_client.py", line 457, in check_compatibility
+    self._ensure_admitted()
+  File "D:\Projects\repopact-core-transaction-recovery-20261127\repopact\engine_client.py", line 618, in _ensure_admitted
+    handshake = self._session_exchange(handshake_request)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\repopact-core-transaction-recovery-20261127\repopact\engine_client.py", line 742, in _session_exchange
+    self._verify_response(
+  File "D:\Projects\repopact-core-transaction-recovery-20261127\repopact\engine_client.py", line 903, in _verify_response
+    raise EngineProtocolError(
+repopact.engine_client.EngineProtocolError: Rust engine semantic identity mismatch during handshake
+
+----------------------------------------------------------------------
+Ran 1 test in 5.450s
+
+FAILED (errors=1)
+======================================================================
+ERROR: test_takeover_delete_documents_and_deletes_when_git_recoverable (tests.test_validate_repo.RepositoryValidationTests.test_takeover_delete_documents_and_deletes_when_git_recoverable)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Projects\repopact-core-transaction-recovery-20261127\tests\test_validate_repo.py", line 1682, in test_takeover_delete_documents_and_deletes_when_git_recoverable
+    init_repo.bootstrap(repo)
+  File "D:\Projects\repopact-core-transaction-recovery-20261127\repopact\init_repo.py", line 107, in bootstrap
+    engine.check_compatibility("dashboard.write")
+  File "D:\Projects\repopact-core-transaction-recovery-20261127\repopact\engine_client.py", line 457, in check_compatibility
+    self._ensure_admitted()
+  File "D:\Projects\repopact-core-transaction-recovery-20261127\repopact\engine_client.py", line 618, in _ensure_admitted
+    handshake = self._session_exchange(handshake_request)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\repopact-core-transaction-recovery-20261127\repopact\engine_client.py", line 742, in _session_exchange
+    self._verify_response(
+  File "D:\Projects\repopact-core-transaction-recovery-20261127\repopact\engine_client.py", line 903, in _verify_response
+    raise EngineProtocolError(
+repopact.engine_client.EngineProtocolError: Rust engine semantic identity mismatch during handshake
+
+----------------------------------------------------------------------
+Ran 1 test in 5.982s
+
+FAILED (errors=1)
+----------------------------------------------------------------------
+Ran 1 test in 11.940s
+
+OK
+======================================================================
+ERROR: test_takeover_delete_downgrades_when_dir_has_gitignored_files (tests.test_validate_repo.RepositoryValidationTests.test_takeover_delete_downgrades_when_dir_has_gitignored_files)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Projects\repopact-core-transaction-recovery-20261127\tests\test_validate_repo.py", line 1780, in test_takeover_delete_downgrades_when_dir_has_gitignored_files
+    init_repo.bootstrap(repo)
+  File "D:\Projects\repopact-core-transaction-recovery-20261127\repopact\init_repo.py", line 107, in bootstrap
+    engine.check_compatibility("dashboard.write")
+  File "D:\Projects\repopact-core-transaction-recovery-20261127\repopact\engine_client.py", line 457, in check_compatibility
+    self._ensure_admitted()
+  File "D:\Projects\repopact-core-transaction-recovery-20261127\repopact\engine_client.py", line 618, in _ensure_admitted
+    handshake = self._session_exchange(handshake_request)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\repopact-core-transaction-recovery-20261127\repopact\engine_client.py", line 742, in _session_exchange
+    self._verify_response(
+  File "D:\Projects\repopact-core-transaction-recovery-20261127\repopact\engine_client.py", line 903, in _verify_response
+    raise EngineProtocolError(
+repopact.engine_client.EngineProtocolError: Rust engine semantic identity mismatch during handshake
+
+----------------------------------------------------------------------
+Ran 1 test in 6.551s
+
+FAILED (errors=1)
+======================================================================
+ERROR: test_takeover_delete_downgrades_to_archive_when_not_recoverable (tests.test_validate_repo.RepositoryValidationTests.test_takeover_delete_downgrades_to_archive_when_not_recoverable)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Projects\repopact-core-transaction-recovery-20261127\tests\test_validate_repo.py", line 1804, in test_takeover_delete_downgrades_to_archive_when_not_recoverable
+    init_repo.bootstrap(repo)
+  File "D:\Projects\repopact-core-transaction-recovery-20261127\repopact\init_repo.py", line 107, in bootstrap
+    engine.check_compatibility("dashboard.write")
+  File "D:\Projects\repopact-core-transaction-recovery-20261127\repopact\engine_client.py", line 457, in check_compatibility
+    self._ensure_admitted()
+  File "D:\Projects\repopact-core-transaction-recovery-20261127\repopact\engine_client.py", line 618, in _ensure_admitted
+    handshake = self._session_exchange(handshake_request)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\repopact-core-transaction-recovery-20261127\repopact\engine_client.py", line 742, in _session_exchange
+    self._verify_response(
+  File "D:\Projects\repopact-core-transaction-recovery-20261127\repopact\engine_client.py", line 903, in _verify_response
+    raise EngineProtocolError(
+repopact.engine_client.EngineProtocolError: Rust engine semantic identity mismatch during handshake
+
+----------------------------------------------------------------------
+Ran 1 test in 5.724s
+
+FAILED (errors=1)

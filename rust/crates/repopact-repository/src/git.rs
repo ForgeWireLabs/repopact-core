@@ -9,6 +9,14 @@ use std::time::{Duration, Instant};
 
 const DEFAULT_TIMEOUT: Duration = Duration::from_secs(5);
 const TERMINATION_GRACE: Duration = Duration::from_millis(250);
+const ROOT_BOUND_GIT_ENV: &[&str] = &[
+    "GIT_DIR",
+    "GIT_WORK_TREE",
+    "GIT_INDEX_FILE",
+    "GIT_COMMON_DIR",
+    "GIT_OBJECT_DIRECTORY",
+    "GIT_ALTERNATE_OBJECT_DIRECTORIES",
+];
 
 /// Captured output from one bounded, non-interactive Git query.
 #[derive(Debug)]
@@ -88,11 +96,21 @@ impl NativeGitRunner {
         command
             .args(args)
             .current_dir(root)
+            // These queries are scoped to `root`. Inherited Git repository/index
+            // paths or indexed `-c` overrides can silently redirect that authority
+            // or make Git reject an otherwise valid repository. Removing only the
+            // per-process redirects leaves system/global config (including
+            // safe.directory checks) in effect and does not mutate our process env.
+            .env_remove("GIT_CONFIG_COUNT")
+            .env_remove("GIT_CONFIG_PARAMETERS")
             .env("GIT_TERMINAL_PROMPT", "0")
             .env("GIT_OPTIONAL_LOCKS", "0")
             .stdin(Stdio::null())
             .stdout(Stdio::piped())
             .stderr(Stdio::piped());
+        for name in ROOT_BOUND_GIT_ENV {
+            command.env_remove(*name);
+        }
         #[cfg(windows)]
         {
             use std::os::windows::process::CommandExt;
@@ -381,7 +399,9 @@ impl GitRunner for CountingGitRunner {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::fs;
     use std::path::Path;
+    use std::process::Command;
     use std::time::Instant;
 
     #[test]
@@ -435,6 +455,111 @@ mod tests {
             // descendant the direct child forked itself.
             assert!(source.contains("process_group(0)"));
             assert!(source.contains("libc::kill(-pgid"));
+        }
+    }
+
+    #[test]
+    fn native_runner_ignores_ambient_repository_index_and_config_redirects() {
+        const CHILD_MODE: &str = "REPOPACT_NATIVE_GIT_ENV_CHILD";
+        const TARGET_ROOT: &str = "REPOPACT_NATIVE_GIT_ENV_TARGET";
+
+        if std::env::var_os(CHILD_MODE).is_some() {
+            let target = PathBuf::from(
+                std::env::var_os(TARGET_ROOT).expect("child test receives the target root"),
+            );
+            let runner = NativeGitRunner::default();
+            let target_index = runner
+                .run(
+                    &target,
+                    &["ls-files", "--error-unmatch", "--", "target.txt"],
+                    "target-index",
+                )
+                .expect("Git starts for the explicit target root");
+            assert!(
+                target_index.status.success(),
+                "target index was not used: {}",
+                String::from_utf8_lossy(&target_index.stderr)
+            );
+            assert_eq!(
+                "target.txt",
+                String::from_utf8_lossy(&target_index.stdout).trim()
+            );
+
+            let redirected_index = runner
+                .run(
+                    &target,
+                    &["ls-files", "--error-unmatch", "--", "redirected.txt"],
+                    "redirected-index",
+                )
+                .expect("a missing path is a Git result, not a spawn failure");
+            assert!(
+                !redirected_index.status.success(),
+                "Git used the inherited redirected index"
+            );
+            return;
+        }
+
+        let nonce = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .expect("system clock is after the Unix epoch")
+            .as_nanos();
+        let fixture_root = std::env::temp_dir().join(format!(
+            "repopact-native-git-env-{}-{nonce}",
+            std::process::id()
+        ));
+        let target = fixture_root.join("target");
+        let redirected = fixture_root.join("redirected");
+        fs::create_dir_all(&target).expect("create target repository directory");
+        fs::create_dir_all(&redirected).expect("create redirected repository directory");
+        seed_git_index(&target, "target.txt");
+        seed_git_index(&redirected, "redirected.txt");
+
+        let child = Command::new(std::env::current_exe().expect("test executable path"))
+            .arg("native_runner_ignores_ambient_repository_index_and_config_redirects")
+            .arg("--nocapture")
+            .env(CHILD_MODE, "1")
+            .env(TARGET_ROOT, &target)
+            .env("GIT_DIR", redirected.join(".git"))
+            .env("GIT_WORK_TREE", &redirected)
+            .env("GIT_INDEX_FILE", redirected.join(".git").join("index"))
+            .env("GIT_CONFIG_COUNT", "1")
+            .env("GIT_CONFIG_KEY_0", "core.worktree")
+            .env_remove("GIT_CONFIG_VALUE_0")
+            .output()
+            .expect("spawn isolated child test process");
+        let stdout = String::from_utf8_lossy(&child.stdout);
+        let stderr = String::from_utf8_lossy(&child.stderr);
+        let _ = fs::remove_dir_all(&fixture_root);
+        assert!(
+            child.status.success(),
+            "child Git environment regression failed\nstdout:\n{stdout}\nstderr:\n{stderr}"
+        );
+        assert!(
+            stdout.contains("test result: ok. 1 passed"),
+            "child process did not execute exactly one regression test: {stdout}"
+        );
+    }
+
+    fn seed_git_index(root: &Path, file_name: &str) {
+        fs::write(root.join(file_name), b"fixture\n").expect("write indexed fixture file");
+        for args in [vec!["init", "-q"], vec!["add", "--", file_name]] {
+            let mut command = Command::new("git");
+            command.args(args).current_dir(root);
+            command
+                .env_remove("GIT_DIR")
+                .env_remove("GIT_WORK_TREE")
+                .env_remove("GIT_INDEX_FILE")
+                .env_remove("GIT_COMMON_DIR")
+                .env_remove("GIT_OBJECT_DIRECTORY")
+                .env_remove("GIT_ALTERNATE_OBJECT_DIRECTORIES")
+                .env_remove("GIT_CONFIG_COUNT")
+                .env_remove("GIT_CONFIG_PARAMETERS");
+            let output = command.output().expect("run Git fixture setup");
+            assert!(
+                output.status.success(),
+                "Git fixture setup failed: {}",
+                String::from_utf8_lossy(&output.stderr)
+            );
         }
     }
 }

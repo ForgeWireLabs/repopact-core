@@ -1,0 +1,73 @@
+{
+  "$schema": "../../repopact/schemas/evidence-run.schema.json",
+  "id": "20261130-wi085-git-isolation-ordered-focused-pass",
+  "timestamp": "2026-12-01T01:53:40.479Z",
+  "work_item": "085",
+  "result": "passed",
+  "provenance": "concrete",
+  "commands": [
+    {
+      "command": "Ordered focused Windows Python sequence in one fresh process with GIT_CONFIG_COUNT=1, GIT_CONFIG_KEY_0=core.worktree, and GIT_CONFIG_VALUE_0 absent",
+      "exit_code": 0,
+      "summary": "69 tests passed: dev fixtures 15, provenance identity 7, verification 22, capture 9, status 9, and seven bootstrap/adoption/dashboard/takeover regressions. The original malformed Git environment was restored after every group and test."
+    }
+  ],
+  "artifacts": [
+    "evidence/runs/history/20261130-wi085-environment-isolation/ordered-focused-passing/ordered.stdout.txt",
+    "evidence/runs/history/20261130-wi085-environment-isolation/ordered-focused-passing/ordered.stderr.txt"
+  ],
+  "environment": {
+    "platform": "windows",
+    "executor": "local",
+    "candidate": {
+      "commit": "ad538bc9cba102a8c76238132260a24a24cc91b7",
+      "dirty": true
+    },
+    "semantic_identity": "repopact-semantic-v1:sha256:14f0bbeabdcf5e818b23ac94c0ea6c8caecc12179fa0047f33c8dfffd845c96c",
+    "engine": "D:\\Projects\\repopact-core-mutation-preservation-final-20261127\\rust\\target\\debug\\repopact-engine.exe",
+    "git_environment_shape": {
+      "GIT_CONFIG_COUNT": "1",
+      "GIT_CONFIG_KEY_0": "core.worktree",
+      "GIT_CONFIG_VALUE_0": "absent"
+    },
+    "test_groups": [
+      {
+        "passed": 15,
+        "name": "test_dev_fixtures"
+      },
+      {
+        "passed": 7,
+        "name": "test_conformance_provenance_identity"
+      },
+      {
+        "passed": 22,
+        "name": "test_verification"
+      },
+      {
+        "passed": 9,
+        "name": "test_verify_capture"
+      },
+      {
+        "passed": 9,
+        "name": "test_verify_status"
+      },
+      {
+        "passed": 7,
+        "name": "targeted bootstrap/adoption/dashboard/takeover"
+      }
+    ],
+    "environment_restored_after_each": true,
+    "raw_artifacts": [
+      {
+        "path": "evidence/runs/history/20261130-wi085-environment-isolation/ordered-focused-passing/ordered.stdout.txt",
+        "sha256": "1136a6bb85822d0f6296fe883e3e53947418032151aa42d353155819d9861179",
+        "size_bytes": 4361
+      },
+      {
+        "path": "evidence/runs/history/20261130-wi085-environment-isolation/ordered-focused-passing/ordered.stderr.txt",
+        "sha256": "cb06dd8b708ea2df197a6542bb385ad95fd691292d9f40d91ba709e4cfe43d86",
+        "size_bytes": 1517
+      }
+    ]
+  }
+}
