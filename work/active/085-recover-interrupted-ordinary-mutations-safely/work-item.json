@@ -77,7 +77,8 @@
         "20261201-wi085-dashboard-stale-after-mapping-refresh",
         "20261201-wi085-mutation-child-pipe-failure",
         "20261201-wi085-final-corrective-ci",
-        "20261201-wi085-mutation-child-pipe-fix-focused-pass"
+        "20261201-wi085-mutation-child-pipe-fix-focused-pass",
+        "20261201-wi085-final-legacy-python-comparator"
       ]
     }
   ],
@@ -104,7 +105,8 @@
       "20261130-wi085-targeted-mutation-test-failure",
       "20261130-wi085-git-isolation-ordered-focused-pass",
       "20261130-wi085-git-runner-cross-platform-focused-pass",
-      "20261201-wi085-mutation-child-pipe-fix-focused-pass"
+      "20261201-wi085-mutation-child-pipe-fix-focused-pass",
+      "20261201-wi085-final-legacy-python-comparator"
     ]
   },
   "created": "2026-11-27",
