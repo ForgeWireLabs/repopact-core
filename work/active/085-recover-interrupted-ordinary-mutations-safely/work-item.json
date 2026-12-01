@@ -30,19 +30,20 @@
     {
       "id": "AC-2",
       "text": "Implement bounded root-bound ordinary-v1 journals and shared per-working-root admission for typed create/edit/transition, proposals, and the overlapping dashboard writer. Provide stable-key replay/conflict semantics, read-only status, explicit conservative recovery, and clear CLI/API outcomes without changing proposal receipts or cleanup semantics.",
-      "state": "pending",
+      "state": "satisfied",
       "evidence": [
         "20261127-wi085-ci-windows-passing",
         "20261128-wi085-mutation-subprocess-platforms",
         "20261128-wi085-focused-corrections",
         "20261129-wi085-cursor-storage-boundary-corrections",
-        "20261129-wi085-bootstrap-dashboard-corrections"
+        "20261129-wi085-bootstrap-dashboard-corrections",
+        "20261201-wi085-final-clean-ci"
       ]
     },
     {
       "id": "AC-3",
       "text": "Prove process-interruption behavior with child processes synchronized at each prepared/write/move/validation/receipt/rollback boundary; cover idempotent recovery, key replay/conflict, lock release/contention, root identity, corrupt or ambiguous state, external edits, links/escapes, capacity failure, and preservation of unrelated user data. Use available Windows and Linux environments and keep unsupported-platform coverage explicitly pending.",
-      "state": "pending",
+      "state": "satisfied",
       "evidence": [
         "20261128-wi085-mutation-subprocess-platforms",
         "20261127-wi085-ci-windows-passing",
@@ -50,7 +51,8 @@
         "20261129-wi085-cursor-storage-boundary-corrections",
         "20261130-wi085-git-runner-cross-platform-focused-pass",
         "20261201-wi085-mutation-child-pipe-failure",
-        "20261201-wi085-mutation-child-pipe-fix-focused-pass"
+        "20261201-wi085-mutation-child-pipe-fix-focused-pass",
+        "20261201-wi085-final-clean-ci"
       ]
     },
     {
@@ -78,7 +80,8 @@
         "20261201-wi085-mutation-child-pipe-failure",
         "20261201-wi085-final-corrective-ci",
         "20261201-wi085-mutation-child-pipe-fix-focused-pass",
-        "20261201-wi085-final-legacy-python-comparator"
+        "20261201-wi085-final-legacy-python-comparator",
+        "20261201-wi085-final-clean-ci"
       ]
     }
   ],
@@ -106,7 +109,8 @@
       "20261130-wi085-git-isolation-ordered-focused-pass",
       "20261130-wi085-git-runner-cross-platform-focused-pass",
       "20261201-wi085-mutation-child-pipe-fix-focused-pass",
-      "20261201-wi085-final-legacy-python-comparator"
+      "20261201-wi085-final-legacy-python-comparator",
+      "20261201-wi085-final-clean-ci"
     ]
   },
   "created": "2026-11-27",

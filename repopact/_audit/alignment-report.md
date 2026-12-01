@@ -9,9 +9,11 @@
   send. The mutation crate passed 73 tests on Windows; the affected test passed
   individually on Debian WSL. This is test-harness behavior only and does not
   change the mutation protocol or transaction guarantees.
-- The failed full-profile evidence and raw capture remain recorded. One clean
-  complete local profile and the explicit legacy comparator are still needed
-  before AC-4 can be satisfied.
+- The failed full-profile evidence and raw capture remain recorded. A later
+  clean local CI profile passed all declared steps, and the explicit legacy
+  comparator passed with complete source-matched provenance; both results are
+  linked from WI085. AC-4 remains pending because the validated local head has
+  not been published to draft PR #35 under the current no-publication boundary.
 
 ## 2026-11-30 WI085 Git environment and capture isolation
 

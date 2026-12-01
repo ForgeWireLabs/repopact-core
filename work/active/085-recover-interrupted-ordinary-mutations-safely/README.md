@@ -36,8 +36,8 @@ Historical PR15 sources may be consulted for isolated serialization/publication 
 ## Acceptance criteria
 
 - [x] **AC-1** — accepted authority, WI084-based design, writer overlap, states, bounds, and explicit non-goals are recorded before runtime edits. See `20261127-wi085-design-authority-preflight`.
-- [ ] **AC-2** — implement bounded journals, same-root admission and stable-key outcomes, explicit status/recovery, and scoped guards without changing proposal cleanup or receipts.
-- [ ] **AC-3** — prove synchronized real child-process termination, safe/idempotent recovery, key behavior, lock/root/path checks, and preservation of uncertain or unrelated data; report per-platform coverage honestly.
+- [x] **AC-2** — implement bounded journals, same-root admission and stable-key outcomes, explicit status/recovery, and scoped guards without changing proposal cleanup or receipts. See `20261201-wi085-final-clean-ci` and the linked implementation regressions.
+- [x] **AC-3** — prove synchronized real child-process termination, safe/idempotent recovery, key behavior, lock/root/path checks, and preservation of uncertain or unrelated data; report per-platform coverage honestly. See the Windows/Linux mutation evidence and `20261201-wi085-final-clean-ci`.
 - [ ] **AC-4** — run focused regressions and one clean declared local CI profile plus the required separate legacy Python comparator; reconcile semantic identity, docs, audits, evidence, dashboard, canonical validation and frozen checks; publish one draft PR with exact source/tree evidence.
 
 ## Validation and closeout
@@ -98,6 +98,8 @@ The corrected ordered Windows run passed 69 focused tests under the malformed Gi
 
 The preserved local CI failure at `20261201-wi085-final-corrective-ci` included a Windows mutation test failure: the synchronized child-process test helper stopped reading stdout as soon as the parent dropped its notification receiver. When the test resumed the child, the child could write its completion diagnostic into a closed pipe and exit unsuccessfully. The helper now ignores notification-send failure and continues draining child stdout through EOF. This changes only the test harness; mutation behavior and transaction guarantees are unchanged.
 
-The corrected mutation crate passed 73/73 tests on Windows, including the previously failing synchronized child test. That exact regression also passed 1/1 on Debian WSL. The earlier failed profile and raw capture remain preserved. A clean complete local profile and the explicit legacy comparator remain the outstanding AC-4 gates; AC-2 through AC-4 remain pending.
+The corrected mutation crate passed 73/73 tests on Windows, including the previously failing synchronized child test. That exact regression also passed 1/1 on Debian WSL. The earlier failed profile and raw capture remain preserved. Evidence is recorded by `20261201-wi085-mutation-child-pipe-fix-focused-pass`.
 
-The explicit clean-candidate comparator then passed: canonical Rust conformance 43/43, Python compatibility comparator 43/43, WI050 8/8, and WI079 reference corpus 10/10, with complete source-matched process-image provenance. Evidence is recorded by `20261201-wi085-final-legacy-python-comparator`. The clean complete local CI profile remains outstanding.
+The explicit clean-candidate comparator then passed: canonical Rust conformance 43/43, Python compatibility comparator 43/43, WI050 8/8, and WI079 reference corpus 10/10, with complete source-matched process-image provenance. Evidence is recorded by `20261201-wi085-final-legacy-python-comparator`.
+
+The clean local `ci` profile passed all required steps and the optional frozen-surface report in 2,749.109 seconds. Its candidate-at-start was clean commit `9a5cca2bacb6e792b9d0b1ff796ea3915066db65`, tree `6283b19fb0193b58175c4c86a3c28ce495e984d7`; evidence is `20261201-wi085-final-clean-ci`. AC-2 and AC-3 are satisfied with the implementation and interruption evidence now reconciled. AC-4 remains pending because this corrective authorization prohibits publication, so the validated local head has not been pushed to draft PR #35. No hosted workflow, merge, or release was run.
