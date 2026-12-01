@@ -1,5 +1,11 @@
 # Release runbook
 
+## Next independent Core release — approved direction (2026-11-30)
+
+[Decision 0081](../decisions/0081-prioritize-independent-core-release.md) establishes the next priority: finish and integrate WI085, then freeze scope for an independent Core release. The provisional target is **3.2.0**, subject to an explicit 3.1.3 compatibility audit and operator-approved final version (including a major-version decision if warranted). Keep the current development identity until that approval. Workbench and unrelated research/features do not share this release train.
+
+The decision's G1–G6 gates are authoritative. Qualify the exact clean release candidate on Windows, Linux and macOS under the declared release profile; aggregate per-host readiness; verify reproducible artifacts, identities, inventories and clean installation/upgrade/rollback. No stable publication before all required gates pass and the operator authorizes release. Hosted execution and publisher configuration must be verified separately. December 1, 2026 is an availability reassessment boundary, not a release date. Historical releases below are immutable and must not be republished.
+
 ## 3.1.3 stable release — current status reviewed 2026-11-23
 
 As of 2026-11-23, RepoPact 3.1.3 remains the current stable,
