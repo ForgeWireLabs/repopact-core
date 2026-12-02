@@ -16,7 +16,7 @@
     },
     {
       "path": "SPEC.md",
-      "sha256": "c32ca4c1d4499ce727433954048919f9a82e50aaad21c247ebbb503bc114f00f"
+      "sha256": "a5f1283096bfc1a9339264530b7a2c9bdec99bacc6adc9445edeb542b9e41f66"
     },
     {
       "path": "build/semantic-input-policy.json",
@@ -1063,5 +1063,5 @@
       "sha256": "1193ccb50a47c3cd363c16608a71f814529b19385b04e93898048d33fb634bef"
     }
   ],
-  "semantic_identity": "repopact-semantic-v1:sha256:fc178efc9c228467fbfef751c84d71570114b7c59f2c8acbdbc558e59e345344"
+  "semantic_identity": "repopact-semantic-v1:sha256:0aa2c46bd0ecc6558a867b996ba96d39ff574248cf9a9d7a5378b7b22c28b2b1"
 }
