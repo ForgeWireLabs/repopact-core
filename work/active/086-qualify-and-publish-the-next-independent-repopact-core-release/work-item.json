@@ -23,7 +23,7 @@
       "id": "AC-2",
       "text": "Complete the stable 3.1.3 compatibility and migration review, bound claims to source-backed results, resolve confirmed package/runtime consistency defects, and obtain explicit operator approval of the final version and migration boundary before changing release identity.",
       "state": "pending",
-      "evidence": []
+      "evidence": ["20261202-wi086-package-qualification-failures"]
     },
     {
       "id": "AC-3",

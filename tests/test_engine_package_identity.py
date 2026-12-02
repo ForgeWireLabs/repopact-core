@@ -897,7 +897,8 @@ class ActualMaturinArchiveRegressionTests(unittest.TestCase):
             self.cargo_metadata,
             self.source_revision,
         )
-        self.assertEqual(273, report["sdist"]["members_verified"])
+        # The integrated WI085 source adds eight journal/recovery Rust members.
+        self.assertEqual(281, report["sdist"]["members_verified"])
         self.assertEqual(84, report["wheel"]["member_count"])
         self.assertTrue(report["source_wheel_sdist_metadata_agreement"])
 
