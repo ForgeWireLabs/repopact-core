@@ -3,7 +3,7 @@
 **Disposition:** source review complete for the inspected inputs; installed compatibility and release qualification pending.  
 **Authority:** [Decision 0081](../decisions/0081-prioritize-independent-core-release.md), [Decision 0068](../decisions/0068-wi074-adr-a-release-topology-and-packaging.md), WI074.  
 **Stable comparison:** [v3.1.3](https://github.com/JeremyShows/repopact/tree/v3.1.3), tree `974d7ba96c2593db1bf8328647d4002063b6c91b`.  
-**Inspected development candidate:** [PR35 source](https://github.com/ForgeWireLabs/repopact-core/tree/ad538bc9cba102a8c76238132260a24a24cc91b7), tree `ab3c6e5ff717b8530a133d199a230cc8994bf80b`. WI085 assurance is still pending. Repeat the source delta review against the eventual integrated candidate; do not reuse this report as native execution evidence.
+**Original inspected development candidate:** [PR35 source](https://github.com/ForgeWireLabs/repopact-core/tree/ad538bc9cba102a8c76238132260a24a24cc91b7), tree `ab3c6e5ff717b8530a133d199a230cc8994bf80b`. WI085 assurance was pending at that review point. The bounded post-integration delta is recorded below; this source review is not native release evidence.
 
 ## Compatibility findings
 
@@ -24,11 +24,11 @@ Sources: stable and candidate pyproject.toml, repopact/cli.py, repopact/engine_c
 
 Recommend **4.0.0**, rather than 3.2.0 or 3.1.4. SPEC §8 mandates a major increment for backward-incompatible schema or §4 rule changes. Existing schema bytes and fixture entries are preserved; however, source review confirms an incompatible externally observable machine protocol, stricter installed-environment admission, and a new validation rejection for tracked content at the reserved runtime path. The latter must be assessed explicitly against the previous repository contract. A major product release communicates these changes without pretending the record format has been wholesale replaced. Do not change any version file until the operator accepts the compatibility/version decision; 3.2.0 remains the provisional target recorded in Decision 0081 until then.
 
-## Release-blocking packaging consistency finding
+## Release-blocking packaging consistency finding — correction prepared
 
 The candidate's wheel metadata input advertises broad requirements (`jsonschema>=4.20`, conditional `typing-extensions>=4.4.0`, optional `cryptography>=43`). But runtime admission checks the exact versions of the complete selected lock group. An ordinary pip resolver is permitted to choose versions that runtime admission rejects, including transitive dependencies. A successful install does not guarantee a usable CLI. This mismatch is source-confirmed; a fresh public-index install has not been attempted.
 
-Before freezing the release source, align declared install requirements with the existing reviewed lock (including applicable platform/Python markers and both dependency groups) or establish an equally reliable resolver-compatible installation contract. Preferred narrow repair: derive/check PEP 508 exact group requirements from the existing lock and declaration, ensuring the wheel and sdist publish matching requirements rather than creating a second independent pin authority. Do not loosen runtime admission to conceal the discrepancy. Prove default `pip install` of the actual candidate wheel in a clean environment, `pip check`, successful canonical operation, and the enforcement extra where supported; test both compatible and intentionally mismatched environments. Check available artifacts for the declared Python versions/platforms before publishing. No new runtime dependency or lock refresh unless the evidence requires it. This is release-blocking repair, not feature development.
+PR #36 adds exact package requirement mirrors of the existing reviewed lock, preserves applicable Python/platform markers, and adds drift regressions without changing the runtime lock or admission. The source correction is in place. It remains release-blocking until the actual candidate wheel and sdist pass clean install, `pip check`, canonical operation, and supported enforcement-extra qualification; test both compatible and intentionally mismatched environments. Check available artifacts for declared Python versions/platforms before publishing. No new runtime dependency or lock refresh unless evidence requires it. This is a packaging repair, not feature development.
 
 ## Upgrade and rollback acceptance
 
@@ -44,12 +44,16 @@ Use a disposable copy of an actual stable 3.1.3 governed repo and a fresh adopte
 
 ## Current unresolved gates
 
-- WI085 exact-source CI and integration remain pending.
-- Final version authorization and packaged dependency admission consistency remain pending.
-- Full release-profile qualification and reproducible builds for this release commit are not yet available on any of the required platforms. Windows and WSL development checks are not release artifacts. macOS host access and hosted availability are unverified.
-- PyPI publisher configuration, unused final version/tag, current public index state, and release authorization are not verified.
-- No build, install, upload, tag, publication, or hosted execution was performed by this source audit. No broad Workbench or research work is required to close these Core release gates.
+- G1 source integration is verified: PR #35's accepted head `770e6dce055ed320d14a83537e9d7c87126f2922` was merged to `main` at `cef2cd89b834e966045b72f3e748d54d24720f9c`, tree `3caf211054fa106bf02c35d8dfa47f7b370412c7`. The Windows local CI profile passed on `9a5cca2bacb6e792b9d0b1ff796ea3915066db65`, and the explicit legacy comparator passed on `5d02bd13480089ff3aed43fb26c553efdafc7857`. Diffs from both tested commits to `770e6d` contain only evidence, lifecycle, dashboard, documentation and audit-record changes; canonical validation was rerun after closeout. The linked records preserve their actual tested revisions.
+- Final version and migration-boundary approval remain pending. The source review recommends 4.0.0 for operator consideration; it does not authorize changing the current development identity.
+- Complete release-profile qualification and reproducible stable artifacts are still required on Windows, Linux, and macOS against one frozen release candidate. Existing Windows CI and Linux focused tests do not establish that gate.
+- Clean artifact install/upgrade/rollback evidence, canonical destination and secure publisher verification, and exact unused release tag/version remain pending.
+- The public PyPI index still reports 3.1.3 as latest and has no 3.1.4 release. No upload, tag, publication, or hosted execution was performed by this source audit. No broad Workbench closure is required for the independent Core release.
 
-## Parallel packaging preparation — draft implementation
+## 2026-12-02 post-G1 source reconciliation
 
-The release branch now contains exact dependency metadata mirrors, the root requirements mirror, conditional-extra archive metadata comparison, and regression tests. The lock and runtime admission are unchanged. This is preparation under WI074 and Decision 0081; no release version or candidate freeze has been authorized. Reconcile against integrated WI085, register the bounded release work item, regenerate canonical semantic identity and documentation snapshots, and run the focused tests and real artifact checks before claiming this finding closed. No native build or installed-package validation is claimed.
+PR #35's exact accepted source head `770e6dce055ed320d14a83537e9d7c87126f2922` (tree `3caf211054fa106bf02c35d8dfa47f7b370412c7`) is integrated through merge commit `cef2cd89b834e966045b72f3e748d54d24720f9c`. The final local CI profile and separate legacy comparator are recorded by `20261201-wi085-final-clean-ci` and `20261201-wi085-final-legacy-python-comparator`; earlier failed assurance records remain preserved.
+
+The bounded source delta from the original PR35 review candidate adds root-bound Git environment isolation for adoption, takeover and native repository probes, plus a child-test output-drain correction. It does not change the product version, `pyproject.toml` dependency metadata, engine wire protocol or public CLI parser inventory. The existing compatibility findings about protocol v2, exact runtime admission, and the reserved ordinary-mutation journal remain applicable. This reconciliation reuses the prior stable-vs-candidate review and does not substitute for actual packaged install, upgrade, rollback or cross-platform release evidence.
+
+The PR #36 packaging correction mirrors exact lock constraints in install metadata and adds conditional-extra/drift regressions; it leaves the runtime lock and admission unchanged. This is release preparation under WI074 and Decision 0081. A bounded post-G1 release work item is registered as WI086. Canonical semantic identity, documentation mappings and the dashboard have been reconciled for the integrated source. Focused package tests and actual wheel/sdist installation qualification are required before the metadata finding can close; no final version or release candidate has been approved or frozen.

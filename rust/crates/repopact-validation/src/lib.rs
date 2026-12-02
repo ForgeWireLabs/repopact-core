@@ -347,6 +347,7 @@ impl Validator {
 
     pub fn validate(mut self) -> ValidationReport {
         self.report_unsupported_surfaces();
+        self.validate_reserved_runtime_state_tracking();
         self.validate_version();
         self.validate_release_label();
         self.validate_release_surface();
@@ -401,6 +402,35 @@ impl Validator {
                     .with_path(self.rel(&path)),
                 );
             }
+        }
+    }
+
+    fn validate_reserved_runtime_state_tracking(&mut self) {
+        const RESERVED_PATH: &str = "work/.repopact-transactions";
+        let tracked_path = self.topology.tracked_paths().and_then(|tracked_paths| {
+            tracked_paths.iter().find_map(|path| {
+                let normalized = path.replace('\\', "/");
+                #[cfg(windows)]
+                let normalized = normalized.to_ascii_lowercase();
+                #[cfg(windows)]
+                let reserved = RESERVED_PATH.to_ascii_lowercase();
+                #[cfg(not(windows))]
+                let reserved = RESERVED_PATH.to_owned();
+                (normalized == reserved
+                    || normalized
+                        .strip_prefix(&reserved)
+                        .is_some_and(|suffix| suffix.starts_with('/')))
+                .then(|| path.clone())
+            })
+        });
+        if let Some(path) = tracked_path {
+            self.push(
+                Diagnostic::error(
+                    "validation.transaction-runtime-tracked",
+                    "Git tracks content beneath the reserved private transaction runtime path, which source snapshots exclude; untrack it so governed content remains visible to validation",
+                )
+                .with_path(path),
+            );
         }
     }
 

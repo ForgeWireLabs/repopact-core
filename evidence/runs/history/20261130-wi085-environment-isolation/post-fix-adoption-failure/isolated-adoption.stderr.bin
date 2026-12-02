@@ -1,0 +1,14 @@
+F
+======================================================================
+FAIL: test_adopt_warns_on_gitignored_records (test_validate_repo.RepositoryValidationTests.test_adopt_warns_on_gitignored_records)
+F-008: a .gitignore that swallows evidence records must be flagged.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Projects\repopact-core-transaction-recovery-20261127\tests\test_validate_repo.py", line 1409, in test_adopt_warns_on_gitignored_records
+    self.assertTrue(any("evidence/runs/" in r for r in rep.gitignored),
+AssertionError: False is not true : expected an evidence record flagged as gitignored, got []
+
+----------------------------------------------------------------------
+Ran 1 test in 1.151s
+
+FAILED (failures=1)

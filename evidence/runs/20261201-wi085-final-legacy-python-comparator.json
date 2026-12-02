@@ -1,0 +1,38 @@
+{
+  "$schema": "../../repopact/schemas/evidence-run.schema.json",
+  "id": "20261201-wi085-final-legacy-python-comparator",
+  "timestamp": "2026-12-01T21:57:32Z",
+  "work_item": "085",
+  "result": "passed",
+  "provenance": "concrete",
+  "commands": [
+    {
+      "command": "python -m repopact.run_conformance --legacy-python --provenance-out evidence/runs/20261201-wi085-final-legacy-python-comparator-engine.json",
+      "exit_code": 0,
+      "summary": "Canonical Rust conformance 43/43, Python compatibility comparator 43/43, WI050 8/8, and WI079 reference corpus 10/10 passed; process-image provenance was complete and source-matched."
+    }
+  ],
+  "artifacts": [
+    "evidence/runs/20261201T215732391531Z-wi076-ac6-engine-conformance.json"
+  ],
+  "environment": {
+    "platform": "windows",
+    "executor": "local",
+    "python": "CPython 3.12.4",
+    "rustc": "1.96.0",
+    "candidate_at_start": {
+      "commit": "5d02bd13480089ff3aed43fb26c553efdafc7857",
+      "tree": "0eeefe10b7af89979f00e25591bec5110282f372",
+      "dirty": false
+    },
+    "engine": {
+      "path": "D:\\Projects\\repopact-core-mutation-preservation-final-20261127\\rust\\target\\debug\\repopact-engine.exe",
+      "profile": "debug",
+      "target": "x86_64-pc-windows-msvc",
+      "source_revision": "5d02bd13480089ff3aed43fb26c553efdafc7857",
+      "semantic_identity": "repopact-semantic-v1:sha256:71035b7a0a6762de784ad70202931ac8c9412bff63dada115da407c0780f641b",
+      "sha256": "556a836fe97794c2566f36f18140e8814ad030085ef14f180b27c26f796f7666"
+    },
+    "hosted_ci_cd": "not invoked"
+  }
+}

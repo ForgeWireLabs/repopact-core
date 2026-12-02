@@ -50,6 +50,17 @@ must treat the result as unknown and inspect repository state before deciding
 what to do next. A keyboard interrupt remains a cancellation signal and carries
 the uncertain-outcome detail; it is not converted into a success or retried.
 
+For ordinary typed work-item mutations, keep the printed `--mutation-key`,
+inspect it with `repopact work mutation-status --request-key <key>`, and use
+`repopact work mutation-recover --request-key <key>` only when status reports a
+recoverable pending transaction. Proposal requests continue to use their
+separate `--idempotency-key` and proposal-status receipt.
+
+The `dashboard` command also checks the canonical result, not only the engine
+transport envelope. If a pending transaction blocks the write, it reports the
+engine's diagnostic and exits nonzero; recover or resolve the reported state
+before retrying.
+
 This session contract uses engine protocol major 2. Major 1 used one JSON
 request per process and read stdin through EOF; major 2 uses newline-framed
 requests in one persistent process for handshake, admission, and operations.
@@ -83,6 +94,12 @@ nearest existing directory for the active ref so Cargo notices packed-to-loose
 and loose-to-packed transitions. This refreshes provenance after a branch
 advance even when no Rust source file changed, without registering an absent
 `packed-refs` path as a build input.
+
+Git subprocesses that inspect an explicit repository root also discard inherited
+repository and index redirects plus indexed process-local `GIT_CONFIG_*`
+overrides. The cleanup applies only to each child process. System and global
+Git configuration remains active, including `safe.directory`, and the caller's
+environment is unchanged.
 
 ## Build from source
 

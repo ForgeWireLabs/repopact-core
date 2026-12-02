@@ -1,5 +1,55 @@
 # Tooling Alignment Report
 
+## 2026-12-01 WI085 synchronized-child test output
+
+- A preserved Windows full-profile failure isolated the synchronized child
+  test helper: it stopped draining stdout after the parent dropped the
+  notification receiver, so the resumed child could encounter a closed pipe.
+- The helper now continues reading through EOF after a failed notification
+  send. The mutation crate passed 73 tests on Windows; the affected test passed
+  individually on Debian WSL. This is test-harness behavior only and does not
+  change the mutation protocol or transaction guarantees.
+- The failed full-profile evidence and raw capture remain recorded. A later
+  clean local CI profile passed all declared steps, and the explicit legacy
+  comparator passed with complete source-matched provenance; both results are
+  linked from WI085. AC-4 remains pending because the validated local head has
+  not been published to draft PR #35 under the current no-publication boundary.
+
+## 2026-11-30 WI085 Git environment and capture isolation
+
+- Native Git subprocesses that operate on an explicit repository root no longer
+  inherit ambient repository, index, or indexed `GIT_CONFIG_*` overrides.
+  System and global Git configuration stays enabled, and environment cleanup is
+  scoped to each child process. Adoption and takeover use the same boundary.
+- Verification-status fixtures archive only validated capture pairs inside the
+  disposable fixture copy, then test historical and live-incomplete state
+  separately. Two known failed task-owned captures were retained byte-for-byte
+  under `evidence/runs/history/`; no other capture was removed.
+- The original malformed-Git repro and exact takeover `post_validate_error` are
+  retained in the linked failure evidence. The corrected ordered Python run
+  passed 69 focused tests with environment restoration checks; the repository
+  crate passed 20 focused tests on Windows and 20 on Debian WSL.
+
+## 2026-11-28 WI085 cursor and storage-boundary correction
+
+- Ordinary recovery now distinguishes a verified completed prefix from the
+  immediately issued operation. A `ready(k)` cursor accepts only step *k*;
+  `applying(k)` is persisted and read back after pre-write checks, directly
+  before its syscall. Rollback checkpoints use the exact forward operation
+  index and are verified before reversal. Ambiguous version-1 applying
+  after-states remain pending rather than being inferred as owned.
+- The private transaction store checks the proposal parent on Unix and
+  Windows, fails closed when Git cannot determine whether the exact reserved
+  runtime subtree is tracked, and preserves unsafe legacy state. Full Rust
+  validation reports tracked content that the repository snapshot deliberately
+  excludes. Adopters use an exact ignore entry; no adopter ignore file is
+  changed by RepoPact.
+- A synchronized three-write fixture measured a 9,822-byte prepared Windows
+  journal and a 9,324-byte Linux journal. Their before/projected file snapshots
+  totalled 2,270 and 2,182 raw bytes, with 7,552 and 7,142 bytes of encoding
+  and metadata overhead. These are fixture observations, not workload
+  estimates.
+
 ## 2026-10-27 operation-scoped proposal admission
 
 - Baseline reproduction on clean ForgeWireLabs Core commit `e5581a3` found two
@@ -508,3 +558,42 @@
   and the extra predicate in a single conjunctive expression.
 - Draft source only: canonical identity/documentation snapshots and real
   Maturin artifacts require regeneration and qualification after WI085 integration.
+## 2026-11-27 ordinary mutation process-interruption recovery
+
+- Decision 0080 adds one bounded `ordinary-v1` journal and immutable terminal
+  receipts beneath the working root. Typed ordinary create/edit/transition
+  mutations persist exact WI084 preimages, ordered operations, projected states,
+  and integrity digests before their first governed write. Stable request keys
+  distinguish replay from changed-intent conflict.
+- `work.mutation-status` is read-only. Recovery is a separate explicit
+  operation that reverses only a full live state matching the before-state or
+  one complete authorized operation prefix. Corrupt, linked, copied-root,
+  externally edited, or otherwise ambiguous state is preserved and blocks
+  cooperating mutations.
+- Proposals retain their existing receipts/staging cleanup while sharing the
+  same working-root lock. The overlapping dashboard writer uses that lock and
+  refuses pending recovery. Graph and evidence writers remain outside the lock
+  because their paths are disjoint. Uncoordinated external writers must pause.
+- Synchronized child-process termination tests cover prepared/write,
+  validation, receipt, and rollback boundaries. The proof is process-level for
+  a trusted local principal; it is not a power-loss guarantee or a defense
+  against same-principal tampering.
+
+## 2026-11-28 bootstrap and dashboard integration correction
+
+- Greenfield bootstrap now adds the exact `/work/.repopact-transactions/`
+  exclusion before the canonical dashboard operation creates its private
+  lock. Existing ignore-file bytes and unrelated rules are preserved.
+- Brownfield adoption remains non-destructive and reports the exact rule to
+  add before staging or committing. Already-tracked runtime paths still block;
+  the adapter does not untrack them.
+- The Python dashboard wrapper and CLI now reject Rust domain-level failure
+  responses, preserve their diagnostics, and return nonzero instead of treating
+  an `ok: true` envelope as a successful write. Focused regressions exercise
+  the pending-transaction diagnostic and actual tracked-runtime guard.
+- The original partial WI085 CI capture remains incomplete and preserved. The
+  takeover defect reproduced and now passes its focused regression. The named
+  adoption test passed on the pinned candidate; its earlier generic wrapper
+  error had no captured raw engine response. The wrapper now preserves actual
+  domain diagnostics, covered with pending-state and tracked-state failures.
+  No full profile is claimed by this correction batch.

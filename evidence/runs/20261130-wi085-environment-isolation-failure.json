@@ -1,0 +1,298 @@
+{
+  "$schema": "../../repopact/schemas/evidence-run.schema.json",
+  "id": "20261130-wi085-environment-isolation-failure",
+  "timestamp": "2026-12-01T01:19:26.783911Z",
+  "work_item": "085",
+  "result": "failed",
+  "provenance": "concrete",
+  "commands": [
+    {
+      "command": "Clean pinned ad538 local CI profile with unique capture id 20261130-wi085-final-ci-ad538",
+      "exit_code": 1,
+      "summary": "Validation passed; Python suite failed (540: 2 failures, 2 errors, 4 skipped); canonical conformance passed; run stopped before Rust, freshness, frozen, and comparator stages."
+    },
+    {
+      "command": "Four named unittest methods in separate fresh Windows Python 3.12 subprocesses with GIT_CONFIG_COUNT=1, GIT_CONFIG_KEY_0=core.worktree, and GIT_CONFIG_VALUE_0 absent",
+      "exit_code": 1,
+      "summary": "All four reproduced the recorded failures; complete stdout/stderr retained in archive."
+    },
+    {
+      "command": "Disposable takeover diagnostic under the same malformed Git environment shape",
+      "exit_code": 0,
+      "summary": "Captured downgrade, post_validate_ok/error, and subsequent canonical read-only validation."
+    }
+  ],
+  "artifacts": [
+    "evidence/runs/history/20261130-wi085-environment-isolation/previous-final-assurance/20261129-wi085-final-assurance-ci.state.json",
+    "evidence/runs/history/20261130-wi085-environment-isolation/previous-final-assurance/20261129-wi085-final-assurance-ci.steps.jsonl.partial",
+    "evidence/runs/history/20261130-wi085-environment-isolation/ad538-final-assurance/20261130-wi085-final-ci-ad538.state.json",
+    "evidence/runs/history/20261130-wi085-environment-isolation/ad538-final-assurance/20261130-wi085-final-ci-ad538.steps.jsonl.partial",
+    "evidence/runs/history/20261130-wi085-environment-isolation/pre-fix-reproduction/test_adopt_warns_on_gitignored_records.stdout.bin",
+    "evidence/runs/history/20261130-wi085-environment-isolation/pre-fix-reproduction/test_adopt_warns_on_gitignored_records.stderr.bin",
+    "evidence/runs/history/20261130-wi085-environment-isolation/pre-fix-reproduction/test_dashboard_writer_surfaces_tracked_runtime_block.stdout.bin",
+    "evidence/runs/history/20261130-wi085-environment-isolation/pre-fix-reproduction/test_dashboard_writer_surfaces_tracked_runtime_block.stderr.bin",
+    "evidence/runs/history/20261130-wi085-environment-isolation/pre-fix-reproduction/test_takeover_delete_documents_and_deletes_when_git_recoverable.stdout.bin",
+    "evidence/runs/history/20261130-wi085-environment-isolation/pre-fix-reproduction/test_takeover_delete_documents_and_deletes_when_git_recoverable.stderr.bin",
+    "evidence/runs/history/20261130-wi085-environment-isolation/pre-fix-reproduction/test_unfinished_capture_overrides_effective_status_to_incomplete.stdout.bin",
+    "evidence/runs/history/20261130-wi085-environment-isolation/pre-fix-reproduction/test_unfinished_capture_overrides_effective_status_to_incomplete.stderr.bin",
+    "evidence/runs/history/20261130-wi085-environment-isolation/pre-fix-reproduction/takeover-diagnostic.json",
+    "evidence/runs/history/20261130-wi085-environment-isolation/pre-fix-reproduction/pre-fix-reproduction-environment.json",
+    "evidence/runs/20261201T005309888436Z-wi076-ac6-engine-conformance.json"
+  ],
+  "environment": {
+    "platform": "windows",
+    "executor": "local",
+    "candidate": {
+      "commit": "ad538bc9cba102a8c76238132260a24a24cc91b7",
+      "tree": "ab3c6e5ff717b8530a133d199a230cc8994bf80b"
+    },
+    "engine_path": "D:\\Projects\\repopact-core-mutation-preservation-final-20261127\\rust\\target\\debug\\repopact-engine.exe",
+    "parent_GIT_environment": {
+      "variable_names_only": [
+        "GIT_CONFIG_COUNT",
+        "GIT_CONFIG_KEY_0",
+        "GIT_CONFIG_KEY_1",
+        "GIT_CONFIG_KEY_2",
+        "GIT_CONFIG_KEY_3",
+        "GIT_CONFIG_KEY_4",
+        "GIT_CONFIG_KEY_5",
+        "GIT_CONFIG_KEY_6",
+        "GIT_CONFIG_KEY_7",
+        "GIT_CONFIG_KEY_8",
+        "GIT_CONFIG_KEY_9",
+        "GIT_CONFIG_VALUE_0",
+        "GIT_CONFIG_VALUE_1",
+        "GIT_CONFIG_VALUE_2",
+        "GIT_CONFIG_VALUE_3",
+        "GIT_CONFIG_VALUE_4",
+        "GIT_CONFIG_VALUE_5",
+        "GIT_CONFIG_VALUE_6",
+        "GIT_CONFIG_VALUE_7",
+        "GIT_CONFIG_VALUE_8",
+        "GIT_CONFIG_VALUE_9",
+        "GIT_INSTALL_ROOT",
+        "GIT_PAGER"
+      ],
+      "indexed_count": 10,
+      "key_variable_indexes_present": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "value_variable_indexes_present": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ],
+      "empty_value_indexes": [
+        0,
+        5
+      ],
+      "repository_redirect_variables_present": []
+    },
+    "reproduction_environment": {
+      "GIT_CONFIG_COUNT": "1",
+      "GIT_CONFIG_KEY_0": "core.worktree",
+      "GIT_CONFIG_VALUE_0": "absent",
+      "GIT_DIR": "absent",
+      "GIT_WORK_TREE": "absent",
+      "GIT_INDEX_FILE": "absent"
+    },
+    "empty_vs_absent_value_probe": {
+      "empty_value_present_exit_code": 0,
+      "value_absent_exit_code": 128,
+      "diagnostic": "missing config value GIT_CONFIG_VALUE_0"
+    },
+    "failed_profile": {
+      "id": "20261130-wi085-final-ci-ad538",
+      "status": "partial",
+      "completed_steps": [
+        "validate",
+        "python-tests",
+        "conformance"
+      ],
+      "python_tests": {
+        "count": 540,
+        "failures": 2,
+        "errors": 2,
+        "skipped": 4
+      },
+      "rust_workspace": "not run",
+      "spec_freshness": "not run",
+      "frozen_surface": "not run",
+      "legacy_comparator": "not run"
+    },
+    "four_reproduced_tests": [
+      {
+        "test": "test_adopt_warns_on_gitignored_records",
+        "exit_code": 1,
+        "diagnostic": "EngineSemanticError: dashboard.write-blocked; Git ls-files failed because GIT_CONFIG_VALUE_0 was absent"
+      },
+      {
+        "test": "test_dashboard_writer_surfaces_tracked_runtime_block",
+        "exit_code": 1,
+        "diagnostic": "expected tracked-private-runtime-block diagnostic; received malformed Git config error"
+      },
+      {
+        "test": "test_takeover_delete_documents_and_deletes_when_git_recoverable",
+        "exit_code": 1,
+        "diagnostic": "AssertionError: True is not false at tests/test_validate_repo.py:1680; archive exists after delete was downgraded; report post_validate_ok=false with canonical dashboard.write-blocked Git diagnostic"
+      },
+      {
+        "test": "test_unfinished_capture_overrides_effective_status_to_incomplete",
+        "exit_code": 1,
+        "diagnostic": "FileExistsError creating .in-progress because copied historical/runtime capture pairs already populated it"
+      }
+    ],
+    "takeover_report": {
+      "validated": true,
+      "retired": [
+        "todos"
+      ],
+      "downgraded": [
+        {
+          "dir": "todos",
+          "reason": "not a git repository"
+        }
+      ],
+      "decisions": [],
+      "post_validate_ok": false,
+      "post_validate_error": "canonical Rust engine failed after retirement: Rust engine rejected dashboard.write: dashboard.write-blocked: unable to determine whether reserved transaction runtime paths are tracked (git ls-files exited exit code: 128): error: missing config value GIT_CONFIG_VALUE_0\\nfatal: unable to parse command-line config; mutation storage was not created or used"
+    },
+    "archival_relocations": [
+      {
+        "previous_manifest": "evidence/runs/20261129-wi085-final-assurance-failure.json",
+        "original_capture_log_path": "evidence/runs/.in-progress/20261129-wi085-final-assurance-ci.steps.jsonl.partial",
+        "preserved_state_payload": "evidence/runs/history/20261130-wi085-environment-isolation/previous-final-assurance/20261129-wi085-final-assurance-ci.state.json",
+        "preserved_log_payload": "evidence/runs/history/20261130-wi085-environment-isolation/previous-final-assurance/20261129-wi085-final-assurance-ci.steps.jsonl.partial"
+      },
+      {
+        "failed_capture_id": "20261130-wi085-final-ci-ad538",
+        "original_capture_log_path": "evidence/runs/.in-progress/20261130-wi085-final-ci-ad538.steps.jsonl.partial",
+        "preserved_state_payload": "evidence/runs/history/20261130-wi085-environment-isolation/ad538-final-assurance/20261130-wi085-final-ci-ad538.state.json",
+        "preserved_log_payload": "evidence/runs/history/20261130-wi085-environment-isolation/ad538-final-assurance/20261130-wi085-final-ci-ad538.steps.jsonl.partial"
+      }
+    ],
+    "artifacts": [
+      {
+        "role": "previous-final-assurance",
+        "source_path": "evidence/runs/.in-progress/20261129-wi085-final-assurance-ci.state.json",
+        "archive_path": "evidence/runs/history/20261130-wi085-environment-isolation/previous-final-assurance/20261129-wi085-final-assurance-ci.state.json",
+        "sha256": "8e7688d973b11fab425342e75bba58969a3fcd3e2f443b815111e8bd559879bf",
+        "size_bytes": 4096
+      },
+      {
+        "role": "previous-final-assurance",
+        "source_path": "evidence/runs/.in-progress/20261129-wi085-final-assurance-ci.steps.jsonl.partial",
+        "archive_path": "evidence/runs/history/20261130-wi085-environment-isolation/previous-final-assurance/20261129-wi085-final-assurance-ci.steps.jsonl.partial",
+        "sha256": "a727978032852eae8b3032a7b4d607a078eba9e62520c01cd6f3737282be7a31",
+        "size_bytes": 12450
+      },
+      {
+        "role": "ad538-final-assurance",
+        "source_path": "evidence/runs/.in-progress/20261130-wi085-final-ci-ad538.state.json",
+        "archive_path": "evidence/runs/history/20261130-wi085-environment-isolation/ad538-final-assurance/20261130-wi085-final-ci-ad538.state.json",
+        "sha256": "d5cd0b8a40d60c55558f99bdb9b0c98fb54454f4c5b793c6b50e25de34499cd2",
+        "size_bytes": 4096
+      },
+      {
+        "role": "ad538-final-assurance",
+        "source_path": "evidence/runs/.in-progress/20261130-wi085-final-ci-ad538.steps.jsonl.partial",
+        "archive_path": "evidence/runs/history/20261130-wi085-environment-isolation/ad538-final-assurance/20261130-wi085-final-ci-ad538.steps.jsonl.partial",
+        "sha256": "1a96a4262d43510b8df21277c0a1a98c26ab6840a97f15b2fb69536a170ecd90",
+        "size_bytes": 12942
+      },
+      {
+        "role": "fresh-subprocess-reproduction",
+        "source_path": "C:\\Users\\jerem\\AppData\\Local\\Temp\\wi085-repro-20261130-190455\\test_adopt_warns_on_gitignored_records.stdout.bin",
+        "archive_path": "evidence/runs/history/20261130-wi085-environment-isolation/pre-fix-reproduction/test_adopt_warns_on_gitignored_records.stdout.bin",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "size_bytes": 0
+      },
+      {
+        "role": "fresh-subprocess-reproduction",
+        "source_path": "C:\\Users\\jerem\\AppData\\Local\\Temp\\wi085-repro-20261130-190455\\test_adopt_warns_on_gitignored_records.stderr.bin",
+        "archive_path": "evidence/runs/history/20261130-wi085-environment-isolation/pre-fix-reproduction/test_adopt_warns_on_gitignored_records.stderr.bin",
+        "sha256": "698c7ac86264d38e940010db8c4ed0d5bfbebf7e8065d1ddbe76e9ef09bb6052",
+        "size_bytes": 1455
+      },
+      {
+        "role": "fresh-subprocess-reproduction",
+        "source_path": "C:\\Users\\jerem\\AppData\\Local\\Temp\\wi085-repro-20261130-190455\\test_dashboard_writer_surfaces_tracked_runtime_block.stdout.bin",
+        "archive_path": "evidence/runs/history/20261130-wi085-environment-isolation/pre-fix-reproduction/test_dashboard_writer_surfaces_tracked_runtime_block.stdout.bin",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "size_bytes": 0
+      },
+      {
+        "role": "fresh-subprocess-reproduction",
+        "source_path": "C:\\Users\\jerem\\AppData\\Local\\Temp\\wi085-repro-20261130-190455\\test_dashboard_writer_surfaces_tracked_runtime_block.stderr.bin",
+        "archive_path": "evidence/runs/history/20261130-wi085-environment-isolation/pre-fix-reproduction/test_dashboard_writer_surfaces_tracked_runtime_block.stderr.bin",
+        "sha256": "98eee09ac64507718894a65f9188e0159a4c38532a1c0935c0e8c8f5a09f18b1",
+        "size_bytes": 1122
+      },
+      {
+        "role": "fresh-subprocess-reproduction",
+        "source_path": "C:\\Users\\jerem\\AppData\\Local\\Temp\\wi085-repro-20261130-190455\\test_takeover_delete_documents_and_deletes_when_git_recoverable.stdout.bin",
+        "archive_path": "evidence/runs/history/20261130-wi085-environment-isolation/pre-fix-reproduction/test_takeover_delete_documents_and_deletes_when_git_recoverable.stdout.bin",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "size_bytes": 0
+      },
+      {
+        "role": "fresh-subprocess-reproduction",
+        "source_path": "C:\\Users\\jerem\\AppData\\Local\\Temp\\wi085-repro-20261130-190455\\test_takeover_delete_documents_and_deletes_when_git_recoverable.stderr.bin",
+        "archive_path": "evidence/runs/history/20261130-wi085-environment-isolation/pre-fix-reproduction/test_takeover_delete_documents_and_deletes_when_git_recoverable.stderr.bin",
+        "sha256": "267c4fa12a60ac8b7e017673fe98e0818edab2ef4e5e97ecab0cfb0088e8345d",
+        "size_bytes": 743
+      },
+      {
+        "role": "fresh-subprocess-reproduction",
+        "source_path": "C:\\Users\\jerem\\AppData\\Local\\Temp\\wi085-repro-20261130-190455\\test_unfinished_capture_overrides_effective_status_to_incomplete.stdout.bin",
+        "archive_path": "evidence/runs/history/20261130-wi085-environment-isolation/pre-fix-reproduction/test_unfinished_capture_overrides_effective_status_to_incomplete.stdout.bin",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "size_bytes": 0
+      },
+      {
+        "role": "fresh-subprocess-reproduction",
+        "source_path": "C:\\Users\\jerem\\AppData\\Local\\Temp\\wi085-repro-20261130-190455\\test_unfinished_capture_overrides_effective_status_to_incomplete.stderr.bin",
+        "archive_path": "evidence/runs/history/20261130-wi085-environment-isolation/pre-fix-reproduction/test_unfinished_capture_overrides_effective_status_to_incomplete.stderr.bin",
+        "sha256": "5755e7d0bf2476dd019663a4bfb73685603b82cfa07e52df2ba108d3e081e3a9",
+        "size_bytes": 978
+      },
+      {
+        "role": "takeover-diagnostic",
+        "source_path": "fresh-subprocess diagnostic captured before source edits",
+        "archive_path": "evidence/runs/history/20261130-wi085-environment-isolation/pre-fix-reproduction/takeover-diagnostic.json",
+        "sha256": "b6d34bf0947e73ea97d3c00d4033afb9f92f629876df4929950c657da2ea1f57",
+        "size_bytes": 2044
+      },
+      {
+        "role": "reproduction-metadata",
+        "source_path": "C:\\Users\\jerem\\AppData\\Local\\Temp\\wi085-repro-20261130-190455\\manifest.json",
+        "archive_path": "evidence/runs/history/20261130-wi085-environment-isolation/pre-fix-reproduction/pre-fix-reproduction-environment.json",
+        "sha256": "179f4070a861b6f50f30e648bfe8c922db53803fc172bb675a654d9102e56bb5",
+        "size_bytes": 1129
+      },
+      {
+        "role": "completed-conformance-stage",
+        "source_path": "evidence/runs/20261201T005309888436Z-wi076-ac6-engine-conformance.json",
+        "archive_path": "evidence/runs/20261201T005309888436Z-wi076-ac6-engine-conformance.json",
+        "sha256": "7f3d9c1cbe50eef4236cd39ca4ee0ecc36cdd11c1bcd156703c0561dd658b7d4",
+        "size_bytes": 13867
+      }
+    ]
+  }
+}

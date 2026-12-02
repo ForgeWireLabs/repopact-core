@@ -1,0 +1,40 @@
+{
+  "$schema": "../../repopact/schemas/evidence-run.schema.json",
+  "id": "20261130-wi085-ordered-runner-harness-error",
+  "timestamp": "2026-12-01T01:37:15.768Z",
+  "work_item": "085",
+  "result": "failed",
+  "provenance": "concrete",
+  "commands": [
+    {
+      "command": "Ordered focused Python regression runner under malformed Git environment",
+      "exit_code": 1,
+      "summary": "The first five suites completed successfully (62 tests, with environment restored); the custom runner raised TypeError while instantiating the first individually selected test. No targeted test was executed in this attempt."
+    }
+  ],
+  "artifacts": [
+    "evidence/runs/history/20261130-wi085-environment-isolation/ordered-runner-harness-error/ordered.stdout.txt",
+    "evidence/runs/history/20261130-wi085-environment-isolation/ordered-runner-harness-error/ordered.stderr.txt"
+  ],
+  "environment": {
+    "platform": "windows",
+    "executor": "local",
+    "candidate": {
+      "commit": "ad538bc9cba102a8c76238132260a24a24cc91b7",
+      "tree": "ab3c6e5ff717b8530a133d199a230cc8994bf80b"
+    },
+    "harness_error": "TypeError: RepositoryValidationTests.test_bootstrap_produces_valid_repo() missing 1 required positional argument: 'self'",
+    "raw_artifacts": [
+      {
+        "path": "evidence/runs/history/20261130-wi085-environment-isolation/ordered-runner-harness-error/ordered.stdout.txt",
+        "sha256": "70486e0c9724ca01443cdb766ce700238eb3439b5dfe3c08d794b0c1afd6d6c8",
+        "size_bytes": 2100
+      },
+      {
+        "path": "evidence/runs/history/20261130-wi085-environment-isolation/ordered-runner-harness-error/ordered.stderr.txt",
+        "sha256": "75fe7e029c2ac932a2549feec930215cac9bd85ac7690a12568b4a4ecb3cf9ef",
+        "size_bytes": 11648
+      }
+    ]
+  }
+}

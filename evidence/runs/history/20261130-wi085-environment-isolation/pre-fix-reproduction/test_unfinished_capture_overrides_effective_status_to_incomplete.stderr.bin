@@ -1,0 +1,15 @@
+E
+======================================================================
+ERROR: test_unfinished_capture_overrides_effective_status_to_incomplete (test_verify_status.VerifyStatusTests.test_unfinished_capture_overrides_effective_status_to_incomplete)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Projects\repopact-core-transaction-recovery-20261127\tests\test_verify_status.py", line 22, in test_unfinished_capture_overrides_effective_status_to_incomplete
+    progress.mkdir(parents=True)
+  File "C:\Program Files\Python312\Lib\pathlib.py", line 1311, in mkdir
+    os.mkdir(self, mode)
+FileExistsError: [WinError 183] Cannot create a file when that file already exists: 'C:\\Users\\jerem\\AppData\\Local\\Temp\\repopact-verify-status-kffnr9fb\\repo\\evidence\\runs\\.in-progress'
+
+----------------------------------------------------------------------
+Ran 1 test in 10.883s
+
+FAILED (errors=1)
