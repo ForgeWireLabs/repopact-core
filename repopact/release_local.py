@@ -20,6 +20,8 @@ from .release_build import ReleaseBuildError, build_release
 from .verification import (
     VerificationConfigError,
     VerificationReport,
+    _candidate_identity,
+    _git_value,
     render_human,
     render_json,
     run_profile,
@@ -137,6 +139,17 @@ def build_local_release(
     outdir = outdir.resolve()
     report: VerificationReport | None = None
     if verify_first:
+        candidate = _candidate_identity(root)
+        requested = _git_value(root, ["rev-parse", "--verify", f"{revision}^{{commit}}"])
+        if (
+            candidate["dirty"] is not False
+            or not candidate["tree"]
+            or not candidate["commit"]
+            or requested != candidate["commit"]
+        ):
+            raise LocalReleaseError(
+                "verified release build requires a clean checkout at the requested revision"
+            )
         report = run_profile(root, "release")
         if report.status in {"fail", "error"} or not report.coverage.host_ready:
             raise LocalReleaseError(
@@ -144,10 +157,18 @@ def build_local_release(
                 f"(status={report.status}, host_ready={report.coverage.host_ready}); "
                 "artifact build was not started"
             )
+        if report.candidate_at_start != candidate or _candidate_identity(root) != candidate:
+            raise LocalReleaseError("release candidate changed during host verification")
+        # Resolve moving refs once; export only the commit that was verified.
+        revision = candidate["commit"]
     try:
         build_report = build_release(root, outdir, revision=revision)
     except ReleaseBuildError as exc:
         raise LocalReleaseError(str(exc)) from exc
+    if verify_first and (
+        build_report.get("commit") != revision or _candidate_identity(root) != candidate
+    ):
+        raise LocalReleaseError("release build did not preserve the verified candidate identity")
     (outdir / REPORT_NAME).write_text(
         json.dumps(build_report, indent=2, sort_keys=True) + "\n", encoding="utf-8"
     )

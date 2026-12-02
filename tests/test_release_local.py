@@ -5,6 +5,7 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import Mock, patch
 
 from repopact import release_local, verification
 
@@ -115,6 +116,56 @@ class ReleaseCoverageDeadlockTests(unittest.TestCase):
 
 
 class LocalReleaseTests(unittest.TestCase):
+    def test_verified_build_rejects_different_requested_revision_before_profile(self):
+        candidate = {"commit": "a" * 40, "tree": "b" * 40, "dirty": False}
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            with (
+                patch.object(release_local, "_candidate_identity", return_value=candidate),
+                patch.object(release_local, "_git_value", return_value="c" * 40),
+                patch.object(release_local, "run_profile") as profile,
+                patch.object(release_local, "build_release") as build,
+            ):
+                with self.assertRaisesRegex(release_local.LocalReleaseError, "requested revision"):
+                    release_local.build_local_release(root, root / "dist", revision="other")
+            profile.assert_not_called()
+            build.assert_not_called()
+
+    def test_verified_build_rejects_identity_drift_before_artifact_build(self):
+        candidate = {"commit": "a" * 40, "tree": "b" * 40, "dirty": False}
+        report = Mock(status="incomplete", candidate_at_start=candidate)
+        report.coverage.host_ready = True
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            with (
+                patch.object(release_local, "_candidate_identity", side_effect=[
+                    candidate, {**candidate, "dirty": True},
+                ]),
+                patch.object(release_local, "_git_value", return_value=candidate["commit"]),
+                patch.object(release_local, "run_profile", return_value=report),
+                patch.object(release_local, "build_release") as build,
+            ):
+                with self.assertRaisesRegex(release_local.LocalReleaseError, "changed during"):
+                    release_local.build_local_release(root, root / "dist")
+            build.assert_not_called()
+
+    def test_verified_build_pins_resolved_commit_and_rejects_wrong_build_report(self):
+        candidate = {"commit": "a" * 40, "tree": "b" * 40, "dirty": False}
+        report = Mock(status="incomplete", candidate_at_start=candidate)
+        report.coverage.host_ready = True
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            outdir = root / "dist"
+            with (
+                patch.object(release_local, "_candidate_identity", return_value=candidate),
+                patch.object(release_local, "_git_value", return_value=candidate["commit"]),
+                patch.object(release_local, "run_profile", return_value=report),
+                patch.object(release_local, "build_release", return_value={"commit": "c" * 40}) as build,
+            ):
+                with self.assertRaisesRegex(release_local.LocalReleaseError, "verified candidate"):
+                    release_local.build_local_release(root, outdir)
+            build.assert_called_once_with(root, outdir, revision=candidate["commit"])
+
     def make_dist(self) -> Path:
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)

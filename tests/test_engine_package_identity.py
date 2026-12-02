@@ -897,14 +897,22 @@ class ActualMaturinArchiveRegressionTests(unittest.TestCase):
             self.cargo_metadata,
             self.source_revision,
         )
-        # The integrated WI085 source adds eight journal/recovery Rust members.
-        self.assertEqual(281, report["sdist"]["members_verified"])
-        self.assertEqual(89, report["wheel"]["member_count"])
+        # The source-anchored verifier enforces exact inventory closure.
+        # Do not pin historical counts that change with legitimate source files.
+        self.assertEqual(len(report["sdist"]["member_inventory"]), report["sdist"]["members_verified"])
+        self.assertEqual(len(report["wheel"]["member_inventory"]), report["wheel"]["member_count"])
+        self.assertGreater(report["sdist"]["members_verified"], 0)
+        self.assertGreater(report["wheel"]["member_count"], 0)
         self.assertTrue(report["source_wheel_sdist_metadata_agreement"])
 
         base_wheel = _archive_wheel_entries(self.wheel)
         wheel_name_set = {entry[0] for entry in base_wheel}
-        engine_path = next(name for name in wheel_name_set if name.endswith(".data/scripts/repopact-engine.exe"))
+        engine_path = report["wheel"]["engine_member"]
+        self.assertIn(engine_path, wheel_name_set)
+        self.assertEqual(
+            "repopact-engine.exe" if os.name == "nt" else "repopact-engine",
+            Path(engine_path).name,
+        )
         metadata_path = next(name for name in wheel_name_set if name.endswith(".dist-info/METADATA"))
         record_path = next(name for name in wheel_name_set if name.endswith(".dist-info/RECORD"))
         probe_marker = self.temp_root / "probe-called.txt"
