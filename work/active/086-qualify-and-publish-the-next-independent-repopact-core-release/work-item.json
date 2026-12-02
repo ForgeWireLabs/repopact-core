@@ -27,7 +27,9 @@
       "state": "satisfied",
       "evidence": [
         "20261202-wi086-g1-integration-reconciliation",
-        "20261202-wi086-release-report-diagnostics-fix-validated"
+        "20261202-wi086-release-report-diagnostics-fix-validated",
+        "20261202-wi086-clean-candidate-dashboard-validation-failed",
+        "20261202-wi086-clean-worktree-canonical-validation-passed"
       ]
     },
     {
