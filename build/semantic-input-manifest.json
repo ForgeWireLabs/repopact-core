@@ -576,7 +576,7 @@
     },
     {
       "path": "repopact/release_local.py",
-      "sha256": "1dacfa2390bd3a68ddc8df5cc8cb1f5bc47a12a733b30b358227a5ebb5a689b3"
+      "sha256": "d48bf6b12a2cbc23109fe108fe30c9de8dbc81b40e65a339ee71f2d8e5011181"
     },
     {
       "path": "repopact/repo_model.py",
@@ -1063,5 +1063,5 @@
       "sha256": "5a7986de967c3a0430d71fa89d913cc00af9e304bef7553ed3716bd595f4f091"
     }
   ],
-  "semantic_identity": "repopact-semantic-v1:sha256:4dc2bbb7281b2b4b31ca74920f25ac4676457f5de46cb7cfc972825fadf27135"
+  "semantic_identity": "repopact-semantic-v1:sha256:9759bbc5ac32357c41d3e47c67570f66eae829a3a5ff00520ee1e7aabe0a081f"
 }

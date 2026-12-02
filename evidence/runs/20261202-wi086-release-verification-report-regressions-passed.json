@@ -1,0 +1,35 @@
+{
+  "$schema": "../../repopact/schemas/evidence-run.schema.json",
+  "id": "20261202-wi086-release-verification-report-regressions-passed",
+  "timestamp": "2026-12-02T23:04:35Z",
+  "work_item": "086",
+  "result": "passed",
+  "provenance": "concrete",
+  "commands": [
+    {
+      "command": "python -m unittest discover -s tests -p test_release_local.py -v",
+      "exit_code": 0,
+      "summary": "All 24 focused release-local tests passed, including persistence of failed profile step stdout/stderr before build gating and refusal to overwrite earlier verification evidence."
+    },
+    {
+      "command": "REPOPACT_ENGINE=rust/target/debug/repopact-engine.exe python -m repopact.cli documentation snapshot release-verification-report --root .",
+      "exit_code": 0,
+      "summary": "Canonical snapshot command returned source and documentation digests for the new release verification report mapping."
+    }
+  ],
+  "artifacts": [
+    "repopact/release_local.py",
+    "tests/test_release_local.py",
+    "docs/guides/local-ci-cd.md",
+    "governance/documentation-mappings.json"
+  ],
+  "environment": {
+    "platform": "windows",
+    "python": "3.12",
+    "base_candidate_commit": "2eeaf84837822ec9bd48e5f94d3aaf0e07552a3a",
+    "working_tree_modified": true,
+    "release_candidate_frozen": false,
+    "hosted_ci_cd": "not invoked",
+    "publication": "not attempted"
+  }
+}

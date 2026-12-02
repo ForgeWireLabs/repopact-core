@@ -80,7 +80,7 @@
       ],
       "description": "The installation and packaging guide explains semantic identity, same-process admission, exact runtime dependency checks, migration, no-replay handling for uncertain outcomes, wheel payload and packaged-engine verification, the separate WI079 self-audit reference corpus, and the limits of executable provenance.",
       "snapshot": {
-        "source_digest": "a12e31fa02fd6546b36c39f3b9baa5034def4f74088450f91dfdb831263ca7fc",
+        "source_digest": "f93c60537961aa68494f45c4e88091e25c72173ed66874a06996095f3b3f3109",
         "documentation_digest": "1d1639a14e32538f7b33d906224fa0940a718a628774b45eeedae8b5e907f87a"
       }
     },
@@ -140,6 +140,21 @@
       "snapshot": {
         "source_digest": "930db895a67d0bc48fbce1488089fded4b1911169898d8d8fb5adf0e8f7cf44b",
         "documentation_digest": "1458bcf1341fcca67442f8316b395228d86a56a869d43d94b5352befbf1eee10"
+      }
+    },
+    {
+      "id": "release-verification-report",
+      "kind": "manual",
+      "source_paths": [
+        "repopact/release_local.py"
+      ],
+      "documentation_paths": [
+        "docs/guides/local-ci-cd.md"
+      ],
+      "description": "The local release guide documents candidate-bound verification reports, exclusive evidence creation, and the empty artifact output directory requirement.",
+      "snapshot": {
+        "source_digest": "9a6532ce48044728219ec77dbbbcf3fe1830658fdc8bfaa679965d18946e1bb3",
+        "documentation_digest": "ea255a802c8f0802aa53f97b592a6ead4fed6f2ebf8dcfe2532ea505c69fbf86"
       }
     }
   ]

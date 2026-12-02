@@ -26,7 +26,8 @@
       "text": "Reconcile the accepted WI085 merge, register this bounded release item after G1, and refresh the candidate's semantic identity, documentation mappings, and generated dashboard without rewriting historical assurance failures.",
       "state": "satisfied",
       "evidence": [
-        "20261202-wi086-g1-integration-reconciliation"
+        "20261202-wi086-g1-integration-reconciliation",
+        "20261202-wi086-release-report-diagnostics-fix-validated"
       ]
     },
     {
@@ -50,14 +51,22 @@
       "state": "pending",
       "evidence": [
         "20261202-wi086-stale-engine-handshake-timeout",
-        "20261202-wi086-platform-and-publisher-readiness"
+        "20261202-wi086-platform-and-publisher-readiness",
+        "20261202-wi086-windows-frozen-candidate-profile-failed",
+        "20261202-wi086-release-verification-report-regressions-passed",
+        "20261202-wi086-release-report-diagnostics-fix-validated",
+        "20261202-wi086-pre-freeze-regression-suite-passed",
+        "20261202-wi086-final-pre-freeze-regressions-passed"
       ]
     },
     {
       "id": "AC-4",
       "text": "Build and verify reproducible wheel and sdist artifacts, exact identities and inventories, packaged engine handshake, clean installs, stable-version upgrade, mutation/recovery behavior, and safe rollback with transaction state resolved and data preserved.",
       "state": "pending",
-      "evidence": []
+      "evidence": [
+        "20261202-wi086-pre-freeze-regression-suite-passed",
+        "20261202-wi086-final-pre-freeze-regressions-passed"
+      ]
     },
     {
       "id": "AC-5",

@@ -1,0 +1,73 @@
+{
+  "$schema": "../../repopact/schemas/evidence-run.schema.json",
+  "id": "20261202-wi086-release-report-diagnostics-fix-validated",
+  "timestamp": "2026-12-02T23:07:25Z",
+  "work_item": "086",
+  "result": "passed",
+  "provenance": "concrete",
+  "commands": [
+    {
+      "command": "cargo build --locked --manifest-path rust/Cargo.toml --package repopact-engine",
+      "exit_code": 0,
+      "summary": "Incrementally rebuilt the Windows debug engine against the corrected 4.0.0 source identity."
+    },
+    {
+      "command": "python scripts/generate_engine_semantic_identity.py --update --root .",
+      "exit_code": 0,
+      "summary": "Regenerated the semantic source manifest and identity because repopact/release_local.py is a declared package semantic input."
+    },
+    {
+      "command": "python scripts/generate_engine_semantic_identity.py --check --root .",
+      "exit_code": 0,
+      "summary": "The generated semantic input manifest and identity are current."
+    },
+    {
+      "command": "python -m repopact.cli documentation snapshot engine-semantic-compatibility --root .",
+      "exit_code": 0,
+      "summary": "Canonical semantic-compatibility documentation snapshot returned source digest 8341cd7a85e1ebdc255f3fb4cb8b496362cab32ff24a08586072b3b244e24e63 and documentation digest 1d1639a14e32538f7b33d906224fa0940a718a628774b45eeedae8b5e907f87a."
+    },
+    {
+      "command": "python -m repopact.cli documentation snapshot release-verification-report --root .",
+      "exit_code": 0,
+      "summary": "Canonical release verification report snapshot returned source digest 329c208f895c430610c861072ff67c85cf25665850f31c8d7a610f35dfff24ec and documentation digest 6d232fdd982f0666f69dcc7af2bd6a0ac05b6761029803550d177595b55bf283."
+    },
+    {
+      "command": "python -m repopact.cli dashboard --root .",
+      "exit_code": 0,
+      "summary": "Regenerated audits/reports/dashboard.md from canonical repository state."
+    },
+    {
+      "command": "python -m repopact.cli validate --root .",
+      "exit_code": 0,
+      "summary": "Repository governance validation passed."
+    },
+    {
+      "command": "python -m repopact.cli check-frozen --root . --base origin/main",
+      "exit_code": 0,
+      "summary": "No frozen-surface changes detected."
+    },
+    {
+      "command": "git diff --check",
+      "exit_code": 0,
+      "summary": "No whitespace errors were detected."
+    }
+  ],
+  "artifacts": [
+    "repopact/_semantic_identity.json",
+    "build/semantic-input-manifest.json",
+    "governance/documentation-mappings.json",
+    "audits/reports/dashboard.md",
+    "rust/target/debug/repopact-engine.exe (SHA-256 9B1B62055AAEA00BE126814E7D5EBF4DF581799A5608F3948E9F985D66D5DDC1)"
+  ],
+  "environment": {
+    "platform": "windows",
+    "python": "3.12",
+    "base_candidate_commit": "2eeaf84837822ec9bd48e5f94d3aaf0e07552a3a",
+    "base_candidate_tree": "2eb23da7dd6c51f748612140a4278eaf0bf6761a",
+    "working_tree_modified": true,
+    "release_candidate_frozen": false,
+    "semantic_identity": "repopact-semantic-v1:sha256:5d98bb56a8eda70a21fbdc9135b2f59311e2bc9ad0e8bbe93315a99cf9982b84",
+    "hosted_ci_cd": "not invoked",
+    "publication": "not attempted"
+  }
+}

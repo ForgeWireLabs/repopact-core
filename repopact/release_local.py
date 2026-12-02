@@ -32,6 +32,8 @@ MANIFEST_NAME = "release-manifest.json"
 REPORT_NAME = "release-build-report.json"
 READINESS_NAME = "release-readiness.json"
 READINESS_FORMAT = "repopact-release-readiness-v1"
+VERIFICATION_REPORT_NAME = "release-verification-report.json"
+VERIFICATION_REPORT_FORMAT = "repopact-release-verification-report-v1"
 
 
 class LocalReleaseError(RuntimeError):
@@ -40,6 +42,45 @@ class LocalReleaseError(RuntimeError):
 
 def _sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def write_verification_report(
+    outdir: Path,
+    report: VerificationReport,
+    *,
+    candidate: dict[str, Any],
+    candidate_after_profile: dict[str, Any],
+    requested_revision: str,
+) -> Path:
+    """Durably retain the host profile before gating or building artifacts.
+
+    The report lives in the artifact directory. It is written immediately on
+    a verification failure, but only after a successful artifact build so the
+    reproducible builder receives its required empty destination. Candidate-
+    specific output roots make this record immutable across attempts.
+    """
+    path = outdir.resolve() / VERIFICATION_REPORT_NAME
+    payload = {
+        "format": VERIFICATION_REPORT_FORMAT,
+        "candidate_before_profile": candidate,
+        "candidate_after_profile": candidate_after_profile,
+        "requested_revision": requested_revision,
+        "verification": report.to_dict(),
+    }
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with path.open("x", encoding="utf-8", newline="\n") as stream:
+            json.dump(payload, stream, indent=2, sort_keys=True)
+            stream.write("\n")
+    except FileExistsError as exc:
+        raise LocalReleaseError(
+            f"refusing to overwrite existing release verification evidence: {path}"
+        ) from exc
+    except OSError as exc:
+        raise LocalReleaseError(
+            f"could not preserve release verification evidence at {path}: {exc}"
+        ) from exc
+    return path
 
 
 def verify_release_profile(root: Path, *, json_output: bool = False) -> int:
@@ -150,25 +191,77 @@ def build_local_release(
             raise LocalReleaseError(
                 "verified release build requires a clean checkout at the requested revision"
             )
-        report = run_profile(root, "release")
+        report = run_profile(root, "release", candidate_at_start=candidate)
+        candidate_after_profile = _candidate_identity(root)
         if report.status in {"fail", "error"} or not report.coverage.host_ready:
+            verification_report_path = write_verification_report(
+                outdir,
+                report,
+                candidate=candidate,
+                candidate_after_profile=candidate_after_profile,
+                requested_revision=revision,
+            )
             raise LocalReleaseError(
                 f"release verification did not pass this host's own required checks "
                 f"(status={report.status}, host_ready={report.coverage.host_ready}); "
-                "artifact build was not started"
+                f"artifact build was not started; full step output: {verification_report_path}"
             )
-        if report.candidate_at_start != candidate or _candidate_identity(root) != candidate:
-            raise LocalReleaseError("release candidate changed during host verification")
+        if report.candidate_at_start != candidate or candidate_after_profile != candidate:
+            verification_report_path = write_verification_report(
+                outdir,
+                report,
+                candidate=candidate,
+                candidate_after_profile=candidate_after_profile,
+                requested_revision=revision,
+            )
+            raise LocalReleaseError(
+                f"release candidate changed during host verification; "
+                f"full step output: {verification_report_path}"
+            )
         # Resolve moving refs once; export only the commit that was verified.
         revision = candidate["commit"]
     try:
         build_report = build_release(root, outdir, revision=revision)
     except ReleaseBuildError as exc:
+        if verify_first and report is not None:
+            try:
+                verification_report_path = write_verification_report(
+                    outdir,
+                    report,
+                    candidate=candidate,
+                    candidate_after_profile=candidate_after_profile,
+                    requested_revision=revision,
+                )
+            except LocalReleaseError as evidence_error:
+                raise LocalReleaseError(
+                    f"{exc}; release verification report could not be preserved: {evidence_error}"
+                ) from exc
+            raise LocalReleaseError(
+                f"{exc}; release verification report: {verification_report_path}"
+            ) from exc
         raise LocalReleaseError(str(exc)) from exc
     if verify_first and (
         build_report.get("commit") != revision or _candidate_identity(root) != candidate
     ):
-        raise LocalReleaseError("release build did not preserve the verified candidate identity")
+        verification_report_path = write_verification_report(
+            outdir,
+            report,
+            candidate=candidate,
+            candidate_after_profile=candidate_after_profile,
+            requested_revision=revision,
+        )
+        raise LocalReleaseError(
+            "release build did not preserve the verified candidate identity; "
+            f"full step output: {verification_report_path}"
+        )
+    if verify_first and report is not None:
+        verification_report_path = write_verification_report(
+            outdir,
+            report,
+            candidate=candidate,
+            candidate_after_profile=candidate_after_profile,
+            requested_revision=revision,
+        )
     (outdir / REPORT_NAME).write_text(
         json.dumps(build_report, indent=2, sort_keys=True) + "\n", encoding="utf-8"
     )
@@ -179,6 +272,7 @@ def build_local_release(
     return {
         "status": "ready",
         "outdir": str(outdir),
+        "verification_report": str(verification_report_path) if verify_first else None,
         "manifest": str(manifest_path),
         "build": build_report,
         "host_preparation": readiness["host_preparation"],

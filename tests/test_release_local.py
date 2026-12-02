@@ -135,6 +135,7 @@ class LocalReleaseTests(unittest.TestCase):
         candidate = {"commit": "a" * 40, "tree": "b" * 40, "dirty": False}
         report = Mock(status="incomplete", candidate_at_start=candidate)
         report.coverage.host_ready = True
+        report.to_dict.return_value = {"status": "incomplete", "steps": []}
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             with (
@@ -149,10 +150,74 @@ class LocalReleaseTests(unittest.TestCase):
                     release_local.build_local_release(root, root / "dist")
             build.assert_not_called()
 
+    def test_failed_profile_persists_step_diagnostics_before_blocking_build(self):
+        candidate = {"commit": "a" * 40, "tree": "b" * 40, "dirty": False}
+        report = Mock(status="fail", candidate_at_start=candidate)
+        report.coverage.host_ready = False
+        report.to_dict.return_value = {
+            "profile": "release",
+            "status": "fail",
+            "steps": [
+                {
+                    "id": "archive-inventory",
+                    "status": "failed",
+                    "stdout": "wheel entries: 28",
+                    "stderr": "sdist inventory mismatch",
+                }
+            ],
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            outdir = root / "dist"
+            with (
+                patch.object(release_local, "_candidate_identity", return_value=candidate),
+                patch.object(release_local, "_git_value", return_value=candidate["commit"]),
+                patch.object(release_local, "run_profile", return_value=report),
+                patch.object(release_local, "build_release") as build,
+            ):
+                with self.assertRaisesRegex(
+                    release_local.LocalReleaseError,
+                    "full step output:.*release-verification-report.json",
+                ):
+                    release_local.build_local_release(root, outdir)
+
+            evidence = outdir / release_local.VERIFICATION_REPORT_NAME
+            payload = json.loads(evidence.read_text(encoding="utf-8"))
+            self.assertEqual(candidate, payload["candidate_before_profile"])
+            self.assertEqual(candidate, payload["candidate_after_profile"])
+            self.assertEqual(
+                "sdist inventory mismatch",
+                payload["verification"]["steps"][0]["stderr"],
+            )
+            build.assert_not_called()
+
+    def test_profile_diagnostics_refuse_to_overwrite_existing_evidence(self):
+        candidate = {"commit": "a" * 40, "tree": "b" * 40, "dirty": False}
+        report = Mock(status="fail", candidate_at_start=candidate)
+        report.coverage.host_ready = False
+        report.to_dict.return_value = {"status": "fail", "steps": []}
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            outdir = root / "dist"
+            outdir.mkdir()
+            evidence = outdir / release_local.VERIFICATION_REPORT_NAME
+            evidence.write_text("original evidence\n", encoding="utf-8")
+            with (
+                patch.object(release_local, "_candidate_identity", return_value=candidate),
+                patch.object(release_local, "_git_value", return_value=candidate["commit"]),
+                patch.object(release_local, "run_profile", return_value=report),
+                patch.object(release_local, "build_release") as build,
+            ):
+                with self.assertRaisesRegex(release_local.LocalReleaseError, "refusing to overwrite"):
+                    release_local.build_local_release(root, outdir)
+            self.assertEqual("original evidence\n", evidence.read_text(encoding="utf-8"))
+            build.assert_not_called()
+
     def test_verified_build_pins_resolved_commit_and_rejects_wrong_build_report(self):
         candidate = {"commit": "a" * 40, "tree": "b" * 40, "dirty": False}
         report = Mock(status="incomplete", candidate_at_start=candidate)
         report.coverage.host_ready = True
+        report.to_dict.return_value = {"status": "incomplete", "steps": []}
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory).resolve()
             outdir = root / "dist"
@@ -165,6 +230,70 @@ class LocalReleaseTests(unittest.TestCase):
                 with self.assertRaisesRegex(release_local.LocalReleaseError, "verified candidate"):
                     release_local.build_local_release(root, outdir)
             build.assert_called_once_with(root, outdir, revision=candidate["commit"])
+
+    def test_successful_build_writes_profile_report_after_empty_output_is_consumed(self):
+        candidate = {"commit": "a" * 40, "tree": "b" * 40, "dirty": False}
+        coverage = verification.CoverageSummary(
+            mode="complete",
+            satisfied=False,
+            host_ready=True,
+            all_declared_executed=True,
+            required_total=1,
+            required_executed=1,
+            required_passed=1,
+            required_failed=0,
+            required_errors=0,
+            required_unavailable=0,
+            required_not_applicable=0,
+            declared_platforms=("linux", "macos", "windows"),
+            required_platforms=("linux", "macos", "windows"),
+            missing_platforms=("linux", "macos"),
+            capabilities={},
+        )
+        report = verification.VerificationReport(
+            profile="release",
+            status="incomplete",
+            executor="local",
+            platform="windows",
+            root="synthetic-root",
+            duration_seconds=0.1,
+            coverage=coverage,
+            steps=[],
+            candidate_at_start=candidate,
+        )
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            outdir = root / "dist"
+
+            def build(_root, destination, *, revision):
+                self.assertEqual(candidate["commit"], revision)
+                self.assertFalse(destination.exists() and any(destination.iterdir()))
+                destination.mkdir(parents=True)
+                wheel = destination / "repopact-4.0.0-py3-none-win_amd64.whl"
+                sdist = destination / "repopact-4.0.0.tar.gz"
+                wheel.write_bytes(b"wheel")
+                sdist.write_bytes(b"sdist")
+                return {
+                    "commit": candidate["commit"],
+                    "version": "4.0.0",
+                    "artifact_version": "4.0.0",
+                    "reproducible": True,
+                    "wheel": {"path": wheel.name, "sha256": hashlib.sha256(wheel.read_bytes()).hexdigest()},
+                    "sdist": {"path": sdist.name, "sha256": hashlib.sha256(sdist.read_bytes()).hexdigest()},
+                }
+
+            with (
+                patch.object(release_local, "_candidate_identity", return_value=candidate),
+                patch.object(release_local, "_git_value", return_value=candidate["commit"]),
+                patch.object(release_local, "run_profile", return_value=report),
+                patch.object(release_local, "build_release", side_effect=build),
+            ):
+                result = release_local.build_local_release(root, outdir)
+
+            evidence = outdir / release_local.VERIFICATION_REPORT_NAME
+            self.assertEqual(str(evidence), result["verification_report"])
+            self.assertEqual("release", json.loads(evidence.read_text(encoding="utf-8"))["verification"]["profile"])
+            self.assertTrue((outdir / release_local.MANIFEST_NAME).is_file())
 
     def make_dist(self) -> Path:
         temp = tempfile.TemporaryDirectory()

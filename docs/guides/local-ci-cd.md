@@ -122,15 +122,23 @@ repopact release verify
 Build reproducible wheel and sdist artifacts from a clean committed tree:
 
 ```console
-repopact release build --outdir ./release-out
+repopact release build --outdir ../release-out/unique-candidate-platform
 ```
 
-The build runs the `release` verification profile first by default, then uses RepoPact's existing double-build reproducibility check. The output directory includes package artifacts plus:
+Use a unique output directory outside the source checkout for each candidate and platform. The build runs the `release` verification profile first by default, then uses RepoPact's existing double-build reproducibility check. The output directory includes package artifacts plus:
 
 ```text
 release-manifest.json
 release-build-report.json
+release-verification-report.json
 ```
+
+The verification report preserves the candidate identities and captured step
+output. It is written before returning when a required check blocks artifact
+construction, and after artifact construction on success so it does not make
+the clean checkout appear modified to the reproducible builder. Failed attempts
+retain their report in the output directory; start later attempts in a new
+unique directory instead of overwriting that evidence.
 
 Verify the manifest and artifact hashes later without rebuilding:
 
