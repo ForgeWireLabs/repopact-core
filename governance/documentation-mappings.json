@@ -21,7 +21,7 @@
       ],
       "description": "The opt-in mapping diagnostics and snapshot command are explained by the adopter-facing freshness guide.",
       "snapshot": {
-        "source_digest": "1a7c1e4574a34c9a9f530225b20cd7dccb0f843def72340748889cf2f9fa8899",
+        "source_digest": "ba947a5944750ac4553a97214f71d1cf63d91ce1b52c8654d9c6cc1dc4b92751",
         "documentation_digest": "6a7b56a721f7965e9cafedb5f980758d186016f15bb4be426b429c9c0d8b618b"
       }
     },
@@ -80,23 +80,26 @@
       ],
       "description": "The installation and packaging guide explains semantic identity, same-process admission, exact runtime dependency checks, migration, no-replay handling for uncertain outcomes, wheel payload and packaged-engine verification, the separate WI079 self-audit reference corpus, and the limits of executable provenance.",
       "snapshot": {
-        "source_digest": "667ccab31de86f7b6a30a7f858913951e39a772927375acf644e5491c4ae664e",
-        "documentation_digest": "a8bc0c1ef6847f544c2083ecd07dbd54cfd751f5f2f447ce99d1bc03e4e521a3"
+        "source_digest": "35c4cd38875f142cd1253e5633a0f7d5fc739ea5d0f65a9d65e4af0def2f0bc6",
+        "documentation_digest": "bdb55e1ab8cfee60721f8ed2d73108b2e1c77fc6f6c09b8e431b67e4aac399bc"
       }
     },
     {
       "id": "mutation-transaction-safety",
       "kind": "manual",
       "source_paths": [
-        "rust/crates/repopact-mutation/src/lib.rs"
+        "rust/crates/repopact-mutation/src/lib.rs",
+        "rust/crates/repopact-mutation/src/transaction_store.rs",
+        "rust/crates/repopact-validation/src/lib.rs"
       ],
       "documentation_paths": [
-        "docs/guides/governance-recovery.md"
+        "docs/guides/governance-recovery.md",
+        "docs/guides/mutation-recovery.md"
       ],
-      "description": "The recovery guide explains plan-fact reconciliation, path containment checks, hard-link and reparse rejection, and exact rollback confirmation for ordinary mutation transactions.",
+      "description": "The recovery guides explain exact ready-prefix and in-flight cursor authority, checked rollback, path containment, private storage boundaries, tracked runtime-state rejection, and the limits of explicit process-interruption recovery for ordinary mutations.",
       "snapshot": {
-        "source_digest": "ba0ba489f27609cf02de9433b8fde97e13fb0ff7ff1fc97c9188af3633a620fb",
-        "documentation_digest": "4ea265ffbf2eea4bfd0c47604bdae40760258e5916a9f0f0a61e1064d9f54d4b"
+        "source_digest": "85ee8c52a2b2b8f155647a5edb149a95bc71d6b74bf22324e8d42e77e25c5589",
+        "documentation_digest": "c24c3a8797b379c7a9f7f2074b000d26b648a68989380e02961085c5fec563ed"
       }
     },
     {
@@ -114,8 +117,8 @@
       ],
       "description": "The experimental self-audit CLI and opt-in instruction template explain candidate snapshots and freshness checks across committed, staged, unstaged, and nonignored untracked paths, controlled finding-status failures, and instruction-only limits.",
       "snapshot": {
-        "source_digest": "602976b565254acf20c26742f6194db19a414238793f38423a42c005612a4324",
-        "documentation_digest": "e37a66b4ce054f44f258a5070e84a35d0fa4aa93361c42d561fe6c6e67b32741"
+        "source_digest": "28f68ccf933f85bb6f0f5eec2d6f62dc47b730369253208321e6f4d8bfe74bc3",
+        "documentation_digest": "f2c49508d18eecc791447758aa5022b6c61582b079e2e9aa4a698d6daefa88ca"
       }
     }
   ]

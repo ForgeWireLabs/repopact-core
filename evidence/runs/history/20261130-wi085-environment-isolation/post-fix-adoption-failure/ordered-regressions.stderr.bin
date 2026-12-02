@@ -1,0 +1,3 @@
+RepoPact verification output capture failed; result is INCOMPLETE: [Errno 28] simulated disk full during output capture
+RepoPact verification was interrupted; result is INCOMPLETE
+RepoPact verification output capture failed; result is INCOMPLETE: short verification output write: 1255 of 1256 characters

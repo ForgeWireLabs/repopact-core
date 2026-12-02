@@ -1,0 +1,3 @@
+ERROR [dashboard.stale] audits/reports/dashboard.md: generated dashboard is stale; run `repopact dashboard --root .` and commit the result
+
+Validation failed with 1 error(s)

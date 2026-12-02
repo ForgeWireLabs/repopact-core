@@ -5,7 +5,7 @@ import json
 import tempfile
 import unittest
 import subprocess
-from contextlib import redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
 from datetime import date
 from pathlib import Path
 from unittest import mock
@@ -14,6 +14,48 @@ from repopact import cli, engine_client, takeover, validate_repo
 
 
 class EngineClientContractTests(unittest.TestCase):
+    def test_dashboard_write_surfaces_pending_transaction_diagnostic(self) -> None:
+        diagnostic = {
+            "severity": "error",
+            "code": "dashboard.write-blocked",
+            "message": "ordinary mutation 'request-1' is pending; dashboard write is blocked until explicit recovery",
+        }
+        response = {
+            "ok": True,
+            "result": {"success": False, "diagnostics": [diagnostic]},
+            "diagnostics": [],
+        }
+        client = mock.Mock()
+        client.call.return_value = response
+        with tempfile.TemporaryDirectory() as temp:
+            with self.assertRaises(engine_client.EngineSemanticError) as caught:
+                engine_client.write_dashboard_canonically(Path(temp), client=client)
+        self.assertIn("dashboard.write-blocked", str(caught.exception))
+        self.assertIn("ordinary mutation 'request-1' is pending", str(caught.exception))
+
+    def test_dashboard_cli_returns_nonzero_for_pending_transaction(self) -> None:
+        diagnostic = {
+            "severity": "error",
+            "code": "dashboard.write-blocked",
+            "message": "ordinary mutation 'request-1' is pending; dashboard write is blocked until explicit recovery",
+        }
+        response = {
+            "ok": True,
+            "result": {"success": False, "diagnostics": [diagnostic]},
+            "diagnostics": [diagnostic],
+        }
+        with tempfile.TemporaryDirectory() as temp:
+            stdout = io.StringIO()
+            stderr = io.StringIO()
+            with mock.patch.object(engine_client, "EngineClient") as client_type:
+                client_type.return_value.call.return_value = response
+                with redirect_stdout(stdout), redirect_stderr(stderr):
+                    status = cli.main(["dashboard", "--root", temp])
+        self.assertEqual(1, status)
+        self.assertNotIn("Generated audits/reports/dashboard.md", stdout.getvalue())
+        self.assertIn("dashboard.write-blocked", stderr.getvalue())
+        self.assertIn("ordinary mutation 'request-1' is pending", stderr.getvalue())
+
     def test_inconsistent_canonical_validation_fails_closed(self) -> None:
         diagnostics = [{"severity": "error", "code": "invalid", "message": "bad"}]
         response = {
@@ -39,6 +81,88 @@ class EngineClientContractTests(unittest.TestCase):
         }
         with self.assertRaisesRegex(engine_client.EngineProtocolError, "success conflicts"):
             engine_client.validated_mutation_result(response)
+
+    def test_mutation_terminal_outcome_must_match_success_and_rollback(self) -> None:
+        for outcome, success, rolled_back in [
+            ("committed", False, False),
+            ("replayed", True, True),
+            ("rolled_back", False, False),
+            ("recovery_required", True, False),
+        ]:
+            diagnostics = [] if success else [{
+                "severity": "error",
+                "blocking": True,
+                "code": "mutation.failed",
+                "message": "mutation did not commit",
+            }]
+            response = {
+                "ok": True,
+                "result": {
+                    "success": success,
+                    "rolled_back": rolled_back,
+                    "transaction_outcome": outcome,
+                    "changed_paths": [],
+                    "diagnostics": diagnostics,
+                },
+                "diagnostics": diagnostics,
+            }
+            with self.subTest(outcome=outcome, success=success, rolled_back=rolled_back):
+                with self.assertRaisesRegex(engine_client.EngineProtocolError, "outcome conflicts"):
+                    engine_client.validated_mutation_result(response)
+
+    def test_mutation_cleanup_warning_keeps_committed_success(self) -> None:
+        response = {
+            "ok": True,
+            "result": {
+                "success": True,
+                "rolled_back": False,
+                "transaction_outcome": "committed",
+                "changed_paths": [],
+                "diagnostics": [{
+                    "severity": "warning",
+                    "blocking": False,
+                    "code": "mutation.terminal-cleanup-pending",
+                    "message": "receipt is durable; cleanup remains pending",
+                    "path": None,
+                }],
+            },
+            "diagnostics": [{
+                "severity": "warning",
+                "blocking": False,
+                "code": "mutation.terminal-cleanup-pending",
+                "message": "receipt is durable; cleanup remains pending",
+                "path": None,
+            }],
+        }
+        result = engine_client.validated_mutation_result(response)
+        self.assertTrue(result["success"])
+        self.assertEqual("committed", result["transaction_outcome"])
+
+    def test_replayed_rollback_preserves_the_terminal_rollback_result(self) -> None:
+        response = {
+            "ok": True,
+            "result": {
+                "success": False,
+                "rolled_back": True,
+                "transaction_outcome": "replayed",
+                "changed_paths": [],
+                "diagnostics": [{
+                    "severity": "error",
+                    "blocking": True,
+                    "code": "mutation.rolled-back",
+                    "message": "prior attempt was rolled back",
+                }],
+            },
+            "diagnostics": [{
+                "severity": "error",
+                "blocking": True,
+                "code": "mutation.rolled-back",
+                "message": "prior attempt was rolled back",
+            }],
+        }
+        result = engine_client.validated_mutation_result(response)
+        self.assertFalse(result["success"])
+        self.assertTrue(result["rolled_back"])
 
     def test_preflight_requires_advertised_canonical_operations(self) -> None:
         client = object.__new__(engine_client.EngineClient)
@@ -260,6 +384,68 @@ class EngineClientContractTests(unittest.TestCase):
                 })
         self.assertEqual("retry-key", caught.exception.idempotency_key)
         self.assertIn("proposal-status retry-key", str(caught.exception))
+
+    def test_ordinary_mutation_timeout_reports_stable_key_and_status_command(self) -> None:
+        client = object.__new__(engine_client.EngineClient)
+        client.timeout = 0.01
+        client.engine = Path("fake-engine")
+        process = mock.Mock()
+        process.communicate.side_effect = [
+            subprocess.TimeoutExpired("fake-engine", 0.01),
+            ("", ""),
+        ]
+        with mock.patch.object(engine_client.subprocess, "Popen", return_value=process):
+            with self.assertRaises(engine_client.OperationOutcomeUnknownError) as caught:
+                client._invoke({
+                    "operation": "work.create",
+                    "request_id": "request-3",
+                    "params": {"mutation_key": "mutation-retry-key"},
+                })
+        self.assertEqual("mutation-retry-key", caught.exception.request_key)
+        self.assertIn("mutation-status --request-key mutation-retry-key", str(caught.exception))
+        self.assertIn("--mutation-key", str(caught.exception))
+
+    def test_new_work_item_flushes_mutation_key_before_engine_call(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            output = io.StringIO()
+            response = {
+                "ok": True,
+                "result": {
+                    "success": True,
+                    "rolled_back": False,
+                    "mutation_key": "provided-key",
+                    "transaction_outcome": "committed",
+                    "changed_paths": ["work/active/001-probe/work-item.json"],
+                    "diagnostics": [],
+                },
+                "diagnostics": [],
+            }
+            with mock.patch.object(engine_client, "EngineClient") as client_type:
+                client_type.return_value.call.return_value = response
+                with redirect_stdout(output):
+                    self.assertEqual(0, cli.main([
+                        "new", "work-item", "Probe", "--root", str(root), "--mutation-key", "provided-key"
+                    ]))
+                args = client_type.return_value.call.call_args
+            self.assertIn("Mutation key: provided-key", output.getvalue())
+            self.assertEqual("work.create", args.args[0])
+            self.assertEqual("provided-key", args.kwargs["params"]["mutation_key"])
+
+    def test_mutation_status_is_read_only_cli_engine_operation(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            response = {"ok": True, "result": {"state": "pending", "receipts": [], "unknown_artifacts": []}}
+            with mock.patch.object(engine_client, "EngineClient") as client_type:
+                client_type.return_value.call.return_value = response
+                output = io.StringIO()
+                with redirect_stdout(output):
+                    self.assertEqual(0, cli.main([
+                        "work", "mutation-status", "--root", temp, "--request-key", "request-1"
+                    ]))
+            client_type.return_value.call.assert_called_once_with(
+                "work.mutation-status", root=Path(temp).resolve(), params={"request_key": "request-1"}
+            )
+            self.assertEqual("pending", json.loads(output.getvalue())["state"])
 
     def test_json_proposal_output_contains_only_structured_lines(self) -> None:
         with tempfile.TemporaryDirectory() as temp:

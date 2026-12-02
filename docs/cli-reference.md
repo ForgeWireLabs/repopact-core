@@ -95,6 +95,9 @@ Continue with the [adoption tutorial](adopt-repopact.md), then use
   complete work by themselves.
 - `dashboard` and generated `SPEC.md` sections are projections; regenerate them
   from authoritative records rather than editing derived sections manually.
+- `dashboard` uses the canonical engine response and exits nonzero with its
+  diagnostic when a pending transaction or tracked private runtime path blocks
+  the write.
 - `check-frozen --ack` is not a substitute for human approval. Use it only
   after approval is recorded as required by the repository contract.
 - `release publish`, admission signing, guard installation, and destructive

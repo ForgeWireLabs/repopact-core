@@ -1,0 +1,84 @@
+{
+  "$schema": "../../repopact/schemas/evidence-run.schema.json",
+  "id": "20261129-wi085-final-assurance-failure",
+  "timestamp": "2026-11-29T05:04:49Z",
+  "work_item": "085",
+  "result": "failed",
+  "provenance": "concrete",
+  "commands": [
+    {
+      "command": "local verification ci step: repopact validate",
+      "exit_code": 0,
+      "summary": "passed on the pinned pre-correction candidate"
+    },
+    {
+      "command": "python -m unittest discover -s tests -v",
+      "exit_code": 1,
+      "summary": "536 tests: 1 failure, 1 error, 4 skipped; the adoption test raised a generic dashboard protocol error and takeover left a stale dashboard"
+    },
+    {
+      "command": "python -m repopact.run_conformance (canonical Rust engine; process-image provenance)",
+      "exit_code": 0,
+      "summary": "canonical 43/43; WI050 8/8; WI079 reference 10/10; complete process-image provenance"
+    }
+  ],
+  "artifacts": [
+    "evidence/runs/.in-progress/20261129-wi085-final-assurance-ci.state.json",
+    "evidence/runs/.in-progress/20261129-wi085-final-assurance-ci.steps.jsonl.partial",
+    "evidence/runs/20261129T020620929703Z-wi076-ac6-engine-conformance.json",
+    "evidence/runs/20261129T012634160336Z-wi076-ac6-engine-conformance.json"
+  ],
+  "environment": {
+    "platform": "windows",
+    "executor": "local",
+    "candidate_at_start": {
+      "commit": "02de2da5234b1043e6b4af96b96d0fb36a6267fb",
+      "tree": "e5fa38ce4f4f80b3fb0ca2b0cb3a39637a553c83",
+      "dirty": false
+    },
+    "verification_capture": {
+      "id": "20261129-wi085-final-assurance-ci",
+      "profile": "ci",
+      "status": "partial",
+      "phase": "running",
+      "completed_steps": [
+        "validate",
+        "python-tests",
+        "conformance"
+      ],
+      "rust_workspace": "started then interrupted; no exit status was captured",
+      "later_gates": "not executed",
+      "overall_disposition": "failed at the required Python test step; not a complete profile"
+    },
+    "diagnosis": {
+      "test_takeover_delete_documents_and_deletes_when_git_recoverable": "faithful reproduction showed bootstrap created the canonical lock before adding any runtime exclusion; git add -A tracked it and the existing guard then rejected mutation storage, leaving the derived dashboard stale",
+      "test_adopt_warns_on_gitignored_records": "the original capture contains only the wrapper's generic error, not the raw engine response; the exact test passed on the pinned candidate in focused reruns. The confirmed wrapper defect was failure to surface domain diagnostics.",
+      "actual_dashboard_domain_response_from_disposable_tracked-state_reproduction": {
+        "engine_source_revision": "02de2da5234b1043e6b4af96b96d0fb36a6267fb",
+        "semantic_identity": "repopact-semantic-v1:sha256:9db2413a12fc469f8980a798c3c2bb819a224c8bdb8eeea249439f90a367bac0",
+        "ok": true,
+        "result": {
+          "success": false,
+          "diagnostics": [
+            {
+              "severity": "error",
+              "code": "dashboard.write-blocked",
+              "message": "Git tracks content under reserved private runtime path 'work/.repopact-transactions'; mutation storage was not created or used. Untrack that path so governed content remains visible to validation"
+            }
+          ]
+        }
+      }
+    },
+    "legacy_comparator": {
+      "evidence_id": "20261129T012634160336Z-wi076-ac6-engine-conformance",
+      "result": "passed",
+      "rust": "43/43",
+      "wi050": "8/8",
+      "wi079_reference": "10/10",
+      "process_image_provenance": "complete",
+      "engine_sha256": "f1e041acf642b014a008133b272d1a94952c461478745fc13e17f219ae24359b",
+      "semantic_identity": "repopact-semantic-v1:sha256:9db2413a12fc469f8980a798c3c2bb819a224c8bdb8eeea249439f90a367bac"
+    },
+    "hosted_workflows": "not invoked"
+  }
+}

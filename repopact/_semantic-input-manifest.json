@@ -476,7 +476,7 @@
     },
     {
       "path": "repopact/adopt_repo.py",
-      "sha256": "e9da30809d9dcccbe8b2f69de4d23a17a172d895244d44ac9d72af0223385c6d"
+      "sha256": "2fd16932c1276719d79201da41570429e23da9b66848b1254f0f217c102eb97d"
     },
     {
       "path": "repopact/check_frozen_surface.py",
@@ -484,7 +484,7 @@
     },
     {
       "path": "repopact/cli.py",
-      "sha256": "06302068188f97278d7797bb7ca8dddadf9b70dc2c6900054f3121faf86897ed"
+      "sha256": "7ea465e72df881f199ae778c9c3f53081275f649a4b05578725bb3140254ac35"
     },
     {
       "path": "repopact/confinement.py",
@@ -508,7 +508,7 @@
     },
     {
       "path": "repopact/engine_client.py",
-      "sha256": "854199212595538ba63a659c377c8e03ad6ef75349be33d8a9247e483eda00a7"
+      "sha256": "4deb06c918e0ec6d06416e9e2f385a1805224fcb7cfaa068fa13e65a7a484642"
     },
     {
       "path": "repopact/engine_session.py",
@@ -544,7 +544,7 @@
     },
     {
       "path": "repopact/init_repo.py",
-      "sha256": "56d9524b1ecc45aa3fb007587f5b3a777f2300c6698a04a87ad0c447dca38b20"
+      "sha256": "f0a12230c7a309a62007226e0d4fcb0184373106940b477ed9ec13cf8d56acec"
     },
     {
       "path": "repopact/legacy_validate.py",
@@ -556,7 +556,7 @@
     },
     {
       "path": "repopact/new.py",
-      "sha256": "552c17625d6899b251bfa40f2be84dedb1601dc26f37d213d39a9b2a9c163282"
+      "sha256": "58c9b1ebec81a265c5d5dec459e81ca747b1b11d7a3f0591e192fa53e6c9c245"
     },
     {
       "path": "repopact/package_version.py",
@@ -684,7 +684,7 @@
     },
     {
       "path": "repopact/takeover.py",
-      "sha256": "ea3a115f2d6c88aa1916d0fa758d6d458cba2bf12e07b658304517ad7da0d7ba"
+      "sha256": "58c66d9edd37bb88f1f6f5bbbde67c27d47fe723aaa50cffe4a8f4ed3987e6c4"
     },
     {
       "path": "repopact/templates/README.md",
@@ -784,7 +784,7 @@
     },
     {
       "path": "rust/apps/repopact-engine/src/main.rs",
-      "sha256": "795246ad6d565b162f39d6f70bb5f1e6f150b46d9c2e0653b84efc48634f0e49"
+      "sha256": "e9b0485e64dd31ef546b034bd09efedc3d754dd7f647dbfceeeea27be35e0638"
     },
     {
       "path": "rust/apps/repopact-engine/src/query_ops.rs",
@@ -952,11 +952,15 @@
     },
     {
       "path": "rust/crates/repopact-mutation/Cargo.toml",
-      "sha256": "fb8848159ef747f9e76562b15dbedf8c0b45a76a15f64edc65ff180b799317ac"
+      "sha256": "d2a44f5565c34ca3347bd8ffb1415f09651b731329b9948840ccfc3c7cd1bfea"
     },
     {
       "path": "rust/crates/repopact-mutation/src/lib.rs",
-      "sha256": "2711ea4b2aeb389eee636e5f498d28dd0a779a95080ca7fe8ef76e334cb9ff8b"
+      "sha256": "b8d9c40cbe1b5a5142c718d040905f56d9c30de4f7a1a03fb56a72b6f34b1a96"
+    },
+    {
+      "path": "rust/crates/repopact-mutation/src/transaction_store.rs",
+      "sha256": "c5dba1fc53c12357d3268bfa804d01d2dfc1b16f109003519f716a443ff09191"
     },
     {
       "path": "rust/crates/repopact-mutation/tests/fixtures/edit/after/work-item.json",
@@ -980,7 +984,7 @@
     },
     {
       "path": "rust/crates/repopact-mutation/tests/verification_post_validation.rs",
-      "sha256": "ff5f1319d77f48282b72315e85db05d08549c7b507a44086b93dd3be9f6c3c58"
+      "sha256": "eb7a40673b0993ac9f6df25459a760dd97fef18991d6a4f92e7983d00a2eedca"
     },
     {
       "path": "rust/crates/repopact-protocol/Cargo.toml",
@@ -988,7 +992,7 @@
     },
     {
       "path": "rust/crates/repopact-protocol/src/lib.rs",
-      "sha256": "fa1388ffdbfdec431015a69b4d804f4288a2e71ffb0db9ee3989ab8911ff89fe"
+      "sha256": "c1d31b1f437e9540350ff600044821349917e66ce38f86d68cf6e7204847959e"
     },
     {
       "path": "rust/crates/repopact-repository/Cargo.toml",
@@ -996,11 +1000,11 @@
     },
     {
       "path": "rust/crates/repopact-repository/src/git.rs",
-      "sha256": "ad9a2ee31dda8b0e7030ba2ecab053813373fbc2217cfa32eff33ec41ac4ec2d"
+      "sha256": "2faec78a5f64783b8fd9197bac9d0c5f725195d0419e77d09c9d18b2223ab987"
     },
     {
       "path": "rust/crates/repopact-repository/src/lib.rs",
-      "sha256": "b3d8f2505ca9615f4b4fba7086e583a776a636805dd8326a5f457d7848428e8a"
+      "sha256": "2dca4b757610a56cb73baf03da653116ede9f3722a82061a5d34b551875794d7"
     },
     {
       "path": "rust/crates/repopact-schema/Cargo.toml",
@@ -1040,7 +1044,7 @@
     },
     {
       "path": "rust/crates/repopact-validation/src/lib.rs",
-      "sha256": "40a53ba369aa487be7041e800e37d43454a563aa518ff792ecf2bb9931d6a3a0"
+      "sha256": "471264050d559c624380d7dad35788c515cc9c175ac1aad370414b9f864ddc61"
     },
     {
       "path": "rust/crates/repopact-validation/src/research.rs",
@@ -1059,5 +1063,5 @@
       "sha256": "568ee233f91fcfc6afad4dfdb4fd6cbadd2761f0b795d91a089030c3b0b0bbb3"
     }
   ],
-  "semantic_identity": "repopact-semantic-v1:sha256:6e04a6a7896e5c3f772f4d7b5ff6c4d90064e90737af8100b3b3f3244a1655b0"
+  "semantic_identity": "repopact-semantic-v1:sha256:71035b7a0a6762de784ad70202931ac8c9412bff63dada115da407c0780f641b"
 }

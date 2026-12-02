@@ -17,6 +17,8 @@ verification contract is seeded independently (Decision 0043 / WI046).
 
 Everything it writes is created only if absent. Run with ``--dry-run`` to see the
 plan without touching the tree. The result is validated before it returns.
+Adoption does not edit an existing ``.gitignore``; the CLI reports the exact
+private transaction-store rule to add before staging or committing.
 """
 
 from __future__ import annotations
@@ -33,6 +35,34 @@ from . import init_repo  # reuse _seed_dir, _json/_write semantics, LIFECYCLE
 from . import verification
 
 
+# Git probes in adoption are bound to the explicit target root. Do not let a
+# caller's repository, index, or command-line-config overrides redirect them.
+_ROOT_BOUND_GIT_ENV_NAMES = frozenset(
+    {
+        "GIT_DIR",
+        "GIT_WORK_TREE",
+        "GIT_INDEX_FILE",
+        "GIT_COMMON_DIR",
+        "GIT_OBJECT_DIRECTORY",
+        "GIT_ALTERNATE_OBJECT_DIRECTORIES",
+    }
+)
+
+
+def _root_bound_git_environment() -> dict[str, str]:
+    env = os.environ.copy()
+    for name in tuple(env):
+        normalized = name.upper()
+        if (
+            normalized in _ROOT_BOUND_GIT_ENV_NAMES
+            or normalized in {"GIT_CONFIG_COUNT", "GIT_CONFIG_PARAMETERS"}
+            or normalized.startswith("GIT_CONFIG_KEY_")
+            or normalized.startswith("GIT_CONFIG_VALUE_")
+        ):
+            env.pop(name, None)
+    return env
+
+
 # --- non-destructive primitives --------------------------------------------
 
 class Report:
@@ -42,6 +72,7 @@ class Report:
         self.created: list[str] = []
         self.skipped: list[str] = []
         self.gitignored: list[str] = []  # created records an existing .gitignore would swallow (F-008)
+        self.transaction_ignore_required: bool = False
         # WI063 adoption/backfill/clean-clone checkpoint (ROG-014,
         # Decision 0051): graph bootstrap is opt-in and reported
         # distinctly from governance-adoption success. `graph_requested`
@@ -152,7 +183,19 @@ def find_nested_contracts(root: Path) -> list[Path]:
 def git_stats(root: Path) -> dict[str, object]:
     def run(args: list[str]) -> str | None:
         try:
-            r = subprocess.run(["git", *args], cwd=root, capture_output=True, text=True, check=True, timeout=5, env={**os.environ, "GIT_TERMINAL_PROMPT": "0", "GIT_OPTIONAL_LOCKS": "0"})
+            r = subprocess.run(
+                ["git", *args],
+                cwd=root,
+                capture_output=True,
+                text=True,
+                check=True,
+                timeout=5,
+                env={
+                    **_root_bound_git_environment(),
+                    "GIT_TERMINAL_PROMPT": "0",
+                    "GIT_OPTIONAL_LOCKS": "0",
+                },
+            )
             return r.stdout.strip()
         except (OSError, subprocess.CalledProcessError, subprocess.TimeoutExpired):
             return None
@@ -179,10 +222,19 @@ def gitignored_records(root: Path, rels: list[str]) -> list[str]:
     if not rels:
         return []
     try:
-        result = subprocess.run(["git", "check-ignore", "--stdin"], cwd=root,
-                                input="\n".join(rels), capture_output=True, text=True,
-                                timeout=5,
-                                env={**os.environ, "GIT_TERMINAL_PROMPT": "0", "GIT_OPTIONAL_LOCKS": "0"})
+        result = subprocess.run(
+            ["git", "check-ignore", "--stdin"],
+            cwd=root,
+            input="\n".join(rels),
+            capture_output=True,
+            text=True,
+            timeout=5,
+            env={
+                **_root_bound_git_environment(),
+                "GIT_TERMINAL_PROMPT": "0",
+                "GIT_OPTIONAL_LOCKS": "0",
+            },
+        )
     except (OSError, subprocess.TimeoutExpired):
         return []
     if result.returncode not in (0, 1):  # 0 = some ignored, 1 = none ignored
@@ -271,6 +323,7 @@ def adopt(
         engine.check_compatibility("validate", "dashboard.write")
     next_review = (today + timedelta(days=90)).isoformat()
     rep = Report(dry_run, client=engine)
+    rep.transaction_ignore_required = not init_repo.has_transaction_runtime_ignore_rule(target)
     if not dry_run:
         target.mkdir(parents=True, exist_ok=True)
 
@@ -466,6 +519,11 @@ def _print_report(rep: Report) -> None:
         for rel in sorted({f"!/{r.rsplit('/', 1)[0]}/" for r in rep.gitignored if "/" in r}):
             print(f"  {rel}")
         print("  (then re-include the files, e.g. `!/evidence/runs/*.json`).")
+    if rep.transaction_ignore_required:
+        verb = "Plan to add" if rep.dry_run else "Before staging or committing, add"
+        print(f"\n{verb} this exact private RepoPact runtime exclusion to `.gitignore`:")
+        print(f"  {init_repo.TRANSACTION_RUNTIME_IGNORE}")
+        print("RepoPact preserves an adopter's existing `.gitignore`; an ignore rule does not untrack files already in Git.")
     if rep.graph_requested:
         if rep.dry_run:
             print("\nGraph bootstrap requested (--graph): would run graph.build -> graph.verify -> "

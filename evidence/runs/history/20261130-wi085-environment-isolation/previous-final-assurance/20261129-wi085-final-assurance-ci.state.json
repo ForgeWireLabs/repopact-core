@@ -1,0 +1,21 @@
+{
+  "candidate_at_start": {
+    "commit": "02de2da5234b1043e6b4af96b96d0fb36a6267fb",
+    "dirty": false,
+    "tree": "e5fa38ce4f4f80b3fb0ca2b0cb3a39637a553c83"
+  },
+  "capture_log": "evidence/runs/.in-progress/20261129-wi085-final-assurance-ci.steps.jsonl.partial",
+  "diagnostic": "run has not reached durable final evidence; treat as incomplete",
+  "format": "repopact-local-verification-capture-v1",
+  "id": "20261129-wi085-final-assurance-ci",
+  "phase": "running",
+  "profile": "ci",
+  "relevant_environment": {
+    "CARGO_TARGET_DIR": "D:\\Projects\\repopact-core-mutation-preservation-final-20261127\\rust\\target",
+    "REPOPACT_ENGINE": "D:\\Projects\\repopact-core-mutation-preservation-final-20261127\\rust\\target\\debug\\repopact-engine.exe"
+  },
+  "started_at": "2026-11-29T01:27:59.460627Z",
+  "status": "partial",
+  "storage_preflight": null,
+  "work_item": "085"
+}                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              

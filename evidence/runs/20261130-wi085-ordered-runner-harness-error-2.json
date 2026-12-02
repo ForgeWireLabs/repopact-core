@@ -1,0 +1,40 @@
+{
+  "$schema": "../../repopact/schemas/evidence-run.schema.json",
+  "id": "20261130-wi085-ordered-runner-harness-error-2",
+  "timestamp": "2026-12-01T01:40:36.636Z",
+  "work_item": "085",
+  "result": "failed",
+  "provenance": "concrete",
+  "commands": [
+    {
+      "command": "Ordered focused Python regression runner under malformed Git environment",
+      "exit_code": 1,
+      "summary": "The first five suites completed successfully (62 tests, with environment restored); the custom runner mis-instantiated the first selected test. No targeted test was executed in this attempt."
+    }
+  ],
+  "artifacts": [
+    "evidence/runs/history/20261130-wi085-environment-isolation/ordered-runner-harness-error-2/ordered.stdout.txt",
+    "evidence/runs/history/20261130-wi085-environment-isolation/ordered-runner-harness-error-2/ordered.stderr.txt"
+  ],
+  "environment": {
+    "platform": "windows",
+    "executor": "local",
+    "candidate": {
+      "commit": "ad538bc9cba102a8c76238132260a24a24cc91b7",
+      "tree": "ab3c6e5ff717b8530a133d199a230cc8994bf80b"
+    },
+    "harness_error": "AttributeError: 'str' object has no attribute 'temp_dir'",
+    "raw_artifacts": [
+      {
+        "path": "evidence/runs/history/20261130-wi085-environment-isolation/ordered-runner-harness-error-2/ordered.stdout.txt",
+        "sha256": "6298cd34835ae79c5fe42ac4f045d21b6a29a24f42c6224e3095f90f83d148e1",
+        "size_bytes": 2100
+      },
+      {
+        "path": "evidence/runs/history/20261130-wi085-environment-isolation/ordered-runner-harness-error-2/ordered.stderr.txt",
+        "sha256": "d00688dbeb2256b12a7ea63f13a5ebf3cb3d39ce9beb7f649fef0ab5924cd12a",
+        "size_bytes": 1234
+      }
+    ]
+  }
+}

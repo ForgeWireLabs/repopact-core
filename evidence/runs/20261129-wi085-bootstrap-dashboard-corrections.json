@@ -1,0 +1,76 @@
+{
+  "$schema": "../../repopact/schemas/evidence-run.schema.json",
+  "id": "20261129-wi085-bootstrap-dashboard-corrections",
+  "timestamp": "2026-11-29T05:04:49Z",
+  "work_item": "085",
+  "result": "passed",
+  "provenance": "concrete",
+  "commands": [
+    {
+      "command": "cargo build -p repopact-engine --locked --manifest-path rust/Cargo.toml",
+      "exit_code": 0,
+      "summary": "rebuilt only repopact-engine in the existing target; source revision ccb112255288cdef80db3539e85ee63104dcd0da; semantic identity 0379220740f373631bece72e43424b5a7f6a74ec7e30dc8c73dc09b5aa9b628c"
+    },
+    {
+      "command": "python -m unittest tests.test_validate_repo.RepositoryValidationTests.test_bootstrap_produces_valid_repo tests.test_validate_repo.RepositoryValidationTests.test_bootstrap_appends_exact_runtime_ignore_without_replacing_existing_rules tests.test_validate_repo.RepositoryValidationTests.test_adopt_warns_on_gitignored_records tests.test_validate_repo.RepositoryValidationTests.test_dashboard_writer_surfaces_tracked_runtime_block tests.test_validate_repo.RepositoryValidationTests.test_takeover_delete_documents_and_deletes_when_git_recoverable tests.test_engine_client.EngineClientContractTests.test_dashboard_write_surfaces_pending_transaction_diagnostic tests.test_engine_client.EngineClientContractTests.test_dashboard_cli_returns_nonzero_for_pending_transaction -v",
+      "exit_code": 0,
+      "summary": "7 affected regression tests passed in 18.773 seconds on CPython 3.12. Focused only; no full CI profile or Rust tests."
+    },
+    {
+      "command": "repopact documentation snapshot for documentation-freshness-tooling, engine-semantic-compatibility, and experimental-self-audit",
+      "exit_code": 0,
+      "summary": "reviewed and refreshed the three mappings affected by cli.py, engine_client.py, and their user guidance"
+    }
+  ],
+  "artifacts": [
+    "evidence/runs/20261129-wi085-bootstrap-dashboard-regressions.log",
+    "evidence/runs/20261129-wi085-final-assurance-failure.json",
+    "evidence/runs/.in-progress/20261129-wi085-final-assurance-ci.state.json",
+    "evidence/runs/.in-progress/20261129-wi085-final-assurance-ci.steps.jsonl.partial",
+    "evidence/runs/20261129T020620929703Z-wi076-ac6-engine-conformance.json",
+    "evidence/runs/20261129T012634160336Z-wi076-ac6-engine-conformance.json"
+  ],
+  "environment": {
+    "platform": "windows",
+    "executor": "local",
+    "candidate": {
+      "commit": "ccb112255288cdef80db3539e85ee63104dcd0da",
+      "tree": "6a1757d58a69fd07668f006ca268292a2f8f87d8",
+      "working_tree_dirty": true,
+      "dirty_paths_do_not_change_tested_code": [
+        "audits/registry.json",
+        "governance/documentation-mappings.json",
+        "evidence/runs/"
+      ]
+    },
+    "python": {
+      "implementation": "CPython",
+      "version": "3.12",
+      "executable": "C:\\Program Files\\Python312\\python.exe"
+    },
+    "engine": {
+      "selected_path": "D:\\Projects\\repopact-core-mutation-preservation-final-20261127\\rust\\target\\debug\\repopact-engine.exe",
+      "sha256_after_build": "97CC64AEB3603651BD7249A9D49FB900DE2E484F16327E6206ADE8E81FFC9AE6",
+      "source_revision": "ccb112255288cdef80db3539e85ee63104dcd0da",
+      "semantic_identity": "repopact-semantic-v1:sha256:0379220740f373631bece72e43424b5a7f6a74ec7e30dc8c73dc09b5aa9b628c",
+      "target": "x86_64-pc-windows-msvc",
+      "profile": "debug"
+    },
+    "focused_tests": {
+      "count": 7,
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0,
+      "duration_seconds": 18.773
+    },
+    "assurance_scope": {
+      "full_ci": "not run by this correction directive",
+      "legacy_comparator": "preserved historical successful artifact from the failed assurance candidate; not rerun for this bounded correction",
+      "wi085_acceptance_criteria": {
+        "AC-2": "pending",
+        "AC-3": "pending",
+        "AC-4": "pending"
+      }
+    }
+  }
+}

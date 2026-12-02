@@ -1,0 +1,41 @@
+{
+  "$schema": "../../repopact/schemas/evidence-run.schema.json",
+  "id": "20261202-wi085-draft-pr-published-head",
+  "timestamp": "2026-12-02T13:40:24Z",
+  "work_item": "085",
+  "result": "passed",
+  "provenance": "concrete",
+  "commands": [
+    {
+      "command": "git push origin codex/ordinary-transaction-recovery",
+      "exit_code": 0,
+      "summary": "Pushed the validated local branch from ad538bc to 6d173a9; the remote ref resolved to the same 6d173a910e4612019497c032efdc435907afbfff commit."
+    },
+    {
+      "command": "GitHub PR #35 metadata read after push",
+      "exit_code": 0,
+      "summary": "PR #35 was open, draft, mergeable, and pointed to 6d173a910e4612019497c032efdc435907afbfff; its base remained main at 1223cab5562f2f4c5a77acb5e6ce8d033aa5a0cb. No hosted status checks were reported."
+    },
+    {
+      "command": "python -m repopact.cli work mutation-status --root .",
+      "exit_code": 0,
+      "summary": "Ordinary mutation state was clear with no unknown artifacts."
+    }
+  ],
+  "artifacts": [
+    "evidence/runs/20261201-wi085-final-clean-ci.json",
+    "evidence/runs/20261201-wi085-final-legacy-python-comparator.json"
+  ],
+  "environment": {
+    "candidate": {
+      "commit": "6d173a910e4612019497c032efdc435907afbfff",
+      "tree": "ed7761bdba357a7d3b5f19986497461c52e3a0ae",
+      "dirty_at_start": false
+    },
+    "remote_branch": "codex/ordinary-transaction-recovery",
+    "remote_head": "6d173a910e4612019497c032efdc435907afbfff",
+    "pull_request": 35,
+    "pull_request_state": "open-draft-mergeable",
+    "hosted_ci_cd": "not invoked"
+  }
+}

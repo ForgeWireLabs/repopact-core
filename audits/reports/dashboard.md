@@ -13,9 +13,9 @@
 | Scope contracts | 5 |
 | Audit registry entries | 5 |
 | Audit findings | 3 |
-| Decision records | 79 |
+| Decision records | 80 |
 | Policy records | 2 |
-| Evidence runs | 370 |
+| Evidence runs | 407 |
 
 ## Work
 
@@ -25,7 +25,7 @@
 | active | 10 |
 | blocked | 2 |
 | deferred | 1 |
-| completed | 67 |
+| completed | 68 |
 
 ## Audit freshness
 

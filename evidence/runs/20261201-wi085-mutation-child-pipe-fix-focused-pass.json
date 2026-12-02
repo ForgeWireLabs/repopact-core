@@ -1,0 +1,57 @@
+{
+  "$schema": "../../repopact/schemas/evidence-run.schema.json",
+  "id": "20261201-wi085-mutation-child-pipe-fix-focused-pass",
+  "timestamp": "2026-12-01T21:53:54Z",
+  "work_item": "085",
+  "result": "passed",
+  "provenance": "concrete",
+  "commands": [
+    {
+      "command": "CARGO_TARGET_DIR=D:\\Projects\\repopact-core-mutation-preservation-final-20261127\\rust\\target cargo test -p repopact-mutation --locked --manifest-path rust\\Cargo.toml --lib (Windows x86_64-pc-windows-msvc)",
+      "exit_code": 0,
+      "summary": "73 passed, 0 failed, including uncertain_apply_checkpoint_is_narrowed_before_preserving_an_external_future_state."
+    },
+    {
+      "command": "CARGO_TARGET_DIR=/mnt/d/Projects/repopact-core-transaction-recovery-20261127/rust/target cargo test -p repopact-mutation --locked --manifest-path rust/Cargo.toml --lib tests::uncertain_apply_checkpoint_is_narrowed_before_preserving_an_external_future_state -- --exact (Debian WSL)",
+      "exit_code": 0,
+      "summary": "The exact synchronized child-transition regression passed 1/1; 71 unrelated tests were filtered out."
+    }
+  ],
+  "artifacts": [
+    "rust/crates/repopact-mutation/src/lib.rs",
+    "evidence/runs/history/20261201-wi085-mutation-child-pipe-fix/windows-mutation-crate.log",
+    "evidence/runs/history/20261201-wi085-mutation-child-pipe-fix/debian-targeted-test.log"
+  ],
+  "environment": {
+    "candidate": {
+      "commit": "ad538bc9cba102a8c76238132260a24a24cc91b7",
+      "tree": "ab3c6e5ff717b8530a133d199a230cc8994bf80b",
+      "dirty": true,
+      "semantic_identity": "repopact-semantic-v1:sha256:71035b7a0a6762de784ad70202931ac8c9412bff63dada115da407c0780f641b",
+      "mutation_source_sha256": "b8d9c40cbe1b5a5142c718d040905f56d9c30de4f7a1a03fb56a72b6f34b1a96"
+    },
+    "windows": {
+      "platform": "windows",
+      "executor": "local",
+      "target": "D:\\Projects\\repopact-core-mutation-preservation-final-20261127\\rust\\target"
+    },
+    "linux": {
+      "platform": "linux",
+      "executor": "Debian WSL",
+      "target": "/mnt/d/Projects/repopact-core-transaction-recovery-20261127/rust/target"
+    },
+    "raw_artifacts": [
+      {
+        "path": "evidence/runs/history/20261201-wi085-mutation-child-pipe-fix/windows-mutation-crate.log",
+        "sha256": "2ce6e7dcec3a19bdf7ba5d1059b520cef46e244fb35c684960046f64b0202942",
+        "size_bytes": 6495
+      },
+      {
+        "path": "evidence/runs/history/20261201-wi085-mutation-child-pipe-fix/debian-targeted-test.log",
+        "sha256": "7fded3330ffd4208b15c5950893c11ee7cef1b07827fcaab1258937897916bd6",
+        "size_bytes": 382
+      }
+    ],
+    "diagnostic_resolved": "The child stdout reader now continues draining to EOF after the parent drops its notification receiver; resumed child completion no longer encounters a closed pipe."
+  }
+}

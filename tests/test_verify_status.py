@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import shutil
 import unittest
 from pathlib import Path
 
@@ -8,9 +9,60 @@ from repopact import release_local, verify_status
 from repopact.dev_fixtures import open_fixture_repo
 
 
+def _archive_fixture_capture_pairs(root: Path) -> list[str]:
+    """Move only validated capture pairs out of this disposable fixture's live area."""
+    progress = root / "evidence" / "runs" / ".in-progress"
+    if not progress.exists():
+        return []
+    if not progress.is_dir() or progress.is_symlink():
+        raise AssertionError("fixture .in-progress path is not a plain directory")
+
+    state_paths = sorted(progress.glob("*.state.json"))
+    pairs: list[tuple[Path, Path]] = []
+    capture_ids: list[str] = []
+    for state_path in state_paths:
+        capture_id = state_path.name[: -len(".state.json")]
+        log_path = progress / f"{capture_id}.steps.jsonl.partial"
+        state = json.loads(state_path.read_text(encoding="utf-8"))
+        if (
+            not capture_id
+            or state.get("format") != "repopact-local-verification-capture-v1"
+            or state.get("id") != capture_id
+            or state.get("status") != "partial"
+            or not isinstance(state.get("phase"), str)
+            or state.get("capture_log")
+            != f"evidence/runs/.in-progress/{capture_id}.steps.jsonl.partial"
+            or not log_path.is_file()
+            or log_path.is_symlink()
+        ):
+            raise AssertionError(f"fixture contains an unrecognized capture record: {state_path.name}")
+        pairs.append((state_path, log_path))
+        capture_ids.append(capture_id)
+
+    expected_paths = {path for pair in pairs for path in pair}
+    if set(progress.iterdir()) != expected_paths:
+        raise AssertionError("fixture contains unpaired files under .in-progress")
+    if not pairs:
+        progress.rmdir()
+        return []
+
+    archive = root / "evidence" / "runs" / "history" / "fixture-in-progress"
+    archive.mkdir(parents=True, exist_ok=False)
+    for state_path, log_path in pairs:
+        shutil.move(str(state_path), str(archive / state_path.name))
+        shutil.move(str(log_path), str(archive / log_path.name))
+    progress.rmdir()
+    return capture_ids
+
+
 class VerifyStatusTests(unittest.TestCase):
     def setUp(self) -> None:
         self.root = open_fixture_repo(self, prefix="repopact-verify-status-", init_git=True)
+        # Source fixtures preserve tracked and non-ignored files by design. Keep
+        # the status tests' live area isolated by validating and retaining copied
+        # capture pairs as fixture history, rather than treating historical or
+        # abandoned source captures as the one marker created by a test below.
+        self.fixture_archived_capture_ids = _archive_fixture_capture_pairs(self.root)
 
     def test_local_verification_section_reflects_contract(self) -> None:
         status = verify_status.build_status(self.root)
@@ -18,8 +70,38 @@ class VerifyStatusTests(unittest.TestCase):
         self.assertEqual(status["local_verification"]["default_profile"], "quick")
 
     def test_unfinished_capture_overrides_effective_status_to_incomplete(self) -> None:
+        baseline = verify_status.build_status(self.root)["local_verification"]
+        self.assertEqual([], baseline["incomplete_captures"])
+
+        historical_id = "20261129-fixture-history"
+        history_state = (
+            self.root
+            / "evidence"
+            / "runs"
+            / "history"
+            / f"{historical_id}.state.json"
+        )
+        history_state.parent.mkdir(parents=True, exist_ok=True)
+        history_state.write_text(
+            json.dumps(
+                {
+                    "format": "repopact-local-verification-capture-v1",
+                    "id": historical_id,
+                    "work_item": "081",
+                    "profile": "ci",
+                    "status": "partial",
+                    "phase": "running",
+                    "diagnostic": "archived failure; not a live run",
+                    "capture_log": f"evidence/runs/.in-progress/{historical_id}.steps.jsonl.partial",
+                }
+            ),
+            encoding="utf-8",
+        )
+        archived = verify_status.build_status(self.root)["local_verification"]
+        self.assertEqual([], archived["incomplete_captures"])
+
         progress = self.root / "evidence" / "runs" / ".in-progress"
-        progress.mkdir(parents=True)
+        progress.mkdir(parents=True, exist_ok=False)
         (progress / "20261124-test.state.json").write_text(
             json.dumps(
                 {

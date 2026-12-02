@@ -1,0 +1,93 @@
+test_addcleanup_helper_removes_fixture_after_test_case_tears_down (tests.test_dev_fixtures.DevFixturesTests.test_addcleanup_helper_removes_fixture_after_test_case_tears_down) ... ok
+test_cleanup_runs_even_when_materialization_fails (tests.test_dev_fixtures.DevFixturesTests.test_cleanup_runs_even_when_materialization_fails) ... ok
+test_fixture_cannot_be_materialized_from_another_fixture (tests.test_dev_fixtures.DevFixturesTests.test_fixture_cannot_be_materialized_from_another_fixture) ... ok
+test_fixture_cleanup_removes_the_temp_directory_on_close (tests.test_dev_fixtures.DevFixturesTests.test_fixture_cleanup_removes_the_temp_directory_on_close) ... ok
+test_fixture_disables_automatic_git_maintenance (tests.test_dev_fixtures.DevFixturesTests.test_fixture_disables_automatic_git_maintenance) ... ok
+test_fixture_is_usable_as_a_disposable_git_repository (tests.test_dev_fixtures.DevFixturesTests.test_fixture_is_usable_as_a_disposable_git_repository) ... ok
+test_git_directory_is_never_copied (tests.test_dev_fixtures.DevFixturesTests.test_git_directory_is_never_copied) ... ok
+test_ignored_build_output_is_excluded (tests.test_dev_fixtures.DevFixturesTests.test_ignored_build_output_is_excluded) ... ok
+test_live_capture_markers_are_excluded_but_other_evidence_participates (tests.test_dev_fixtures.DevFixturesTests.test_live_capture_markers_are_excluded_but_other_evidence_participates) ... ok
+test_python_bytecode_cache_is_excluded (tests.test_dev_fixtures.DevFixturesTests.test_python_bytecode_cache_is_excluded) ... ok
+test_real_checkout_fixture_excludes_rust_target_when_present (tests.test_dev_fixtures.DevFixturesTests.test_real_checkout_fixture_excludes_rust_target_when_present) ... ok
+test_repeated_materialization_does_not_inflate (tests.test_dev_fixtures.DevFixturesTests.test_repeated_materialization_does_not_inflate) ... ok
+test_source_inventory_ignores_inherited_git_config_overrides (tests.test_dev_fixtures.DevFixturesTests.test_source_inventory_ignores_inherited_git_config_overrides) ... ok
+test_tracked_source_is_included_with_current_working_tree_content (tests.test_dev_fixtures.DevFixturesTests.test_tracked_source_is_included_with_current_working_tree_content) ... ok
+test_untracked_non_ignored_file_participates (tests.test_dev_fixtures.DevFixturesTests.test_untracked_non_ignored_file_participates) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 13.445s
+
+OK
+test_default_filename_is_exact_embedded_id (tests.test_conformance_provenance_identity.ConformanceProvenanceIdentityTests.test_default_filename_is_exact_embedded_id) ... ok
+test_default_timestamp_in_seconds_still_has_single_id (tests.test_conformance_provenance_identity.ConformanceProvenanceIdentityTests.test_default_timestamp_in_seconds_still_has_single_id) ... ok
+test_explicit_destination_is_also_create_only (tests.test_conformance_provenance_identity.ConformanceProvenanceIdentityTests.test_explicit_destination_is_also_create_only) ... ok
+test_explicit_destination_keeps_caller_filename_and_canonical_record_id (tests.test_conformance_provenance_identity.ConformanceProvenanceIdentityTests.test_explicit_destination_keeps_caller_filename_and_canonical_record_id) ... ok
+test_naive_or_non_utc_timestamps_rejected (tests.test_conformance_provenance_identity.ConformanceProvenanceIdentityTests.test_naive_or_non_utc_timestamps_rejected) ... ok
+test_previous_evidence_is_never_overwritten (tests.test_conformance_provenance_identity.ConformanceProvenanceIdentityTests.test_previous_evidence_is_never_overwritten) ... ok
+test_source_identity_ignores_only_current_live_capture_pair (tests.test_conformance_provenance_identity.ConformanceProvenanceIdentityTests.test_source_identity_ignores_only_current_live_capture_pair) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.810s
+
+OK
+test_build_evidence_captures_profile_coverage_and_candidate_identity (tests.test_verification.VerificationRunnerTests.test_build_evidence_captures_profile_coverage_and_candidate_identity) ... ok
+test_candidate_identity_uses_explicit_root_with_hostile_git_environment (tests.test_verification.VerificationRunnerTests.test_candidate_identity_uses_explicit_root_with_hostile_git_environment) ... ok
+test_ci_storage_preflight_marks_every_step_incomplete_without_running (tests.test_verification.VerificationRunnerTests.test_ci_storage_preflight_marks_every_step_incomplete_without_running) ... ok
+test_command_profile_passes_without_shell (tests.test_verification.VerificationRunnerTests.test_command_profile_passes_without_shell) ... ok
+test_complete_coverage_is_incomplete_when_required_platform_did_not_run (tests.test_verification.VerificationRunnerTests.test_complete_coverage_is_incomplete_when_required_platform_did_not_run) ... ok
+test_complete_coverage_with_multi_platform_requirement_never_fabricates_pass_on_one_host (tests.test_verification.VerificationRunnerTests.test_complete_coverage_with_multi_platform_requirement_never_fabricates_pass_on_one_host) ... ok
+test_complete_coverage_with_only_current_platform_required_is_satisfied (tests.test_verification.VerificationRunnerTests.test_complete_coverage_with_only_current_platform_required_is_satisfied) ... ok
+test_complete_coverage_without_required_platforms_declaration_is_rejected (tests.test_verification.VerificationRunnerTests.test_complete_coverage_without_required_platforms_declaration_is_rejected) ... ok
+test_dashboard_refresh_failure_rolls_back_new_evidence (tests.test_verification.VerificationRunnerTests.test_dashboard_refresh_failure_rolls_back_new_evidence) ... ok
+test_declared_capability_is_aggregated (tests.test_verification.VerificationRunnerTests.test_declared_capability_is_aggregated) ... ok
+test_default_contract_is_local_first_and_hosted_off (tests.test_verification.VerificationRunnerTests.test_default_contract_is_local_first_and_hosted_off) ... ok
+test_json_report_has_stable_status_and_coverage_fields (tests.test_verification.VerificationRunnerTests.test_json_report_has_stable_status_and_coverage_fields) ... ok
+test_metacharacters_are_literal_arguments_not_shell (tests.test_verification.VerificationRunnerTests.test_metacharacters_are_literal_arguments_not_shell) ... ok
+test_missing_candidate_revision_cannot_be_reported_as_clean (tests.test_verification.VerificationRunnerTests.test_missing_candidate_revision_cannot_be_reported_as_clean) ... ok
+test_optional_failure_does_not_fail_profile (tests.test_verification.VerificationRunnerTests.test_optional_failure_does_not_fail_profile) ... ok
+test_output_capture_failure_changes_result_to_error (tests.test_verification.VerificationRunnerTests.test_output_capture_failure_changes_result_to_error) ... ok
+test_platform_mismatch_is_explicit_skip_under_host_coverage (tests.test_verification.VerificationRunnerTests.test_platform_mismatch_is_explicit_skip_under_host_coverage) ... ok
+test_record_evidence_is_immutable_and_does_not_invent_missing_work (tests.test_verification.VerificationRunnerTests.test_record_evidence_is_immutable_and_does_not_invent_missing_work) ... ok
+test_repository_escape_cwd_is_rejected (tests.test_verification.VerificationRunnerTests.test_repository_escape_cwd_is_rejected) ... ok
+test_required_missing_executable_is_incomplete (tests.test_verification.VerificationRunnerTests.test_required_missing_executable_is_incomplete) ... ok
+test_required_nonzero_is_failure (tests.test_verification.VerificationRunnerTests.test_required_nonzero_is_failure) ... ok
+test_unknown_placeholder_is_rejected (tests.test_verification.VerificationRunnerTests.test_unknown_placeholder_is_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 22 tests in 4.359s
+
+OK
+test_capture_refuses_symlinked_evidence_directory (tests.test_verify_capture.VerificationCaptureTests.test_capture_refuses_symlinked_evidence_directory) ... ok
+test_contract_is_loaded_once_for_recorded_and_unrecorded_runs (tests.test_verify_capture.VerificationCaptureTests.test_contract_is_loaded_once_for_recorded_and_unrecorded_runs) ... ok
+test_disk_full_output_capture_returns_incomplete_and_keeps_marker (tests.test_verify_capture.VerificationCaptureTests.test_disk_full_output_capture_returns_incomplete_and_keeps_marker) ... RepoPact verification output capture failed; result is INCOMPLETE: [Errno 28] simulated disk full during output capture
+ok
+test_evidence_storage_failure_never_emits_a_pass_report (tests.test_verify_capture.VerificationCaptureTests.test_evidence_storage_failure_never_emits_a_pass_report) ... ok
+test_interrupted_profile_remains_incomplete_and_not_a_pass (tests.test_verify_capture.VerificationCaptureTests.test_interrupted_profile_remains_incomplete_and_not_a_pass) ... RepoPact verification was interrupted; result is INCOMPLETE
+ok
+test_recorded_run_refuses_verification_contract_drift (tests.test_verify_capture.VerificationCaptureTests.test_recorded_run_refuses_verification_contract_drift) ... ok
+test_run_profile_rejects_unchecked_dictionary_handoff (tests.test_verify_capture.VerificationCaptureTests.test_run_profile_rejects_unchecked_dictionary_handoff) ... ok
+test_short_output_write_is_incomplete (tests.test_verify_capture.VerificationCaptureTests.test_short_output_write_is_incomplete) ... RepoPact verification output capture failed; result is INCOMPLETE: short verification output write: 1253 of 1254 characters
+ok
+test_validated_contract_snapshot_cannot_be_reused_across_runs (tests.test_verify_capture.VerificationCaptureTests.test_validated_contract_snapshot_cannot_be_reused_across_runs) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 2.088s
+
+OK
+test_admission_policy_present_still_does_not_claim_enforcement (tests.test_verify_status.VerifyStatusTests.test_admission_policy_present_still_does_not_claim_enforcement) ... ok
+test_admission_state_never_claims_effectiveness_or_enforcement_without_evidence (tests.test_verify_status.VerifyStatusTests.test_admission_state_never_claims_effectiveness_or_enforcement_without_evidence) ... ok
+test_cli_status_subcommand_never_invokes_a_profile_named_status (tests.test_verify_status.VerifyStatusTests.test_cli_status_subcommand_never_invokes_a_profile_named_status) ... ok
+test_local_verification_section_reflects_contract (tests.test_verify_status.VerifyStatusTests.test_local_verification_section_reflects_contract) ... ok
+test_no_remote_call_is_ever_made_and_hosted_state_is_unknown (tests.test_verify_status.VerifyStatusTests.test_no_remote_call_is_ever_made_and_hosted_state_is_unknown) ... ok
+test_release_section_folds_in_supplied_readiness_evidence (tests.test_verify_status.VerifyStatusTests.test_release_section_folds_in_supplied_readiness_evidence) ... ok
+test_release_section_without_evidence_reports_not_evidenced (tests.test_verify_status.VerifyStatusTests.test_release_section_without_evidence_reports_not_evidenced) ... ok
+test_render_json_and_human_do_not_crash_and_stay_consistent (tests.test_verify_status.VerifyStatusTests.test_render_json_and_human_do_not_crash_and_stay_consistent) ... ok
+test_unfinished_capture_overrides_effective_status_to_incomplete (tests.test_verify_status.VerifyStatusTests.test_unfinished_capture_overrides_effective_status_to_incomplete) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 132.547s
+
+OK
+Traceback (most recent call last):
+  File "<stdin>", line 39, in <module>
+TypeError: RepositoryValidationTests.test_bootstrap_produces_valid_repo() missing 1 required positional argument: 'self'
