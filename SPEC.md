@@ -57,6 +57,37 @@ remote merge or admission boundary invoked the same checker or prevented bypass.
 Profiles may distinguish host coverage from complete declared coverage so a host
 cannot fabricate evidence for required platform capabilities it did not execute.
 
+### Branch and worktree lifecycle (operating guidance; WI078)
+
+Branches are temporary implementation environments, not research archives.
+The canonical repository retains completed work, decisions and failed results;
+indexed, access-appropriate storage retains evidence and any necessary private
+artifacts. Proposed or deferred work belongs in existing work records, not
+permanent feature branches.
+
+Prefer one active PR per coherent work item and one primary checkout per
+repository. Additional worktrees need a concrete isolation or exact-revision
+validation purpose, an owner, and a cleanup disposition. Reuse compatible
+validation environments without sharing mutable state or disturbing user work.
+
+Completion includes normal reviewed integration or an explicit disposition for
+rejected work, retention of unique commits and indexed evidence, and removal
+of eligible temporary worktrees and merged/approved-abandoned feature refs.
+Before reclamation, recheck exact ref identity, merge ancestry or verified
+archive recoverability, ownership, dependencies, liveness, dirty/ignored
+contents, path containment and retention. Preserve releases, active work,
+frozen registrations and unresolved custody. Prune stale worktree metadata
+and report reclaimed resources and exceptions. Never force-push, rewrite
+history, delete unrelated data, or claim discarded evidence was preserved
+without verification.
+
+This guidance does not change repository conformance, add a mandatory record
+type or imply that the current engine deletes branches or manages processes.
+WI078 tracks the proposed opt-in local resource pilot. Host-local cleanup must
+remain bounded to registered owned resources; remote ref deletion requires a
+separately authorized, expected-tip operation. Existing evidence, admission,
+verification and frozen-surface rules remain in force.
+
 ## 2. Repository layout
 
 ```
