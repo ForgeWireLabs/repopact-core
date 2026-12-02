@@ -2,7 +2,7 @@
   "$schema": "../../../repopact/schemas/work-item.schema.json",
   "id": "085",
   "title": "Recover interrupted ordinary mutations safely",
-  "status": "active",
+  "status": "completed",
   "owner_scope": "tooling",
   "affected_scopes": [
     "tooling",
@@ -58,7 +58,7 @@
     {
       "id": "AC-4",
       "text": "Complete exact-source focused regressions, one clean declared local CI profile, the separately required legacy Python comparator, frozen-surface validation, canonical validation, semantic identity and documentation reconciliation, generated dashboard, and truthful evidence with final commit/tree provenance; prepare one draft PR without hosted CI/CD, merge, or release.",
-      "state": "pending",
+      "state": "satisfied",
       "evidence": [
         "20261127-wi085-ci-windows-passing",
         "20261128-wi085-legacy-python-comparator",
@@ -81,7 +81,8 @@
         "20261201-wi085-final-corrective-ci",
         "20261201-wi085-mutation-child-pipe-fix-focused-pass",
         "20261201-wi085-final-legacy-python-comparator",
-        "20261201-wi085-final-clean-ci"
+        "20261201-wi085-final-clean-ci",
+        "20261202-wi085-draft-pr-published-head"
       ]
     }
   ],
@@ -110,10 +111,11 @@
       "20261130-wi085-git-runner-cross-platform-focused-pass",
       "20261201-wi085-mutation-child-pipe-fix-focused-pass",
       "20261201-wi085-final-legacy-python-comparator",
-      "20261201-wi085-final-clean-ci"
+      "20261201-wi085-final-clean-ci",
+      "20261202-wi085-draft-pr-published-head"
     ]
   },
   "created": "2026-11-27",
-  "updated": "2026-12-01",
+  "updated": "2026-12-02",
   "lead": "tooling-owner"
 }
