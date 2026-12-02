@@ -21,7 +21,7 @@
 
 | Status | Count |
 | --- | ---: |
-| proposed | 4 |
+| proposed | 5 |
 | active | 11 |
 | blocked | 2 |
 | deferred | 1 |
