@@ -1,6 +1,9 @@
 from __future__ import annotations
 
 import json
+import os
+import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -56,6 +59,69 @@ class VerificationRunnerTests(unittest.TestCase):
             json.dumps({"id": work_item}) + "\n", encoding="utf-8"
         )
 
+    @unittest.skipUnless(shutil.which("git"), "Git required")
+    def test_candidate_identity_uses_explicit_root_with_hostile_git_environment(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp) / "candidate"
+            root.mkdir()
+            clean_env = {
+                key: value
+                for key, value in os.environ.items()
+                if not key.upper().startswith("GIT_")
+            }
+
+            def git(*args: str) -> str:
+                return subprocess.check_output(
+                    ["git", *args], cwd=root, env=clean_env, text=True
+                ).strip()
+
+            git("init", "-q", "--initial-branch=main")
+            git("config", "user.email", "candidate@example.invalid")
+            git("config", "user.name", "Candidate Fixture")
+            (root / "tracked.txt").write_text("candidate source\n", encoding="utf-8")
+            git("add", "tracked.txt")
+            git("commit", "-qm", "candidate")
+            expected_commit = git("rev-parse", "--verify", "HEAD")
+            expected_tree = git("rev-parse", "HEAD^{tree}")
+            original_git_env = {
+                key: value
+                for key, value in os.environ.items()
+                if key.upper().startswith("GIT_")
+            }
+            with unittest.mock.patch.dict(
+                os.environ,
+                {
+                    "GIT_DIR": str(root / "missing-git-dir"),
+                    "GIT_WORK_TREE": str(root / "redirected-worktree"),
+                    "GIT_INDEX_FILE": str(root / "redirected.index"),
+                    "GIT_CONFIG_COUNT": "1",
+                    "GIT_CONFIG_KEY_0": "core.worktree",
+                    "GIT_CONFIG_VALUE_0": "",
+                },
+            ):
+                identity = verification._candidate_identity(root)
+            self.assertEqual(
+                original_git_env,
+                {
+                    key: value
+                    for key, value in os.environ.items()
+                    if key.upper().startswith("GIT_")
+                },
+            )
+            self.assertEqual(
+                {"commit": expected_commit, "tree": expected_tree, "dirty": False},
+                identity,
+            )
+
+    def test_missing_candidate_revision_cannot_be_reported_as_clean(self):
+        with unittest.mock.patch.object(
+            verification, "_git_value", side_effect=[None, "a" * 40, ""]
+        ):
+            identity = verification._candidate_identity(Path("."))
+        self.assertEqual(
+            {"commit": None, "tree": "a" * 40, "dirty": None}, identity
+        )
+
     def test_default_contract_is_local_first_and_hosted_off(self):
         config = verification.default_verification_config()
         self.assertTrue(config["execution_policy"]["local_primary"])
@@ -82,6 +148,55 @@ class VerificationRunnerTests(unittest.TestCase):
         self.assertIn("ok", report.steps[0].stdout)
         self.assertTrue(report.coverage.satisfied)
         self.assertTrue(report.coverage.all_declared_executed)
+
+    def test_output_capture_failure_changes_result_to_error(self):
+        root = self.make_root(
+            self.config(
+                [
+                    {
+                        "id": "probe",
+                        "argv": ["{python}", "-c", "print('verified')"],
+                        "required": True,
+                    }
+                ]
+            )
+        )
+
+        def fail_capture(_step):
+            raise OSError("simulated disk full")
+
+        report = verification.run_profile(root, "test", progress_callback=fail_capture)
+        self.assertEqual("error", report.status)
+        self.assertEqual(2, report.exit_code)
+        self.assertEqual("passed", report.steps[0].status)
+        self.assertEqual("output-capture", report.steps[1].id)
+        self.assertEqual("error", report.steps[1].status)
+        self.assertIn("simulated disk full", report.steps[1].summary)
+
+    def test_ci_storage_preflight_marks_every_step_incomplete_without_running(self):
+        config = self.config(
+            [
+                {
+                    "id": "must-not-run",
+                    "argv": ["{python}", "-c", "raise SystemExit(99)"],
+                    "required": True,
+                }
+            ]
+        )
+        config["profiles"]["ci"] = config["profiles"].pop("test")
+        config["default_profile"] = "ci"
+        root = self.make_root(config)
+        with unittest.mock.patch(
+            "repopact.local_storage.disk_preflight",
+            return_value={"ready": False, "diagnostic": "fixture has insufficient space", "volumes": []},
+        ):
+            report = verification.run_profile(root, "ci")
+        self.assertEqual("incomplete", report.status)
+        self.assertEqual(2, report.exit_code)
+        self.assertEqual("unavailable", report.steps[0].status)
+        self.assertIn("fixture has insufficient space", report.steps[0].summary)
+        self.assertEqual(1, report.coverage.required_unavailable)
+        self.assertFalse(report.coverage.satisfied)
 
     def test_required_nonzero_is_failure(self):
         root = self.make_root(
@@ -353,6 +468,7 @@ class VerificationRunnerTests(unittest.TestCase):
         self.assertEqual("test", record["environment"]["verification"]["profile"])
         self.assertTrue(record["environment"]["verification"]["coverage"]["satisfied"])
         self.assertIn("candidate", record["environment"])
+        self.assertIn("candidate_at_start", record["environment"])
         self.assertEqual(1, len(record["commands"]))
 
     def test_record_evidence_is_immutable_and_does_not_invent_missing_work(self):
@@ -367,6 +483,7 @@ class VerificationRunnerTests(unittest.TestCase):
                 "046",
                 evidence_id="20260912-missing-work",
                 refresh_dashboard=False,
+                client=unittest.mock.Mock(),
             )
         self.add_work_item(root)
         path = verification.record_evidence(
@@ -375,6 +492,7 @@ class VerificationRunnerTests(unittest.TestCase):
             "046",
             evidence_id="20260912-local-profile",
             refresh_dashboard=False,
+            client=unittest.mock.Mock(),
         )
         self.assertEqual("evidence/runs/20260912-local-profile.json", path)
         with self.assertRaises(verification.VerificationConfigError):
@@ -384,6 +502,7 @@ class VerificationRunnerTests(unittest.TestCase):
                 "046",
                 evidence_id="20260912-local-profile",
                 refresh_dashboard=False,
+                client=unittest.mock.Mock(),
             )
 
     def test_dashboard_refresh_failure_rolls_back_new_evidence(self):
@@ -406,6 +525,7 @@ class VerificationRunnerTests(unittest.TestCase):
                     "046",
                     evidence_id="20260912-rollback-case",
                     refresh_dashboard=True,
+                    client=unittest.mock.Mock(),
                 )
         self.assertFalse((root / "evidence" / "runs" / "20260912-rollback-case.json").exists())
         self.assertEqual(b"prior dashboard content\n", dashboard.read_bytes())

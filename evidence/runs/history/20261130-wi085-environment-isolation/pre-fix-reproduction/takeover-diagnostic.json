@@ -1,0 +1,38 @@
+{
+  "environment_shape": {
+    "GIT_CONFIG_COUNT": "1",
+    "GIT_CONFIG_KEY_0": "core.worktree",
+    "GIT_CONFIG_VALUE_0": "absent",
+    "GIT_DIR": "absent",
+    "GIT_WORK_TREE": "absent",
+    "GIT_INDEX_FILE": "absent"
+  },
+  "git_probe": {
+    "exit_code": 128,
+    "stderr": "error: missing config value GIT_CONFIG_VALUE_0\nfatal: unable to parse command-line config"
+  },
+  "takeover_report": {
+    "validated": true,
+    "retired": [
+      "todos"
+    ],
+    "downgraded": [
+      {
+        "dir": "todos",
+        "reason": "not a git repository"
+      }
+    ],
+    "decisions": [],
+    "post_validate_ok": false,
+    "post_validate_error": "canonical Rust engine failed after retirement: Rust engine rejected dashboard.write: dashboard.write-blocked: unable to determine whether reserved transaction runtime paths are tracked (git ls-files exited exit code: 128): error: missing config value GIT_CONFIG_VALUE_0\\nfatal: unable to parse command-line config; mutation storage was not created or used"
+  },
+  "canonical_read_only_validation_afterward": {
+    "valid": true,
+    "diagnostics": []
+  },
+  "resulting_disposable_paths": {
+    "archive_exists": true,
+    "todos_exists": false
+  },
+  "test_assertion_trace": "F\r\n======================================================================\r\nFAIL: test_takeover_delete_documents_and_deletes_when_git_recoverable (test_validate_repo.RepositoryValidationTests.test_takeover_delete_documents_and_deletes_when_git_recoverable)\r\n----------------------------------------------------------------------\r\nTraceback (most recent call last):\r\n  File \"D:\\Projects\\repopact-core-transaction-recovery-20261127\\tests\\test_validate_repo.py\", line 1680, in test_takeover_delete_documents_and_deletes_when_git_recoverable\r\n    self.assertFalse((repo / \"archive\").exists())\r\nAssertionError: True is not false\r\n\r\n----------------------------------------------------------------------\r\nRan 1 test in 4.380s\r\n\r\nFAILED (failures=1)\r\n"
+}

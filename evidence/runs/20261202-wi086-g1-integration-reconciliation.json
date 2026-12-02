@@ -1,0 +1,95 @@
+{
+  "$schema": "../../repopact/schemas/evidence-run.schema.json",
+  "id": "20261202-wi086-g1-integration-reconciliation",
+  "timestamp": "2026-12-02T14:08:54Z",
+  "work_item": "086",
+  "result": "passed",
+  "provenance": "concrete",
+  "commands": [
+    {
+      "command": "gh pr view 35 --json title,state,isDraft,headRefOid,baseRefOid,mergedAt,mergeCommit,url",
+      "exit_code": 0,
+      "summary": "PR #35 is merged. Accepted head 770e6dce055ed320d14a83537e9d7c87126f2922 merged as cef2cd89b834e966045b72f3e748d54d24720f9c at 2026-12-02T13:43:18Z."
+    },
+    {
+      "command": "git rev-parse origin/main; git rev-parse 'origin/main^{tree}'",
+      "exit_code": 0,
+      "summary": "Fetched main resolves to cef2cd89b834e966045b72f3e748d54d24720f9c with tree 3caf211054fa106bf02c35d8dfa47f7b370412c7."
+    },
+    {
+      "command": "python scripts/generate_engine_semantic_identity.py --update --root .",
+      "exit_code": 0,
+      "summary": "Regenerated the reviewed candidate semantic identity after integrating WI085 and the existing PR #36 packaging source: repopact-semantic-v1:sha256:fc178efc9c228467fbfef751c84d71570114b7c59f2c8acbdbc558e59e345344."
+    },
+    {
+      "command": "repopact documentation snapshot engine-semantic-compatibility --root .",
+      "exit_code": 0,
+      "summary": "Current mapped source digest is 3b0affbfdff2ceaaccea0e9d5fb8ea58db8dc62a9e6960b70e0a0425be4f71f0 and documentation digest is 7978a3e89ca6eb9402d3a9dcd96a4acf2f50f0ea99798a4f3a066999d2a48cb2; both are recorded in governance/documentation-mappings.json."
+    },
+    {
+      "command": "repopact validate --root .",
+      "exit_code": 0,
+      "summary": "Canonical governance validation passed after release-work registration and source/documentation reconciliation."
+    },
+    {
+      "command": "repopact dashboard --root .",
+      "exit_code": 0,
+      "summary": "Regenerated audits/reports/dashboard.md from the updated canonical records."
+    },
+    {
+      "command": "python scripts/generate_engine_semantic_identity.py --check --root .",
+      "exit_code": 0,
+      "summary": "The semantic input manifest is current."
+    },
+    {
+      "command": "repopact check-frozen --base origin/main --root .",
+      "exit_code": 0,
+      "summary": "No frozen-surface changes were detected."
+    },
+    {
+      "command": "repopact validate --root . (after AC-1 evidence update)",
+      "exit_code": 1,
+      "summary": "Validation found only that the derived dashboard was stale after updating WI086's AC-1 evidence link. The dashboard was regenerated immediately, then validation passed."
+    },
+    {
+      "command": "repopact dashboard --root .; repopact validate --root .",
+      "exit_code": 0,
+      "summary": "Regenerated the dashboard and canonical repository validation passed."
+    },
+    {
+      "command": "python scripts/generate_engine_semantic_identity.py --check --root .",
+      "exit_code": 0,
+      "summary": "The semantic input manifest remained current after the final record and dashboard reconciliation."
+    },
+    {
+      "command": "repopact check-frozen --base origin/main --root .",
+      "exit_code": 0,
+      "summary": "No frozen-surface changes were detected on the reconciled candidate."
+    },
+    {
+      "command": "git diff --check",
+      "exit_code": 0,
+      "summary": "No whitespace errors were present."
+    }
+  ],
+  "artifacts": [
+    "decisions/0081-prioritize-independent-core-release.md",
+    "evidence/runs/20261201-wi085-final-clean-ci.json",
+    "evidence/runs/20261201-wi085-final-legacy-python-comparator.json",
+    "research/core-next-release-compatibility-audit.md",
+    "work/active/086-qualify-and-publish-the-next-independent-repopact-core-release/work-item.json"
+  ],
+  "environment": {
+    "platform": "windows",
+    "release_work_item": "086",
+    "wi085_final_head": "770e6dce055ed320d14a83537e9d7c87126f2922",
+    "wi085_tree": "3caf211054fa106bf02c35d8dfa47f7b370412c7",
+    "wi085_merge_commit": "cef2cd89b834e966045b72f3e748d54d24720f9c",
+    "wi085_local_ci_revision": "9a5cca2bacb6e792b9d0b1ff796ea3915066db65",
+    "wi085_legacy_comparator_revision": "5d02bd13480089ff3aed43fb26c553efdafc7857",
+    "semantic_identity": "repopact-semantic-v1:sha256:fc178efc9c228467fbfef751c84d71570114b7c59f2c8acbdbc558e59e345344",
+    "wi085_tested_code_equivalence_review": "git diffs from both test revisions to accepted head contain no runtime or test source changes; only evidence, lifecycle, documentation, dashboard, and audit records changed",
+    "hosted_ci_cd": "not invoked",
+    "release_readiness": "not established by this G1 reconciliation"
+  }
+}

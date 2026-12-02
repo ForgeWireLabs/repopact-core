@@ -18,6 +18,7 @@ from dataclasses import replace
 from io import BytesIO
 from pathlib import Path
 from typing import Any
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS = ROOT / "scripts"
@@ -30,6 +31,8 @@ from verify_engine_package_identity import (  # noqa: E402
     PackageSource,
     _EXPECTED_MATURIN_INCLUDE,
     _source_package,
+    _dependency_metadata_key,
+    _maturin_requirement,
     verify_archives,
     verify_sdist,
     verify_wheel,
@@ -161,6 +164,7 @@ def _wheel_contents(source: PackageSource, trusted_dir: Path) -> tuple[dict[str,
 class SyntheticPackageArchiveTests(unittest.TestCase):
     def setUp(self) -> None:
         self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name) / "source"
         self.root.mkdir()
         self._make_source_tree()
@@ -210,12 +214,35 @@ class SyntheticPackageArchiveTests(unittest.TestCase):
         target.mkdir(parents=True)
         (target / "repopact-engine.exe").write_bytes(b"trusted engine bytes")
         (target / "repopact.exe").write_bytes(b"trusted cli bytes")
+        self._cargo_target_env = patch.dict(
+            os.environ, {"CARGO_TARGET_DIR": str(self.root / "target")}
+        )
+        self._cargo_target_env.start()
+        self.addCleanup(self._cargo_target_env.stop)
         self.source = _source_package(self.root, metadata_path, SOURCE_REVISION)
         self.sdist = self.root / "repopact-3.1.4.dev0.tar.gz"
         self.wheel = self.root / "repopact-3.1.4.dev0-py3-none-win_amd64.whl"
 
-    def tearDown(self) -> None:
-        self.temp.cleanup()
+    def test_source_accepts_matching_external_cargo_target_dir(self) -> None:
+        external_target = self.root.parent / "external-cargo-target"
+        shutil.copytree(self.root / "target", external_target)
+        cargo_metadata = json.loads(self.metadata_path.read_text(encoding="utf-8"))
+        cargo_metadata["target_directory"] = str(external_target)
+        self.metadata_path.write_text(json.dumps(cargo_metadata), encoding="utf-8")
+
+        with patch.dict(os.environ, {"CARGO_TARGET_DIR": str(external_target)}):
+            source = _source_package(self.root, self.metadata_path, SOURCE_REVISION)
+
+        self.assertEqual(external_target.resolve(), source.cargo_target_directory)
+
+    def test_source_rejects_mismatched_external_cargo_target_dir(self) -> None:
+        external_target = self.root.parent / "mismatched-cargo-target"
+        with patch.dict(os.environ, {"CARGO_TARGET_DIR": str(external_target)}):
+            with self.assertRaisesRegex(
+                ArchiveIdentityError,
+                "Cargo metadata target directory differs from the active CARGO_TARGET_DIR",
+            ):
+                _source_package(self.root, self.metadata_path, SOURCE_REVISION)
 
     def _make_source_tree(self) -> None:
         for directory in (
@@ -449,6 +476,20 @@ include = [
             "build_info": {"source_revision": self.source.source_revision},
         }
         return lambda _member, _data: value
+
+    def test_conditional_extra_metadata_preserves_both_constraints(self) -> None:
+        requirement = "cffi==2.1.1 ; platform_python_implementation != 'PyPy'"
+        expected = "cffi==2.1.1 ; platform_python_implementation != 'PyPy' and extra == 'enforcement'"
+        self.assertEqual(expected, _maturin_requirement(requirement, "enforcement"))
+        key = _dependency_metadata_key(expected)
+        self.assertEqual(key, _dependency_metadata_key(
+            'cffi==2.1.1 ; extra == "enforcement" and platform_python_implementation != "PyPy"'
+        ))
+        self.assertNotEqual(key, _dependency_metadata_key("cffi==2.1.1 ; extra == 'enforcement'"))
+        with self.assertRaises(ArchiveIdentityError):
+            _dependency_metadata_key(requirement + " ; extra == 'enforcement'")
+        with self.assertRaises(ArchiveIdentityError):
+            _dependency_metadata_key(requirement + " or extra == 'enforcement'")
 
     def test_source_anchors_current_version_protocol_and_identity(self) -> None:
         self._write_sdist()
@@ -856,8 +897,9 @@ class ActualMaturinArchiveRegressionTests(unittest.TestCase):
             self.cargo_metadata,
             self.source_revision,
         )
-        self.assertEqual(273, report["sdist"]["members_verified"])
-        self.assertEqual(84, report["wheel"]["member_count"])
+        # The integrated WI085 source adds eight journal/recovery Rust members.
+        self.assertEqual(281, report["sdist"]["members_verified"])
+        self.assertEqual(89, report["wheel"]["member_count"])
         self.assertTrue(report["source_wheel_sdist_metadata_agreement"])
 
         base_wheel = _archive_wheel_entries(self.wheel)

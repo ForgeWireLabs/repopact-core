@@ -1,0 +1,36 @@
+{
+  "$schema": "../../repopact/schemas/evidence-run.schema.json",
+  "id": "20261202-wi086-required-suite-setup-failure",
+  "timestamp": "2026-12-02T15:22:29Z",
+  "work_item": "086",
+  "result": "failed",
+  "provenance": "concrete",
+  "commands": [
+    {
+      "command": "python -m unittest discover -s tests -v (Windows Python 3.12; actual Maturin archives enabled)",
+      "exit_code": 1,
+      "summary": "Ran 542 tests in 2476.766s: 538 passed, one failed, three skipped, plus one archive regression class setup error. The failure was a test fixture review deadline of 2026-12-01 expiring on the run date 2026-12-02. The archive setup error was trusted Cargo metadata missing its resolved dependency graph because the metadata command used --no-deps."
+    },
+    {
+      "command": "cargo metadata --locked --manifest-path rust/Cargo.toml --format-version 1 --no-deps",
+      "exit_code": 0,
+      "summary": "Generated valid but incomplete metadata without the resolve graph required by the actual archive regression; ArchiveIdentityError: trusted Cargo metadata is incomplete."
+    }
+  ],
+  "artifacts": [
+    "D:\\Projects\\repopact-core-release-artifacts-20261202\\wi086-package-qualification\\full-unittest-5bffe98.log",
+    "D:\\Projects\\repopact-core-release-artifacts-20261202\\wi086-package-qualification\\dist\\repopact-3.1.4.dev0-py3-none-win_amd64.whl",
+    "D:\\Projects\\repopact-core-release-artifacts-20261202\\wi086-package-qualification\\dist\\repopact-3.1.4.dev0.tar.gz"
+  ],
+  "environment": {
+    "platform": "windows",
+    "python": "3.12",
+    "candidate_commit": "5bffe98c43459a50c964fd35191aff66a20148e7",
+    "candidate_tree": "0aa4bb3e2d6e41a9ae7fc67b50697c33d075f77c",
+    "candidate_identity": "3.1.4.dev0",
+    "wheel_sha256": "ef2b8a380baa6215f023d9bb70a1678e3a5704ed84dec8386e586f350a913959",
+    "sdist_sha256": "97973c8c069e71f21f546094a6307d038d7edf3d4f82a2b68fb2ca165f908522",
+    "hosted_ci_cd": "not invoked",
+    "publication": "not attempted"
+  }
+}

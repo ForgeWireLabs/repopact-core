@@ -1,0 +1,51 @@
+test_bootstrap_produces_valid_repo (tests.test_validate_repo.RepositoryValidationTests.test_bootstrap_produces_valid_repo) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 1.287s
+
+OK
+test_adopt_warns_on_gitignored_records (tests.test_validate_repo.RepositoryValidationTests.test_adopt_warns_on_gitignored_records)
+F-008: a .gitignore that swallows evidence records must be flagged. ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 1.114s
+
+OK
+test_dashboard_writer_surfaces_tracked_runtime_block (tests.test_validate_repo.RepositoryValidationTests.test_dashboard_writer_surfaces_tracked_runtime_block) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 3.210s
+
+OK
+test_takeover_delete_documents_and_deletes_when_git_recoverable (tests.test_validate_repo.RepositoryValidationTests.test_takeover_delete_documents_and_deletes_when_git_recoverable) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 5.733s
+
+OK
+test_takeover_git_queries_ignore_ambient_repository_and_index_redirects (tests.test_validate_repo.RepositoryValidationTests.test_takeover_git_queries_ignore_ambient_repository_and_index_redirects) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 2.947s
+
+OK
+test_takeover_delete_downgrades_when_dir_has_gitignored_files (tests.test_validate_repo.RepositoryValidationTests.test_takeover_delete_downgrades_when_dir_has_gitignored_files) ... FAIL
+
+======================================================================
+FAIL: test_takeover_delete_downgrades_when_dir_has_gitignored_files (tests.test_validate_repo.RepositoryValidationTests.test_takeover_delete_downgrades_when_dir_has_gitignored_files)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Projects\repopact-core-transaction-recovery-20261127\tests\test_validate_repo.py", line 1797, in test_takeover_delete_downgrades_when_dir_has_gitignored_files
+    self.assertTrue(any(d["dir"] == "todos" for d in report["downgraded"]))
+AssertionError: False is not true
+
+----------------------------------------------------------------------
+Ran 1 test in 4.000s
+
+FAILED (failures=1)
+test_takeover_delete_downgrades_to_archive_when_not_recoverable (tests.test_validate_repo.RepositoryValidationTests.test_takeover_delete_downgrades_to_archive_when_not_recoverable) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 3.410s
+
+OK

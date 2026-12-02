@@ -1,14 +1,29 @@
 # Release runbook
 
-## 3.1.3 stable release — current status reviewed 2026-09-24
+## Next independent Core release — approved direction (2026-11-30)
 
-As of 2026-09-24, RepoPact 3.1.3 is the current stable, backwards-compatible
-packaging/distribution release (decision 0066, work item 070). WI062 proved that a real Windows NSIS
-installer, Linux .deb, and Android APK build, install, launch, and uninstall
-correctly. As verified on 2026-09-24, the PyPI `repopact==3.1.3` distribution
-contains a Windows x64 wheel and an sdist; the separate public
+[Decision 0081](../decisions/0081-prioritize-independent-core-release.md) establishes the next priority: finish and integrate WI085, then freeze scope for an independent Core release. The provisional target is **3.2.0**, subject to an explicit 3.1.3 compatibility audit and operator-approved final version (including a major-version decision if warranted). Keep the current development identity until that approval. Workbench and unrelated research/features do not share this release train.
+
+The [compatibility and preparation audit](core-next-release-compatibility-audit.md) records the source-backed recommendation to consider 4.0.0, the packaging/runtime-dependency mismatch, and the remaining release tests. Final version approval is still pending.
+
+The decision's G1–G6 gates are authoritative. Qualify the exact clean release candidate on Windows, Linux and macOS under the declared release profile; aggregate per-host readiness; verify reproducible artifacts, identities, inventories and clean installation/upgrade/rollback. No stable publication before all required gates pass and the operator authorizes release. Hosted execution and publisher configuration must be verified separately. December 1, 2026 is an availability reassessment boundary, not a release date. Historical releases below are immutable and must not be republished.
+
+## 3.1.3 stable release — current status reviewed 2026-11-23
+
+As of 2026-11-23, RepoPact 3.1.3 remains the current stable,
+backwards-compatible packaging/distribution release (decision 0066, work item
+070); PyPI and the public GitHub Releases page still show 3.1.3 as latest,
+published on 2026-09-18. WI062 proved that a real Windows NSIS installer,
+Linux .deb, and Android APK build, install, launch, and uninstall correctly.
+The PyPI project still distributes a Windows x64 wheel and an sdist; the
+separate public
 [v3.1.3 GitHub Release](https://github.com/JeremyShows/repopact/releases/tag/v3.1.3)
 contains Windows NSIS/MSI, Linux .deb, and Android APK Workbench installers.
+On this review date the canonical `ForgeWireLabs/repopact` source URL redirected
+to `JeremyShows/repopact`, archived by GitHub on 2026-10-09. The v3.1.3 release
+page remains readable, but the archived source URL and its package-description
+clone instructions need an owner-confirmed destination before any future
+release-metadata update.
 These are distinct distribution surfaces. This review established no equivalent
 macOS/iOS release evidence. The v3.1.3 release URL above refers to the existing
 personal-account monorepo release and remains historical; this standalone Core

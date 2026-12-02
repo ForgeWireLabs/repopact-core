@@ -41,12 +41,44 @@ from . import plan_import
 from .engine_client import EngineClient, EngineError, validate_repository, write_dashboard_canonically
 
 
+_ROOT_BOUND_GIT_ENV_NAMES = frozenset(
+    {
+        "GIT_DIR",
+        "GIT_WORK_TREE",
+        "GIT_INDEX_FILE",
+        "GIT_COMMON_DIR",
+        "GIT_OBJECT_DIRECTORY",
+        "GIT_ALTERNATE_OBJECT_DIRECTORIES",
+    }
+)
+
+
+def _root_bound_git_environment() -> dict[str, str]:
+    """Keep explicit-root Git checks out of inherited repository/config redirects.
+
+    System and global config files remain available, so normal Git trust checks
+    such as ``safe.directory`` are still enforced. Only process-local repository,
+    index, and ``-c`` environment overrides are removed from this child process.
+    """
+    env = os.environ.copy()
+    for name in tuple(env):
+        normalized = name.upper()
+        if (
+            normalized in _ROOT_BOUND_GIT_ENV_NAMES
+            or normalized in {"GIT_CONFIG_COUNT", "GIT_CONFIG_PARAMETERS"}
+            or normalized.startswith("GIT_CONFIG_KEY_")
+            or normalized.startswith("GIT_CONFIG_VALUE_")
+        ):
+            env.pop(name, None)
+    return env
+
+
 def _git(root: Path, args: list[str]) -> str | None:
     """Run a git command in ``root``; return stdout, or None on any failure."""
     try:
         result = subprocess.run(
             ["git", *args], cwd=root, capture_output=True, text=True, timeout=5,
-            env={**os.environ, "GIT_TERMINAL_PROMPT": "0", "GIT_OPTIONAL_LOCKS": "0"},
+            env={**_root_bound_git_environment(), "GIT_TERMINAL_PROMPT": "0", "GIT_OPTIONAL_LOCKS": "0"},
         )
     except (OSError, subprocess.TimeoutExpired):
         return None

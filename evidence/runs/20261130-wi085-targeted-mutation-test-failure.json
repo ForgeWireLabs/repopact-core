@@ -1,0 +1,42 @@
+{
+  "$schema": "../../repopact/schemas/evidence-run.schema.json",
+  "id": "20261130-wi085-targeted-mutation-test-failure",
+  "timestamp": "2026-12-01T01:47:04.447Z",
+  "work_item": "085",
+  "result": "failed",
+  "provenance": "concrete",
+  "commands": [
+    {
+      "command": "Seven targeted Windows bootstrap/adoption/dashboard/takeover tests under malformed GIT_CONFIG_COUNT=1, GIT_CONFIG_KEY_0=core.worktree, missing GIT_CONFIG_VALUE_0",
+      "exit_code": 1,
+      "summary": "Six tests passed and one failed: test_takeover_delete_downgrades_when_dir_has_gitignored_files expected todos to be downgraded to archive. Git environment restored after each test."
+    }
+  ],
+  "artifacts": [
+    "evidence/runs/history/20261130-wi085-environment-isolation/final-targeted-mutation-test-failure/targeted.stdout.txt",
+    "evidence/runs/history/20261130-wi085-environment-isolation/final-targeted-mutation-test-failure/targeted.stderr.txt"
+  ],
+  "environment": {
+    "platform": "windows",
+    "executor": "local",
+    "engine": "rebuilt focused repopact-engine",
+    "git_environment_shape": {
+      "GIT_CONFIG_COUNT": "1",
+      "GIT_CONFIG_KEY_0": "core.worktree",
+      "GIT_CONFIG_VALUE_0": "absent"
+    },
+    "exact_failure": "AssertionError: False is not true at tests/test_validate_repo.py:1797",
+    "raw_artifacts": [
+      {
+        "path": "evidence/runs/history/20261130-wi085-environment-isolation/final-targeted-mutation-test-failure/targeted.stdout.txt",
+        "sha256": "79f84018b4c0ef0933d573d7e3bfbc5df7c6b6391d1dba691e533cb21ffbf1e4",
+        "size_bytes": 1593
+      },
+      {
+        "path": "evidence/runs/history/20261130-wi085-environment-isolation/final-targeted-mutation-test-failure/targeted.stderr.txt",
+        "sha256": "612eb39d9b6dbf413a115eb56bc3ed26f78a2f3804af34b4eafc7252d6cdb972",
+        "size_bytes": 2656
+      }
+    ]
+  }
+}

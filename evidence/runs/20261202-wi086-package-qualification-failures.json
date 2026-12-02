@@ -1,0 +1,44 @@
+{
+  "$schema": "../../repopact/schemas/evidence-run.schema.json",
+  "id": "20261202-wi086-package-qualification-failures",
+  "timestamp": "2026-12-02T14:19:25Z",
+  "work_item": "086",
+  "result": "failed",
+  "provenance": "concrete",
+  "commands": [
+    {
+      "command": "maturin build --release --locked --sdist --out D:\\Projects\\repopact-core-release-artifacts-20261202\\wi086-package-qualification\\dist",
+      "exit_code": 0,
+      "summary": "Built a 652227-byte sdist and a 4547456-byte wheel by compiling the sdist in Maturin's temporary extraction directory."
+    },
+    {
+      "command": "python -m unittest discover -s tests -p test_engine_package_identity.py -v (against combined --sdist output)",
+      "exit_code": 1,
+      "summary": "The archive verifier failed before identity comparison because its trusted local build output was absent: D:\\Projects\\repopact-core-release-after-wi085-20261202\\rust\\target\\release\\repopact-engine.exe. A separate candidate-root Maturin build was required."
+    },
+    {
+      "command": "maturin build --release --locked --out D:\\Projects\\repopact-core-release-artifacts-20261202\\wi086-package-qualification\\dist",
+      "exit_code": 0,
+      "summary": "Built the candidate-root release executables under rust/target/release and a 4547390-byte wheel."
+    },
+    {
+      "command": "python -m unittest discover -s tests -p test_engine_package_identity.py -v (against candidate-root wheel and sdist)",
+      "exit_code": 1,
+      "summary": "The actual archive passed verification, but the regression's expected sdist member count was stale: AssertionError: 273 != 281. The eight additional allowed members are WI085 mutation journal and recovery Rust source/test files. The regression expectation was corrected from 273 to 281; artifact qualification is rerun on the corrected commit."
+    }
+  ],
+  "artifacts": [
+    "D:\\Projects\\repopact-core-release-artifacts-20261202\\wi086-package-qualification\\dist\\repopact-3.1.4.dev0.tar.gz",
+    "D:\\Projects\\repopact-core-release-artifacts-20261202\\wi086-package-qualification\\dist\\repopact-3.1.4.dev0-py3-none-win_amd64.whl"
+  ],
+  "environment": {
+    "platform": "windows",
+    "candidate_commit": "e891aa4f650b2b46b0d05e4f744a2a73b1268870",
+    "candidate_tree": "71e5b2870e882a3b364227ff655f258acbedfac4",
+    "candidate_identity": "3.1.4.dev0",
+    "source_distribution_members": 281,
+    "wheel_members": 84,
+    "hosted_ci_cd": "not invoked",
+    "publication": "not attempted"
+  }
+}

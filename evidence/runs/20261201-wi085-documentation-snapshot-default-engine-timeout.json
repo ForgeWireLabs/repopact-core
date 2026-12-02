@@ -1,0 +1,30 @@
+{
+  "$schema": "../../repopact/schemas/evidence-run.schema.json",
+  "id": "20261201-wi085-documentation-snapshot-default-engine-timeout",
+  "timestamp": "2026-12-01T20:42:24.381Z",
+  "work_item": "085",
+  "result": "failed",
+  "provenance": "concrete",
+  "commands": [
+    {
+      "command": "repopact documentation snapshot engine-semantic-compatibility --root . using installed default engine",
+      "exit_code": 1,
+      "summary": "Default installed engine timed out during the 30-second compatibility handshake; no documentation digest was produced."
+    }
+  ],
+  "artifacts": [
+    "evidence/runs/history/20261130-wi085-environment-isolation/documentation-snapshot-default-engine-timeout/snapshot.stderr.txt"
+  ],
+  "environment": {
+    "platform": "windows",
+    "executor": "local",
+    "diagnostic": "Rust engine compatibility error: Rust engine timed out after 30s during handshake",
+    "raw_artifacts": [
+      {
+        "size_bytes": 83,
+        "sha256": "d16fe0619cc484b8f1aaa448cb3d7f1c5ed5825e37ead239cd8592b1db317c93",
+        "path": "evidence/runs/history/20261130-wi085-environment-isolation/documentation-snapshot-default-engine-timeout/snapshot.stderr.txt"
+      }
+    ]
+  }
+}

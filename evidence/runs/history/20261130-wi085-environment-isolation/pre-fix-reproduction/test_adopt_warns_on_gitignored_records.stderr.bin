@@ -1,0 +1,20 @@
+E
+======================================================================
+ERROR: test_adopt_warns_on_gitignored_records (test_validate_repo.RepositoryValidationTests.test_adopt_warns_on_gitignored_records)
+F-008: a .gitignore that swallows evidence records must be flagged.
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Projects\repopact-core-transaction-recovery-20261127\tests\test_validate_repo.py", line 1406, in test_adopt_warns_on_gitignored_records
+    rep = adopt_repo.adopt(repo)
+          ^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Projects\repopact-core-transaction-recovery-20261127\repopact\adopt_repo.py", line 440, in adopt
+    write_dashboard_canonically(target, client=engine)
+  File "D:\Projects\repopact-core-transaction-recovery-20261127\repopact\engine_client.py", line 1006, in write_dashboard_canonically
+    raise EngineSemanticError(f"Rust engine rejected dashboard.write: {details}")
+repopact.engine_client.EngineSemanticError: Rust engine rejected dashboard.write: dashboard.write-blocked: unable to determine whether reserved transaction runtime paths are tracked (git ls-files exited exit code: 128): error: missing config value GIT_CONFIG_VALUE_0
+fatal: unable to parse command-line config; mutation storage was not created or used
+
+----------------------------------------------------------------------
+Ran 1 test in 0.788s
+
+FAILED (errors=1)

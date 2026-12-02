@@ -13,19 +13,19 @@
 | Scope contracts | 5 |
 | Audit registry entries | 5 |
 | Audit findings | 3 |
-| Decision records | 78 |
+| Decision records | 81 |
 | Policy records | 2 |
-| Evidence runs | 230 |
+| Evidence runs | 414 |
 
 ## Work
 
 | Status | Count |
 | --- | ---: |
-| proposed | 4 |
-| active | 9 |
-| blocked | 1 |
+| proposed | 5 |
+| active | 11 |
+| blocked | 2 |
 | deferred | 1 |
-| completed | 64 |
+| completed | 68 |
 
 ## Audit freshness
 
@@ -42,4 +42,7 @@ All audit scopes are within their review cadence.
 - 067: GitHub Repository Provider, Secure User Authorization, and Remote Repository Import (active)
 - 074: Extract RepoPact Core and Independent Workbench (active)
 - 077: Verify RepoPact proposal reliability on the ForgeWire proving ground (active)
+- 083: Reduce governance debt and restore small-team throughput (active)
+- 086: Qualify and publish the next independent RepoPact Core release (active)
 - 032: Restore remote cross-platform governance enforcement (blocked)
+- 080: Remediate Pre-Existing Validation Failures and Restore Green Local Baseline (blocked)

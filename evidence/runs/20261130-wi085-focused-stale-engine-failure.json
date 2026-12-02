@@ -1,0 +1,43 @@
+{
+  "$schema": "../../repopact/schemas/evidence-run.schema.json",
+  "id": "20261130-wi085-focused-stale-engine-failure",
+  "timestamp": "2026-12-01T01:45:19.038Z",
+  "work_item": "085",
+  "result": "failed",
+  "provenance": "concrete",
+  "commands": [
+    {
+      "command": "Ordered focused Windows Python regression sequence under malformed Git config",
+      "exit_code": 1,
+      "summary": "Five suites passed: 62 tests, environment restored after each. Seven targeted cases then yielded one pass (root-bound takeover Git query) and six errors because the pre-existing Rust engine binary reported semantic identity mismatch after the package identity update."
+    }
+  ],
+  "artifacts": [
+    "evidence/runs/history/20261130-wi085-environment-isolation/stale-engine-focused-run/ordered.stdout.txt",
+    "evidence/runs/history/20261130-wi085-environment-isolation/stale-engine-focused-run/ordered.stderr.txt"
+  ],
+  "environment": {
+    "platform": "windows",
+    "executor": "local",
+    "package_semantic_identity": "repopact-semantic-v1:sha256:14f0bbeabdcf5e818b23ac94c0ea6c8caecc12179fa0047f33c8dfffd845c96c",
+    "engine_binary": "D:\\Projects\\repopact-core-mutation-preservation-final-20261127\\rust\\target\\debug\\repopact-engine.exe",
+    "engine_error": "Rust engine semantic identity mismatch during handshake",
+    "git_environment_shape": {
+      "GIT_CONFIG_COUNT": "1",
+      "GIT_CONFIG_KEY_0": "core.worktree",
+      "GIT_CONFIG_VALUE_0": "absent"
+    },
+    "raw_artifacts": [
+      {
+        "path": "evidence/runs/history/20261130-wi085-environment-isolation/stale-engine-focused-run/ordered.stdout.txt",
+        "sha256": "a319be419064f84fa32448e65e4492f8b4045bcd4cab8f2b083b80278d1ed417",
+        "size_bytes": 4362
+      },
+      {
+        "path": "evidence/runs/history/20261130-wi085-environment-isolation/stale-engine-focused-run/ordered.stderr.txt",
+        "sha256": "49928dd1ae94191d2de819ccef5d7e7e3dbb7640d19834c5b378eeb310665aec",
+        "size_bytes": 10776
+      }
+    ]
+  }
+}

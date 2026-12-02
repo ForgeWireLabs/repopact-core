@@ -1,12 +1,14 @@
 from __future__ import annotations
 
 import json
+import io
 import os
 import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
+from contextlib import redirect_stdout
 from unittest import mock
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
@@ -77,6 +79,17 @@ class RepositoryValidationTests(unittest.TestCase):
     def problems(self) -> list[str]:
         return [problem.message for problem in validate(self.root)]
 
+    @staticmethod
+    def git_env(overrides: dict[str, str] | None = None) -> dict[str, str]:
+        env = {
+            key: value
+            for key, value in os.environ.items()
+            if not key.upper().startswith("GIT_")
+        }
+        if overrides:
+            env.update(overrides)
+        return env
+
     def problems_with_severity(self) -> list[tuple[str, str]]:
         return [(problem.severity, problem.message) for problem in validate(self.root)]
 
@@ -105,13 +118,19 @@ class RepositoryValidationTests(unittest.TestCase):
             if data.pop("timestamp_basis", None) is not None:
                 evidence_path.write_text(json.dumps(data), encoding="utf-8")
         run = lambda args, **kwargs: subprocess.run(
-            args, cwd=self.root, check=True, capture_output=True, text=True, **kwargs
+            args,
+            cwd=self.root,
+            env=self.git_env(kwargs.pop("env", None)),
+            check=True,
+            capture_output=True,
+            text=True,
+            **kwargs,
         )
         run(["git", "init", "-q"])
         run(["git", "config", "user.email", "fixture@example.invalid"])
         run(["git", "config", "user.name", "RepoPact fixture"])
         run(["git", "add", "-A"])
-        env = os.environ.copy()
+        env = self.git_env()
         env["GIT_AUTHOR_DATE"] = timestamp
         env["GIT_COMMITTER_DATE"] = timestamp
         run(["git", "commit", "-qm", "fixture recording"], env=env)
@@ -354,7 +373,12 @@ class RepositoryValidationTests(unittest.TestCase):
         repo = self.temp_dir / name
         init_repo.bootstrap(repo)
         run = lambda *args: subprocess.run(
-            ["git", *args], cwd=repo, check=True, capture_output=True, text=True
+            ["git", *args],
+            cwd=repo,
+            env=self.git_env(),
+            check=True,
+            capture_output=True,
+            text=True,
         )
         run("init", "--initial-branch=main")
         run("config", "user.email", "test@example.invalid")
@@ -369,7 +393,7 @@ class RepositoryValidationTests(unittest.TestCase):
         try:
             subprocess.run(
                 ["git", "worktree", "add", "--detach", str(worktree), "HEAD"],
-                cwd=repo, check=True, capture_output=True, text=True,
+                cwd=repo, env=self.git_env(), check=True, capture_output=True, text=True,
             )
             contract = worktree / "AGENTS.md"
             self.assertTrue((worktree / ".git").is_file())
@@ -379,10 +403,10 @@ class RepositoryValidationTests(unittest.TestCase):
         finally:
             subprocess.run(
                 ["git", "worktree", "remove", "--force", str(worktree)],
-                cwd=repo, check=True, capture_output=True, text=True,
+                cwd=repo, env=self.git_env(), check=True, capture_output=True, text=True,
             )
             subprocess.run(["git", "worktree", "prune"], cwd=repo, check=True,
-                           capture_output=True, text=True)
+                           env=self.git_env(), capture_output=True, text=True)
 
     def test_conventional_forgewire_worktree_is_excluded(self) -> None:
         repo = self._seed_git_repo("conventional-worktree")
@@ -390,17 +414,17 @@ class RepositoryValidationTests(unittest.TestCase):
         try:
             subprocess.run(
                 ["git", "worktree", "add", "--detach", str(worktree), "HEAD"],
-                cwd=repo, check=True, capture_output=True, text=True,
+                cwd=repo, env=self.git_env(), check=True, capture_output=True, text=True,
             )
             self.assertNotIn(worktree / "AGENTS.md", repo_model.iter_contracts(repo))
             self.assertEqual([], [p.message for p in validate(repo)])
         finally:
             subprocess.run(
                 ["git", "worktree", "remove", "--force", str(worktree)],
-                cwd=repo, check=True, capture_output=True, text=True,
+                cwd=repo, env=self.git_env(), check=True, capture_output=True, text=True,
             )
             subprocess.run(["git", "worktree", "prune"], cwd=repo, check=True,
-                           capture_output=True, text=True)
+                           env=self.git_env(), capture_output=True, text=True)
 
     def test_stale_linked_worktree_git_file_is_excluded_without_git_registry(self) -> None:
         repo = self._seed_git_repo("stale-linked-worktree")
@@ -418,12 +442,12 @@ class RepositoryValidationTests(unittest.TestCase):
         nested.mkdir(parents=True)
         (nested / "AGENTS.md").write_text("# independent component\n", encoding="utf-8")
         subprocess.run(["git", "init", "-q", str(nested)], check=True,
-                       capture_output=True, text=True)
+                       env=self.git_env(), capture_output=True, text=True)
         registry = json.loads((repo / "audits" / "registry.json").read_text(encoding="utf-8"))
         registry["scopes"].append({
             "path": "vendor/component", "owner": "governance-owner",
-            "contract": "vendor/component/AGENTS.md", "last_reviewed": "2026-09-02",
-            "next_review": "2026-12-01", "alignment": "current",
+            "contract": "vendor/component/AGENTS.md", "last_reviewed": "2026-10-03",
+            "next_review": "2027-01-01", "alignment": "current",
             "notes": "Independent nested repository contract.",
         })
         (repo / "audits" / "registry.json").write_text(
@@ -1068,14 +1092,14 @@ class RepositoryValidationTests(unittest.TestCase):
                 )
         mappings_path.write_text(json.dumps(mappings, indent=2) + "\n", encoding="utf-8")
         generate_dashboard.write_dashboard(self.root)
-        subprocess.run(["git", "init", "--initial-branch=main"], cwd=self.root, check=True,
+        subprocess.run(["git", "init", "--initial-branch=main"], cwd=self.root, env=self.git_env(), check=True,
                        capture_output=True, text=True)
-        subprocess.run(["git", "config", "user.email", "test@example.invalid"], cwd=self.root, check=True)
-        subprocess.run(["git", "config", "user.name", "RepoPact Test"], cwd=self.root, check=True)
-        subprocess.run(["git", "add", "-A"], cwd=self.root, check=True)
+        subprocess.run(["git", "config", "user.email", "test@example.invalid"], cwd=self.root, env=self.git_env(), check=True)
+        subprocess.run(["git", "config", "user.name", "RepoPact Test"], cwd=self.root, env=self.git_env(), check=True)
+        subprocess.run(["git", "add", "-A"], cwd=self.root, env=self.git_env(), check=True)
         subprocess.run(["git", "commit", "-m", "stable"], cwd=self.root, check=True,
-                       capture_output=True, text=True)
-        subprocess.run(["git", "tag", "-a", "v9.9.9", "-m", "9.9.9"], cwd=self.root, check=True)
+                       env=self.git_env(), capture_output=True, text=True)
+        subprocess.run(["git", "tag", "-a", "v9.9.9", "-m", "9.9.9"], cwd=self.root, env=self.git_env(), check=True)
 
     def test_exact_tagged_release_tree_is_accepted(self) -> None:
         self._tag_identity_fixture()
@@ -1180,8 +1204,26 @@ class RepositoryValidationTests(unittest.TestCase):
     def test_bootstrap_produces_valid_repo(self) -> None:
         target = self.temp_dir / "seeded"
         init_repo.bootstrap(target)
+        self.assertIn(init_repo.TRANSACTION_RUNTIME_IGNORE,
+                      (target / ".gitignore").read_text(encoding="utf-8").splitlines())
         self.assertTrue((target / "work" / "proposed").is_dir())
+        readme = (target / "README.md").read_text(encoding="utf-8")
+        self.assertIn("python -m repopact.verify_cli governance", readme)
+        self.assertIn("--evidence-work-item NNN", readme)
+        self.assertIn("after governed record or evidence changes", readme)
+        self.assertNotIn("Run `repopact validate` to check", readme)
         self.assertEqual([], [p.message for p in validate(target)])
+
+    def test_bootstrap_appends_exact_runtime_ignore_without_replacing_existing_rules(self) -> None:
+        target = self.temp_dir / "seeded-existing-ignore"
+        target.mkdir()
+        original = b"# project rules\r\ncustom-output/\r\n"
+        (target / ".gitignore").write_bytes(original)
+        init_repo.bootstrap(target)
+        content = (target / ".gitignore").read_bytes()
+        self.assertTrue(content.startswith(original))
+        self.assertEqual(1, content.splitlines().count(
+            init_repo.TRANSACTION_RUNTIME_IGNORE.encode("ascii")))
 
     def test_bootstrap_uses_installed_tooling_instead_of_vendoring_modules(self) -> None:
         """A seeded repository contains state, while the package supplies tooling."""
@@ -1290,7 +1332,7 @@ class RepositoryValidationTests(unittest.TestCase):
             json.dumps({"version": 1, "invariants": []}), encoding="utf-8")
         try:
             run = lambda *a: subprocess.run(["git", *a], cwd=repo, check=True,
-                                            capture_output=True, text=True)
+                                            env=self.git_env(), capture_output=True, text=True)
             run("init"); run("config", "user.email", "t@t"); run("config", "user.name", "t")
             run("add", "-A"); run("commit", "-m", "init")
         except (OSError, subprocess.CalledProcessError):
@@ -1357,15 +1399,60 @@ class RepositoryValidationTests(unittest.TestCase):
         import subprocess
         repo = self._seed_existing_repo()
         try:
-            run = lambda *a: subprocess.run(["git", *a], cwd=repo, check=True, capture_output=True, text=True)
+            run = lambda *a: subprocess.run(["git", *a], cwd=repo, env=self.git_env(), check=True, capture_output=True, text=True)
             run("init")
             # the classic collision: a broad `runs/` rule that also matches evidence/runs/
             (repo / ".gitignore").write_text("runs/\n", encoding="utf-8")
-            rep = adopt_repo.adopt(repo)
+            with mock.patch.dict(
+                os.environ,
+                {"GIT_CONFIG_COUNT": "1", "GIT_CONFIG_KEY_0": "core.worktree"},
+                clear=False,
+            ):
+                os.environ.pop("GIT_CONFIG_VALUE_0", None)
+                inherited_git_environment = {
+                    key: value
+                    for key, value in os.environ.items()
+                    if key.upper().startswith("GIT_")
+                }
+                rep = adopt_repo.adopt(repo)
+                self.assertEqual(
+                    inherited_git_environment,
+                    {
+                        key: value
+                        for key, value in os.environ.items()
+                        if key.upper().startswith("GIT_")
+                    },
+                )
         except (OSError, subprocess.CalledProcessError):
             self.skipTest("git unavailable")
         self.assertTrue(any("evidence/runs/" in r for r in rep.gitignored),
                         f"expected an evidence record flagged as gitignored, got {rep.gitignored}")
+        self.assertTrue(rep.transaction_ignore_required)
+        output = io.StringIO()
+        with redirect_stdout(output):
+            adopt_repo._print_report(rep)
+        self.assertIn(init_repo.TRANSACTION_RUNTIME_IGNORE, output.getvalue())
+        self.assertIn("does not untrack files already in Git", output.getvalue())
+        self.assertEqual("runs/\n", (repo / ".gitignore").read_text(encoding="utf-8"))
+
+    def test_dashboard_writer_surfaces_tracked_runtime_block(self) -> None:
+        repo = self.temp_dir / "dashboard-tracked-runtime"
+        init_repo.bootstrap(repo)
+        try:
+            run = lambda *args: subprocess.run(
+                ["git", *args], cwd=repo, env=self.git_env(), check=True,
+                capture_output=True, text=True,
+            )
+            run("init")
+            run("add", "-f", "work/.repopact-transactions/ordinary-v1/repository.lock")
+        except (OSError, subprocess.CalledProcessError):
+            self.skipTest("git unavailable")
+
+        from repopact.engine_client import EngineSemanticError, write_dashboard_canonically
+        with self.assertRaises(EngineSemanticError) as caught:
+            write_dashboard_canonically(repo)
+        self.assertIn("dashboard.write-blocked", str(caught.exception))
+        self.assertIn("Git tracks content under reserved private runtime path", str(caught.exception))
 
     # --- ROG-014: explicit graph-enabled adoption ---------------------------
 
@@ -1598,9 +1685,11 @@ class RepositoryValidationTests(unittest.TestCase):
         (repo / "todos" / "12-search" / "DETAIL.md").write_text("# Detail only in todos\n", encoding="utf-8")
         plan_import.import_plan(repo)
         try:
-            run = lambda *a: subprocess.run(["git", *a], cwd=repo, check=True, capture_output=True, text=True)
+            run = lambda *a: subprocess.run(["git", *a], cwd=repo, env=self.git_env(), check=True, capture_output=True, text=True)
             run("init")
             run("-c", "user.email=t@t", "-c", "user.name=t", "add", "-A")
+            self.assertEqual([], run("ls-files", "--", "work/.repopact-transactions").stdout.splitlines())
+            self.assertEqual(0, run("check-ignore", "work/.repopact-transactions/ordinary-v1/repository.lock").returncode)
             run("-c", "user.email=t@t", "-c", "user.name=t", "commit", "-m", "seed")
         except (OSError, subprocess.CalledProcessError):
             self.skipTest("git unavailable")
@@ -1616,6 +1705,75 @@ class RepositoryValidationTests(unittest.TestCase):
         self.assertIn("git checkout", adr)
         self.assertEqual([], [p.message for p in validate(repo)])
 
+    def test_takeover_git_queries_ignore_ambient_repository_and_index_redirects(self) -> None:
+        target = self.temp_dir / "takeover-git-target"
+        redirected = self.temp_dir / "takeover-git-redirected"
+        target.mkdir()
+        redirected.mkdir()
+
+        def git(root: Path, *args: str) -> None:
+            subprocess.run(
+                ["git", *args], cwd=root, env=self.git_env(), check=True,
+                capture_output=True, text=True,
+            )
+
+        git(target, "init", "-q")
+        git(redirected, "init", "-q")
+        (target / "target.txt").write_text("target\n", encoding="utf-8")
+        (redirected / "redirected.txt").write_text("redirected\n", encoding="utf-8")
+        git(target, "add", "--", "target.txt")
+        git(redirected, "add", "--", "redirected.txt")
+
+        global_config = self.temp_dir / "git-global.config"
+        system_config = self.temp_dir / "git-system.config"
+        global_config.write_text(
+            f"[safe]\n\tdirectory = {target.as_posix()}\n",
+            encoding="utf-8",
+        )
+        system_config.write_text("[core]\n\tquotePath = false\n", encoding="utf-8")
+        hostile_env = self.git_env(
+            {
+                "GIT_DIR": str(redirected / ".git"),
+                "GIT_WORK_TREE": str(redirected),
+                "GIT_INDEX_FILE": str(redirected / ".git" / "index"),
+                "GIT_CONFIG_COUNT": "1",
+                "GIT_CONFIG_KEY_0": "core.worktree",
+                "GIT_CONFIG_GLOBAL": str(global_config),
+                "GIT_CONFIG_SYSTEM": str(system_config),
+            }
+        )
+        original_git_env = {
+            key: value
+            for key, value in os.environ.items()
+            if key.upper().startswith("GIT_")
+        }
+        with mock.patch.dict(os.environ, hostile_env, clear=True):
+            scoped_before = dict(os.environ)
+            root = takeover._git(target, ["rev-parse", "--show-toplevel"])
+            indexed = takeover._git(target, ["ls-files", "--error-unmatch", "--", "target.txt"])
+            wrong_index = takeover._git(
+                target, ["ls-files", "--error-unmatch", "--", "redirected.txt"]
+            )
+            safe_directory = takeover._git(target, ["config", "--get-all", "safe.directory"])
+            system_config_value = takeover._git(target, ["config", "--get", "core.quotePath"])
+            self.assertEqual(target.resolve(), Path(root.strip()).resolve())
+            self.assertEqual("target.txt", indexed.strip())
+            self.assertIsNone(wrong_index)
+            self.assertEqual(target.as_posix(), safe_directory.strip())
+            self.assertEqual("false", system_config_value.strip())
+            child_env = takeover._root_bound_git_environment()
+            self.assertEqual(str(global_config), child_env["GIT_CONFIG_GLOBAL"])
+            self.assertEqual(str(system_config), child_env["GIT_CONFIG_SYSTEM"])
+            self.assertEqual(scoped_before, dict(os.environ))
+        self.assertEqual(
+            original_git_env,
+            {
+                key: value
+                for key, value in os.environ.items()
+                if key.upper().startswith("GIT_")
+            },
+        )
+
     def test_takeover_delete_downgrades_when_dir_has_gitignored_files(self) -> None:
         import subprocess
         repo = self.temp_dir / "tk6"
@@ -1624,10 +1782,11 @@ class RepositoryValidationTests(unittest.TestCase):
         (repo / "todos" / "12-search" / "README.md").write_text("# Search\n", encoding="utf-8")
         plan_import.import_plan(repo)
         try:
-            run = lambda *a: subprocess.run(["git", *a], cwd=repo, check=True, capture_output=True, text=True)
+            run = lambda *a: subprocess.run(["git", *a], cwd=repo, env=self.git_env(), check=True, capture_output=True, text=True)
             run("init")
             # a present-but-ignored file under the plan dir: not in history, so deleting loses it
-            (repo / ".gitignore").write_text("todos/12-search/out/\n", encoding="utf-8")
+            with (repo / ".gitignore").open("a", encoding="utf-8") as ignore_file:
+                ignore_file.write("todos/12-search/out/\n")
             (repo / "todos" / "12-search" / "out").mkdir()
             (repo / "todos" / "12-search" / "out" / "build.bin").write_text("ignored output\n", encoding="utf-8")
             run("-c", "user.email=t@t", "-c", "user.name=t", "add", "-A")

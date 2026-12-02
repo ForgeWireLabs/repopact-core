@@ -1,0 +1,73 @@
+ORDERED test_dev_fixtures: tests=15 failures=0 errors=0 skipped=0 git_environment_restored=True
+ORDERED test_conformance_provenance_identity: tests=7 failures=0 errors=0 skipped=0 git_environment_restored=True
+ORDERED test_verification: tests=22 failures=0 errors=0 skipped=0 git_environment_restored=True
+ORDERED test_verify_capture: tests=9 failures=0 errors=0 skipped=0 git_environment_restored=True
+{
+  "admission_enforcement": {
+    "coverage": "not configured",
+    "effectiveness": "not-proven",
+    "enforcement_closure": "not-proven",
+    "invocation": "unknown"
+  },
+  "candidate": {
+    "commit": "2372cdb6094e4e4a1e2e34234578d0ef978c6f63",
+    "dirty": false,
+    "tree": "f6e6cff12060d0659170fdbffc9884bdd48cad83"
+  },
+  "format": "repopact-verify-status-v1",
+  "hosted_cd": {
+    "actual_remote_state": "unknown; the gating repository variable's live value cannot be read without a remote API call, which this local status view never makes",
+    "adapter_workflow_present": true,
+    "gate_variable": "REPOPACT_GITHUB_CD",
+    "policy_default_enabled": false
+  },
+  "hosted_ci": {
+    "actual_remote_state": "unknown; the gating repository variable's live value cannot be read without a remote API call, which this local status view never makes",
+    "adapter_workflow_present": true,
+    "gate_variable": "REPOPACT_GITHUB_CI",
+    "policy_default_enabled": false
+  },
+  "local_verification": {
+    "contract_present": true,
+    "default_profile": "quick",
+    "effective_status": "pass",
+    "incomplete_captures": [],
+    "latest_evidence": {
+      "candidate": {
+        "commit": "17e828f1301699bb7ce692fecc5e7f6c58e0c576",
+        "dirty": true,
+        "tree": "32568a6640ee9acfbb36042d74a55448190f9bc6"
+      },
+      "evidence_id": "20261127-wi085-ci-windows-passing",
+      "path": "evidence/runs/20261127-wi085-ci-windows-passing.json",
+      "profile": "ci",
+      "status": "pass",
+      "timestamp": "2026-11-28T03:25:22Z"
+    },
+    "profiles": [
+      "ci",
+      "quick",
+      "release"
+    ]
+  },
+  "release": {
+    "aggregate_ready": false,
+    "failed_platforms": [],
+    "host_preparation": "not evidenced; no release-readiness.json supplied to this status view",
+    "missing_platforms": [
+      "linux",
+      "macos",
+      "windows"
+    ],
+    "platforms_with_evidence": [],
+    "required_platforms": [
+      "linux",
+      "macos",
+      "windows"
+    ],
+    "wrong_candidate_platforms": []
+  }
+}
+ORDERED test_verify_status: tests=9 failures=0 errors=0 skipped=0 git_environment_restored=True
+ORDERED test_validate_repo focused ordered bootstrap-adopt-dashboard-takeover: tests=7 failures=1 errors=0 skipped=0 git_environment_restored=True
+ORDERED SUMMARY {"environment_shape": {"GIT_CONFIG_COUNT": "1", "GIT_CONFIG_KEY_0": "core.worktree", "GIT_CONFIG_VALUE_0": "absent"}, "failed_tests": ["FAIL: test_adopt_warns_on_gitignored_records (test_validate_repo.RepositoryValidationTests.test_adopt_warns_on_gitignored_records)"], "groups": [{"environment_restored": true, "errors": 0, "failures": 0, "group": "test_dev_fixtures", "skipped": 0, "tests": 15}, {"environment_restored": true, "errors": 0, "failures": 0, "group": "test_conformance_provenance_identity", "skipped": 0, "tests": 7}, {"environment_restored": true, "errors": 0, "failures": 0, "group": "test_verification", "skipped": 0, "tests": 22}, {"environment_restored": true, "errors": 0, "failures": 0, "group": "test_verify_capture", "skipped": 0, "tests": 9}, {"environment_restored": true, "errors": 0, "failures": 0, "group": "test_verify_status", "skipped": 0, "tests": 9}, {"environment_restored": true, "errors": 0, "failures": 1, "group": "test_validate_repo focused ordered bootstrap-adopt-dashboard-takeover", "skipped": 0, "tests": 7}], "totals": {"environment_leaks": [], "errors": 0, "failures": 1, "skipped": 0, "tests": 69}}

@@ -29,6 +29,12 @@ digest alone does not prove that executable bytes came from a trusted publisher.
 See [Decision 0077](../../decisions/0077-engine-semantic-compatibility-identity.md)
 for the input closure, versioning, and limits.
 
+The reference conformance run reports the WI079 Python self-audit corpus
+separately from the canonical Rust validator cases and WI050 admission vectors.
+The process-image provenance identifies the Rust engine, not an independent
+self-audit reviewer. WI079 reference-vector outcomes attest structural
+instruction-only behavior, not protected completion or release authorization.
+
 At the proposed strict boundary, `3.1.4.dev0`, the client starts one engine,
 checks its identities and required capabilities, admits that same process,
 then sends operations to it. A missing, legacy, stale, malformed, or mismatched
@@ -44,6 +50,17 @@ must treat the result as unknown and inspect repository state before deciding
 what to do next. A keyboard interrupt remains a cancellation signal and carries
 the uncertain-outcome detail; it is not converted into a success or retried.
 
+For ordinary typed work-item mutations, keep the printed `--mutation-key`,
+inspect it with `repopact work mutation-status --request-key <key>`, and use
+`repopact work mutation-recover --request-key <key>` only when status reports a
+recoverable pending transaction. Proposal requests continue to use their
+separate `--idempotency-key` and proposal-status receipt.
+
+The `dashboard` command also checks the canonical result, not only the engine
+transport envelope. If a pending transaction blocks the write, it reports the
+engine's diagnostic and exits nonzero; recover or resolve the reported state
+before retrying.
+
 This session contract uses engine protocol major 2. Major 1 used one JSON
 request per process and read stdin through EOF; major 2 uses newline-framed
 requests in one persistent process for handshake, admission, and operations.
@@ -54,7 +71,12 @@ version mismatch; the client sends no operation before successful v2 admission.
 Keep stable 3.1.3 and its v1 engine together when rolling back.
 
 The strict client checks the installed Python core dependencies against the
-exact lock shipped in the package before engine admission. A mismatch stops
+exact lock shipped in the package before engine admission. Package install
+requirements mirror the exact core and enforcement group pins and markers in
+that reviewed lock, including transitive dependencies. The development extra
+also includes the exact enforcement group. A source regression test rejects
+metadata drift; the archive verifier checks wheel and sdist dependency metadata.
+Use a clean virtual environment to avoid conflicts with other packages. A mismatch stops
 the operation. Protected admission and signing workflows also check the
 separately locked enforcement dependencies before they write or sign records.
 
@@ -64,6 +86,20 @@ the same source revision and semantic inputs as the Python package. If a
 compatibility error appears, reinstall the matching pair; rollback means
 restoring the complete stable 3.1.3 package/engine pair, not copying an older
 engine into a newer Python environment.
+
+Cargo also embeds the checkout's Git source revision. Its build script removes
+inherited `GIT_*` overrides before discovery, then tracks the existing `HEAD`,
+active branch ref, and `packed-refs` file when present. It also watches the
+nearest existing directory for the active ref so Cargo notices packed-to-loose
+and loose-to-packed transitions. This refreshes provenance after a branch
+advance even when no Rust source file changed, without registering an absent
+`packed-refs` path as a build input.
+
+Git subprocesses that inspect an explicit repository root also discard inherited
+repository and index redirects plus indexed process-local `GIT_CONFIG_*`
+overrides. The cleanup applies only to each child process. System and global
+Git configuration remains active, including `safe.directory`, and the caller's
+environment is unchanged.
 
 ## Build from source
 

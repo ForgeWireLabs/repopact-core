@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import stat
 import sys
 from datetime import date, timedelta
 from importlib.resources import files
@@ -23,6 +24,42 @@ from . import verification
 HERE = Path(__file__).resolve().parent          # the installed/checked-out package
 CHECKOUT = HERE.parent                          # repo root when running from a checkout
 LIFECYCLE = ("proposed", "active", "blocked", "deferred", "completed")
+TRANSACTION_RUNTIME_IGNORE = "/work/.repopact-transactions/"
+
+
+def has_transaction_runtime_ignore_rule(target: Path) -> bool:
+    """Whether the exact private transaction-store rule is already present."""
+    path = target / ".gitignore"
+    try:
+        info = path.lstat()
+        if not stat.S_ISREG(info.st_mode):
+            return False
+        lines = path.read_bytes().splitlines()
+    except OSError:
+        return False
+    return TRANSACTION_RUNTIME_IGNORE.encode("ascii") in lines
+
+
+def _ensure_transaction_runtime_ignored(target: Path) -> None:
+    """Append the exact runtime exclusion without replacing existing ignore rules."""
+    path = target / ".gitignore"
+    try:
+        info = path.lstat()
+    except FileNotFoundError:
+        with path.open("xb") as handle:
+            handle.write((TRANSACTION_RUNTIME_IGNORE + "\n").encode("ascii"))
+        return
+
+    if not stat.S_ISREG(info.st_mode):
+        raise OSError(f"refusing to update non-regular .gitignore: {path}")
+    if info.st_nlink > 1:
+        raise OSError(f"refusing to update hard-linked .gitignore: {path}")
+    content = path.read_bytes()
+    if TRANSACTION_RUNTIME_IGNORE.encode("ascii") in content.splitlines():
+        return
+    separator = b"" if not content or content.endswith((b"\n", b"\r")) else b"\n"
+    with path.open("ab") as handle:
+        handle.write(separator + (TRANSACTION_RUNTIME_IGNORE + "\n").encode("ascii"))
 
 
 def _seed_dir(name: str) -> Traversable:
@@ -70,6 +107,10 @@ def bootstrap(target: Path, today: date | None = None, *, client=None) -> Path:
     engine.check_compatibility("dashboard.write")
     next_review = (today + timedelta(days=90)).isoformat()
     target.mkdir(parents=True, exist_ok=True)
+    # dashboard.write creates a persistent private lock under work/. Seed its
+    # exact exclusion before the first engine call so a normal `git add -A`
+    # cannot turn runtime state into governed source or block later mutations.
+    _ensure_transaction_runtime_ignored(target)
 
     # Schemas and templates come from the installed RepoPact (or checkout). Tooling
     # is deliberately *not* copied: a seeded repository holds its own state and runs
@@ -154,9 +195,10 @@ def bootstrap(target: Path, today: date | None = None, *, client=None) -> Path:
         (target / empty).mkdir(parents=True, exist_ok=True)
 
     _write(target / "README.md",
-           "# Repository\n\nBootstrapped with RepoPact. Run `repopact validate` to check "
-           "the records, `python -m repopact.verify_cli governance` for the local verification profile, "
-           "and `repopact dashboard` to regenerate the derived projection.\n")
+           "# Repository\n\nBootstrapped with RepoPact. Run `python -m repopact.verify_cli governance` "
+           "for canonical validation; add `--evidence-work-item NNN` on the first candidate run "
+           "when you want durable evidence. Use `repopact validate` for a focused check or after "
+           "governed record or evidence changes, and `repopact dashboard` to regenerate the derived projection.\n")
     from .engine_client import write_dashboard_canonically
     write_dashboard_canonically(target, client=engine)
     return target

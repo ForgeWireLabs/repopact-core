@@ -8,6 +8,7 @@ secrets, or remote admission state.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import re
@@ -16,6 +17,7 @@ import shutil
 import subprocess
 import sys
 import time
+import uuid
 from dataclasses import asdict, dataclass, replace
 from datetime import datetime, timezone
 from importlib.resources import files
@@ -34,6 +36,25 @@ _WORK_ITEM_ID = re.compile(r"^[0-9]{3,}$")
 
 class VerificationConfigError(RuntimeError):
     """Raised when the repository verification contract is unusable."""
+
+
+def new_evidence_id(profile: str) -> str:
+    """Create a collision-resistant run id before local validation begins."""
+    if not profile or "/" in profile or "\\" in profile:
+        raise VerificationConfigError(f"invalid verification profile id {profile!r}")
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S-%f")
+    return f"{stamp}-{uuid.uuid4().hex[:8]}-verify-{profile}"
+
+
+@dataclass
+class _LoadedContract:
+    """One validated contract snapshot for one local verification invocation."""
+
+    root: Path
+    value: dict[str, Any]
+    source_digest: str
+    schema_digest: str
+    consumed: bool = False
 
 
 @dataclass(frozen=True)
@@ -84,6 +105,8 @@ class VerificationReport:
     coverage: CoverageSummary
     steps: list[StepResult]
     evidence_path: str | None = None
+    candidate_at_start: dict[str, Any] | None = None
+    storage_preflight: dict[str, Any] | None = None
 
     @property
     def exit_code(self) -> int:
@@ -161,7 +184,7 @@ def _schema_bytes(root: Path) -> bytes:
     return files("repopact").joinpath("schemas", SCHEMA_NAME).read_bytes()
 
 
-def load_contract(root: Path) -> dict[str, Any]:
+def _load_contract(root: Path) -> _LoadedContract:
     root = root.resolve()
     path = root / CONFIG_REL
     if not path.is_file():
@@ -169,16 +192,46 @@ def load_contract(root: Path) -> dict[str, Any]:
             f"missing {CONFIG_REL.as_posix()}; run `repopact init/adopt` with a current RepoPact or add a typed verification contract"
         )
     try:
-        value = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as exc:
+        raw = path.read_bytes()
+        value = json.loads(raw.decode("utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as exc:
         raise VerificationConfigError(f"cannot read {CONFIG_REL.as_posix()}: {exc}") from exc
     try:
-        schema = json.loads(_schema_bytes(root))
+        schema_raw = _schema_bytes(root)
+        schema = json.loads(schema_raw)
         jsonschema.Draft202012Validator(schema).validate(value)
     except (OSError, json.JSONDecodeError, jsonschema.ValidationError) as exc:
         raise VerificationConfigError(f"invalid {CONFIG_REL.as_posix()}: {exc}") from exc
     _validate_semantics(root, value)
-    return value
+    return _LoadedContract(
+        root,
+        value,
+        hashlib.sha256(raw).hexdigest(),
+        hashlib.sha256(schema_raw).hexdigest(),
+    )
+
+
+def load_contract(root: Path) -> dict[str, Any]:
+    """Return a validated contract without retaining it across invocations."""
+    return _load_contract(root).value
+
+
+def _assert_contract_unchanged(loaded: _LoadedContract) -> None:
+    try:
+        current = (loaded.root / CONFIG_REL).read_bytes()
+        current_schema = _schema_bytes(loaded.root)
+    except OSError as exc:
+        raise VerificationConfigError(
+            f"cannot recheck {CONFIG_REL.as_posix()} and its schema before execution: {exc}"
+        ) from exc
+    if (
+        hashlib.sha256(current).hexdigest() != loaded.source_digest
+        or hashlib.sha256(current_schema).hexdigest() != loaded.schema_digest
+    ):
+        raise VerificationConfigError(
+            f"{CONFIG_REL.as_posix()} or its schema changed after profile selection; "
+            "refusing to execute a stale profile"
+        )
 
 
 def _validate_semantics(root: Path, value: dict[str, Any]) -> None:
@@ -552,24 +605,111 @@ def _coverage(profile: dict[str, Any], results: list[StepResult], platform: str)
     )
 
 
-def run_profile(root: Path, profile_name: str | None = None) -> VerificationReport:
+def run_profile(
+    root: Path,
+    profile_name: str | None = None,
+    *,
+    progress_callback=None,
+    candidate_at_start: dict[str, Any] | None = None,
+    _loaded_contract: _LoadedContract | None = None,
+) -> VerificationReport:
     root = root.resolve()
-    contract = load_contract(root)
+    if _loaded_contract is None:
+        loaded_contract = _load_contract(root)
+    elif type(_loaded_contract) is not _LoadedContract or _loaded_contract.root != root:
+        raise VerificationConfigError("run_profile accepts only a validated contract for this repository root")
+    else:
+        loaded_contract = _loaded_contract
+    if loaded_contract.consumed:
+        raise VerificationConfigError("validated verification contract snapshot was already used")
+    loaded_contract.consumed = True
+    contract = loaded_contract.value
     name = profile_name or contract.get("default_profile")
     if not name:
         raise VerificationConfigError("no verification profile supplied and no default_profile is declared")
     profiles = contract["profiles"]
     if name not in profiles:
         raise VerificationConfigError(f"unknown verification profile {name!r}")
+    profile = profiles[name]
+    _assert_contract_unchanged(loaded_contract)
     platform = current_platform()
     started = time.monotonic()
     results: list[StepResult] = []
-    profile = profiles[name]
+    candidate_at_start = candidate_at_start or _candidate_identity(root)
+    storage_preflight: dict[str, Any] | None = None
+    if name == "ci":
+        from .local_storage import LocalStorageError, disk_preflight
+
+        try:
+            storage_preflight = disk_preflight(root)
+        except (LocalStorageError, OSError) as exc:
+            storage_preflight = {"ready": False, "diagnostic": str(exc)}
+        if not storage_preflight.get("ready"):
+            diagnostic = storage_preflight.get("diagnostic")
+            if diagnostic is None:
+                low = [item for item in storage_preflight.get("volumes", []) if not item.get("ready")]
+                diagnostic = "; ".join(
+                    f"{item.get('volume') or item.get('checked_path')}: "
+                    f"{item.get('free_bytes')} bytes free, "
+                    f"{item.get('required_free_bytes')} required"
+                    for item in low
+                ) or "local storage preflight could not establish sufficient free space"
+            for step in profile["steps"]:
+                required, capability, platforms = _step_meta(step)
+                applicable = not platforms or platform in platforms
+                results.append(
+                    StepResult(
+                        id=str(step["id"]),
+                        status="unavailable" if applicable else "skipped",
+                        required=required,
+                        command=None,
+                        builtin=str(step.get("builtin")) if "builtin" in step else None,
+                        cwd=".",
+                        exit_code=None,
+                        duration_seconds=0.0,
+                        summary=f"not run: local CI storage preflight failed: {diagnostic}",
+                        capability=capability,
+                        platforms=platforms,
+                        applicable=applicable,
+                    )
+                )
+            coverage = _coverage(profile, results, platform)
+            return VerificationReport(
+                profile=name,
+                status="incomplete",
+                executor="local",
+                platform=platform,
+                root=str(root),
+                duration_seconds=time.monotonic() - started,
+                coverage=coverage,
+                steps=results,
+                candidate_at_start=candidate_at_start,
+                storage_preflight=storage_preflight,
+            )
     for step in profile["steps"]:
         if "argv" in step:
-            results.append(_command_step(root, step, platform))
+            result = _command_step(root, step, platform)
         else:
-            results.append(_builtin_step(root, step, platform))
+            result = _builtin_step(root, step, platform)
+        results.append(result)
+        if progress_callback is not None:
+            try:
+                progress_callback(result)
+            except Exception as exc:
+                results.append(
+                    StepResult(
+                        id="output-capture",
+                        status="error",
+                        required=True,
+                        command=None,
+                        builtin=None,
+                        cwd=".",
+                        exit_code=None,
+                        duration_seconds=0.0,
+                        summary=f"bounded partial-output capture failed after {result.id}: {str(exc)[:500]}",
+                    )
+                )
+                break
 
     required = [step for step in results if step.required]
     coverage = _coverage(profile, results, platform)
@@ -590,11 +730,19 @@ def run_profile(root: Path, profile_name: str | None = None) -> VerificationRepo
         duration_seconds=time.monotonic() - started,
         coverage=coverage,
         steps=results,
+        candidate_at_start=candidate_at_start,
+        storage_preflight=storage_preflight,
     )
 
 
 def _git_value(root: Path, args: list[str]) -> str | None:
     try:
+        env = {
+            key: value
+            for key, value in os.environ.items()
+            if not key.upper().startswith("GIT_")
+        }
+        env.update({"GIT_TERMINAL_PROMPT": "0", "GIT_OPTIONAL_LOCKS": "0"})
         result = subprocess.run(
             ["git", *args],
             cwd=root,
@@ -605,7 +753,7 @@ def _git_value(root: Path, args: list[str]) -> str | None:
             errors="replace",
             check=False,
             timeout=5,
-            env={**os.environ, "GIT_TERMINAL_PROMPT": "0", "GIT_OPTIONAL_LOCKS": "0"},
+            env=env,
         )
     except (OSError, subprocess.TimeoutExpired):
         return None
@@ -619,7 +767,11 @@ def _candidate_identity(root: Path) -> dict[str, Any]:
     return {
         "commit": commit,
         "tree": tree,
-        "dirty": None if dirty_output is None else bool(dirty_output),
+        "dirty": (
+            None
+            if commit is None or tree is None or dirty_output is None
+            else bool(dirty_output)
+        ),
     }
 
 
@@ -643,6 +795,7 @@ def build_evidence(
     *,
     evidence_id: str | None = None,
     timestamp: datetime | None = None,
+    artifacts: list[str] | None = None,
 ) -> dict[str, Any]:
     """Build an evidence-run record for an actual local profile invocation."""
     root = root.resolve()
@@ -692,11 +845,17 @@ def build_evidence(
         "result": result,
         "provenance": "concrete",
         "commands": commands,
-        "artifacts": [],
+        "artifacts": list(artifacts or []),
         "environment": {
             "platform": report.platform,
             "executor": report.executor,
             "candidate": _candidate_identity(root),
+            "candidate_at_start": report.candidate_at_start,
+            "validation_storage": report.storage_preflight,
+            "relevant_environment": {
+                "CARGO_TARGET_DIR": os.environ.get("CARGO_TARGET_DIR"),
+                "REPOPACT_ENGINE": os.environ.get("REPOPACT_ENGINE"),
+            },
             "verification": {
                 "profile": report.profile,
                 "status": report.status,
@@ -729,6 +888,7 @@ def record_evidence(
     evidence_id: str | None = None,
     refresh_dashboard: bool = True,
     client=None,
+    artifacts: list[str] | None = None,
 ) -> str:
     """Persist one immutable verification evidence run and refresh derived state.
 
@@ -742,7 +902,9 @@ def record_evidence(
         engine.check_compatibility("dashboard.write")
     except EngineError as exc:
         raise VerificationConfigError(f"canonical Rust engine unavailable: {exc}") from exc
-    record = build_evidence(root, report, work_item, evidence_id=evidence_id)
+    record = build_evidence(
+        root, report, work_item, evidence_id=evidence_id, artifacts=artifacts
+    )
     evidence_dir = root / "evidence" / "runs"
     evidence_dir.mkdir(parents=True, exist_ok=True)
     path = evidence_dir / f"{record['id']}.json"

@@ -37,6 +37,7 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+from .verification_capture import active_capture_artifact_paths
 
 # Local-only (git config --local) settings applied inside every disposable
 # fixture repository to prevent automatic maintenance/gc/repack activity that
@@ -56,6 +57,21 @@ def default_source_root() -> Path:
 
 
 FIXTURE_MARKER_NAME = ".repopact-fixture-marker"
+
+
+def _git_env() -> dict[str, str]:
+    """Return the ambient environment without Git redirection/config overrides.
+
+    Fixture construction only needs local Git inventory and commit operations.
+    Inherited ``GIT_*`` values can redirect those commands or make Git reject
+    an otherwise valid checkout (for example, an empty indexed config value),
+    so disposable fixtures must not depend on the invoking runner's Git setup.
+    """
+    return {
+        key: value
+        for key, value in os.environ.items()
+        if not key.upper().startswith("GIT_")
+    }
 
 
 def _guard_not_a_fixture(source_root: Path) -> None:
@@ -80,16 +96,35 @@ def _guard_not_a_fixture(source_root: Path) -> None:
 def repository_source_files(source_root: Path) -> list[str]:
     """Repo-relative paths that belong in a fixture: tracked files (current
     working-tree content) plus untracked-but-not-ignored files. Ignored/generated
-    output and ``.git`` are excluded because git itself excludes them from this
-    listing.
+    output, transient local verification capture markers, and ``.git`` are
+    excluded. Capture markers are runtime state created by a verification run;
+    copying them into a fixture can make tests observe another invocation's
+    incomplete state.
     """
-    result = subprocess.run(
-        ["git", "ls-files", "--cached", "--others", "--exclude-standard", "-z"],
+    tracked = subprocess.run(
+        ["git", "ls-files", "--cached", "-z"],
         cwd=source_root,
+        env=_git_env(),
         check=True,
         capture_output=True,
     )
-    return [p.decode("utf-8") for p in result.stdout.split(b"\0") if p]
+    untracked = subprocess.run(
+        ["git", "ls-files", "--others", "--exclude-standard", "-z"],
+        cwd=source_root,
+        env=_git_env(),
+        check=True,
+        capture_output=True,
+    )
+    paths = {p.decode("utf-8") for p in tracked.stdout.split(b"\0") if p}
+    current_capture_paths = active_capture_artifact_paths(source_root)
+    paths.update(
+        path
+        for raw in untracked.stdout.split(b"\0")
+        if raw
+        for path in (raw.decode("utf-8"),)
+        if path.replace("\\", "/") not in current_capture_paths
+    )
+    return sorted(paths)
 
 
 def materialize_source_tree(source_root: Path, dest_root: Path) -> Path:
@@ -117,6 +152,7 @@ def configure_disposable_git_maintenance(repo_root: Path) -> None:
         subprocess.run(
             ["git", "config", "--local", key, value],
             cwd=repo_root,
+            env=_git_env(),
             check=True,
             capture_output=True,
         )
@@ -132,12 +168,13 @@ def init_disposable_git_repo(
     """``git init`` a disposable fixture, disable its automatic maintenance, and
     commit everything currently materialized in it.
     """
-    subprocess.run(["git", "init", "-q"], cwd=repo_root, check=True, capture_output=True)
+    git_env = _git_env()
+    subprocess.run(["git", "init", "-q"], cwd=repo_root, env=git_env, check=True, capture_output=True)
     configure_disposable_git_maintenance(repo_root)
-    subprocess.run(["git", "config", "--local", "user.email", user_email], cwd=repo_root, check=True, capture_output=True)
-    subprocess.run(["git", "config", "--local", "user.name", user_name], cwd=repo_root, check=True, capture_output=True)
-    subprocess.run(["git", "add", "-A"], cwd=repo_root, check=True, capture_output=True)
-    subprocess.run(["git", "commit", "-q", "-m", commit_message], cwd=repo_root, check=True, capture_output=True)
+    subprocess.run(["git", "config", "--local", "user.email", user_email], cwd=repo_root, env=git_env, check=True, capture_output=True)
+    subprocess.run(["git", "config", "--local", "user.name", user_name], cwd=repo_root, env=git_env, check=True, capture_output=True)
+    subprocess.run(["git", "add", "-A"], cwd=repo_root, env=git_env, check=True, capture_output=True)
+    subprocess.run(["git", "commit", "-q", "-m", commit_message], cwd=repo_root, env=git_env, check=True, capture_output=True)
 
 
 def _clear_readonly_and_retry(func, path, _exc_info) -> None:

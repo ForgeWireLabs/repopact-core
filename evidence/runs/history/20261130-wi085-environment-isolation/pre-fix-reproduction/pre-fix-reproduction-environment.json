@@ -1,0 +1,38 @@
+{
+  "environment_shape": {
+    "GIT_CONFIG_COUNT": "1",
+    "GIT_CONFIG_KEY_0": "core.worktree",
+    "GIT_CONFIG_VALUE_0": "absent",
+    "GIT_DIR": "absent",
+    "GIT_WORK_TREE": "absent",
+    "GIT_INDEX_FILE": "absent"
+  },
+  "engine_path": "D:\\Projects\\repopact-core-mutation-preservation-final-20261127\\rust\\target\\debug\\repopact-engine.exe",
+  "results": [
+    {
+      "test": "test_adopt_warns_on_gitignored_records",
+      "exit_code": 1,
+      "stdout_bytes": 0,
+      "stderr_bytes": 1455
+    },
+    {
+      "test": "test_dashboard_writer_surfaces_tracked_runtime_block",
+      "exit_code": 1,
+      "stdout_bytes": 0,
+      "stderr_bytes": 1122
+    },
+    {
+      "test": "test_takeover_delete_documents_and_deletes_when_git_recoverable",
+      "exit_code": 1,
+      "stdout_bytes": 0,
+      "stderr_bytes": 743
+    },
+    {
+      "test": "test_unfinished_capture_overrides_effective_status_to_incomplete",
+      "exit_code": 1,
+      "stdout_bytes": 0,
+      "stderr_bytes": 978
+    }
+  ],
+  "raw_dir": "C:\\Users\\jerem\\AppData\\Local\\Temp\\wi085-repro-20261130-190455"
+}

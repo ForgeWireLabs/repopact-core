@@ -1,0 +1,13 @@
+test_bootstrap_produces_valid_repo (tests.test_validate_repo.RepositoryValidationTests.test_bootstrap_produces_valid_repo) ... ok
+test_bootstrap_appends_exact_runtime_ignore_without_replacing_existing_rules (tests.test_validate_repo.RepositoryValidationTests.test_bootstrap_appends_exact_runtime_ignore_without_replacing_existing_rules) ... ok
+test_adopt_warns_on_gitignored_records (tests.test_validate_repo.RepositoryValidationTests.test_adopt_warns_on_gitignored_records)
+F-008: a .gitignore that swallows evidence records must be flagged. ... ok
+test_dashboard_writer_surfaces_tracked_runtime_block (tests.test_validate_repo.RepositoryValidationTests.test_dashboard_writer_surfaces_tracked_runtime_block) ... ok
+test_takeover_delete_documents_and_deletes_when_git_recoverable (tests.test_validate_repo.RepositoryValidationTests.test_takeover_delete_documents_and_deletes_when_git_recoverable) ... ok
+test_dashboard_write_surfaces_pending_transaction_diagnostic (tests.test_engine_client.EngineClientContractTests.test_dashboard_write_surfaces_pending_transaction_diagnostic) ... ok
+test_dashboard_cli_returns_nonzero_for_pending_transaction (tests.test_engine_client.EngineClientContractTests.test_dashboard_cli_returns_nonzero_for_pending_transaction) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 18.773s
+
+OK

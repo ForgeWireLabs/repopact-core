@@ -24,6 +24,7 @@ import jsonschema
 from . import engine_client
 from . import generate_dashboard
 from . import legacy_validate
+from .verification_capture import active_capture_artifact_paths
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -158,17 +159,32 @@ def run_suite(command: str, manifest_path: Path = MANIFEST) -> list[CaseResult]:
 
 def _git_source_state(root: Path) -> dict[str, object]:
     def git(*args: str) -> str | None:
+        env = {
+            key: value
+            for key, value in os.environ.items()
+            if not key.upper().startswith("GIT_")
+        }
         result = subprocess.run(
-            ["git", "-C", str(root), *args], text=True, capture_output=True, check=False
+            ["git", "-C", str(root), *args],
+            env=env,
+            text=True,
+            capture_output=True,
+            check=False,
         )
         return result.stdout.strip() if result.returncode == 0 else None
 
     revision = git("rev-parse", "--verify", "HEAD")
     status = git("status", "--porcelain", "--untracked-files=all")
+    lines = status.splitlines() if status is not None else []
+    ignored_runtime_artifacts = active_capture_artifact_paths(root)
+    ignored_lines = {f"?? {path}" for path in ignored_runtime_artifacts}
+    source_lines = [line for line in lines if line not in ignored_lines]
+    source_status = "\n".join(source_lines) if status is not None else None
     return {
         "revision": revision,
-        "dirty": status is None or bool(status),
-        "status_porcelain": status,
+        "dirty": source_status is None or bool(source_lines),
+        "status_porcelain": source_status,
+        "ignored_runtime_artifacts": sorted(ignored_runtime_artifacts),
     }
 
 
@@ -288,19 +304,30 @@ def run_canonical_suite(manifest_path: Path = MANIFEST) -> tuple[list[CaseResult
     return results, payload
 
 
+def _conformance_evidence_id(timestamp: str) -> str:
+    """Create one canonical ID from the run's existing UTC record timestamp."""
+    try:
+        instant = datetime.fromisoformat(timestamp.replace("Z", "+00:00"))
+    except ValueError as exc:
+        raise ValueError("Conformance recorded_at must be ISO 8601 UTC") from exc
+    if instant.tzinfo is None or instant.utcoffset() != timezone.utc.utcoffset(instant):
+        raise ValueError("Conformance recorded_at must be timezone-aware UTC")
+    return instant.strftime("%Y%m%dT%H%M%S%fZ") + "-wi076-ac6-engine-conformance"
+
+
 def _write_provenance(payload: dict[str, object], requested: Path | None) -> Path:
+    timestamp = str(payload["recorded_at"])
+    evidence_id = _conformance_evidence_id(timestamp)
     if requested is None:
-        stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
-        destination = ROOT / "evidence" / "runs" / f"{stamp}-wi076-ac6-engine-conformance.json"
+        destination = ROOT / "evidence" / "runs" / f"{evidence_id}.json"
     else:
         destination = requested if requested.is_absolute() else Path.cwd() / requested
-    timestamp = str(payload["recorded_at"])
     evidence = {
         "$schema": Path(os.path.relpath(
             ROOT / "repopact" / "schemas" / "evidence-run.schema.json",
             destination.parent.resolve(),
         )).as_posix(),
-        "id": "wi076-ac6-engine-conformance-" + timestamp.replace(":", "").replace("-", ""),
+        "id": evidence_id,
         "timestamp": timestamp,
         "work_item": "076",
         "result": payload["result"],
@@ -324,12 +351,23 @@ def _write_provenance(payload: dict[str, object], requested: Path | None) -> Pat
             "conformance": payload["conformance"],
         },
     }
+    # Older payloads without WI079 remain writable for compatibility tests;
+    # every normal reference-run invocation now records its separate corpus.
+    self_audit_summary = payload["conformance"].get("wi079_self_audit_corpus")
+    if self_audit_summary is not None:
+        count = self_audit_summary["passed"] + self_audit_summary["failed"]
+        evidence["commands"][0]["summary"] += (
+            f"; WI079-reference={self_audit_summary['passed']}/{count}"
+        )
+        evidence["artifacts"].append("repopact/self_audit_conformance.py")
     schema = json.loads(
         (ROOT / "repopact" / "schemas" / "evidence-run.schema.json").read_text(encoding="utf-8")
     )
     jsonschema.Draft202012Validator(schema).validate(evidence)
     destination.parent.mkdir(parents=True, exist_ok=True)
-    destination.write_text(json.dumps(evidence, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    # Never rewrite earlier conformance evidence, including explicit output paths.
+    with destination.open("x", encoding="utf-8", newline="\n") as output:
+        output.write(json.dumps(evidence, indent=2, sort_keys=True) + "\n")
     return destination
 
 
@@ -385,7 +423,21 @@ def main() -> int:
     for case_id, passed, detail in admission_results:
         print(f"{'PASS' if passed else 'FAIL'} {case_id}: {detail}")
     print(f"\nWI050 admission corpus: {len(admission_results) - len(admission_failed)}/{len(admission_results)} vectors passed.")
+    # WI079 is an executable reference-helper corpus, not an additional Rust
+    # governance validator rule or a claim about alternative implementations.
+    self_audit_results = []
+    self_audit_failed = []
     if provenance is not None:
+        from .self_audit_conformance import run_self_audit_corpus
+        self_audit_results = run_self_audit_corpus()
+        self_audit_failed = [row for row in self_audit_results if not row[1]]
+        for case_id, passed, detail in self_audit_results:
+            print(f"{'PASS' if passed else 'FAIL'} {case_id}: {detail}")
+        print(
+            f"\nWI079 Python self-audit reference corpus: "
+            f"{len(self_audit_results) - len(self_audit_failed)}/{len(self_audit_results)} vectors passed "
+            "(instruction-only; not protected enforcement)."
+        )
         admission_summary = {
             "passed": len(admission_results) - len(admission_failed),
             "failed": len(admission_failed),
@@ -395,7 +447,20 @@ def main() -> int:
             ],
         }
         provenance["conformance"]["wi050_admission_corpus"] = admission_summary
-        any_test_failures = bool(failed or admission_failed or (args.legacy_python and legacy_failed))
+        provenance["conformance"]["wi079_self_audit_corpus"] = {
+            "implementation": "python-reference-self-audit",
+            "assurance": "instruction-only",
+            "passed": len(self_audit_results) - len(self_audit_failed),
+            "failed": len(self_audit_failed),
+            "cases": [
+                {"id": case_id, "status": "PASS" if passed else "FAIL", "detail": detail}
+                for case_id, passed, detail in self_audit_results
+            ],
+        }
+        any_test_failures = bool(
+            failed or admission_failed or self_audit_failed
+            or (args.legacy_python and legacy_failed)
+        )
         incomplete = provenance["engine"]["status"] != "complete"
         exit_code = 1 if any_test_failures or incomplete else 0
         provenance["result"] = "failed" if any_test_failures else "partial" if incomplete else "passed"
@@ -405,7 +470,10 @@ def main() -> int:
     elif args.command is not None:
         print("Conformance provenance: NOT_RECORDED (custom command does not expose a correlated process image).")
     incomplete = provenance is not None and provenance["engine"]["status"] != "complete"
-    return 1 if failed or admission_failed or incomplete or (args.legacy_python and legacy_failed) else 0
+    return 1 if (
+        failed or admission_failed or self_audit_failed or incomplete
+        or (args.legacy_python and legacy_failed)
+    ) else 0
 
 
 if __name__ == "__main__":

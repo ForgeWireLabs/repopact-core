@@ -1,0 +1,65 @@
+{
+  "$schema": "../../repopact/schemas/evidence-run.schema.json",
+  "id": "20261130-wi085-adoption-isolation-regression-failure",
+  "timestamp": "2026-12-01T01:32:49.230Z",
+  "work_item": "085",
+  "result": "failed",
+  "provenance": "concrete",
+  "commands": [
+    {
+      "command": "Ordered focused Windows Python regression sequence under GIT_CONFIG_COUNT=1, GIT_CONFIG_KEY_0=core.worktree, with GIT_CONFIG_VALUE_0 absent",
+      "exit_code": 1,
+      "summary": "First five suites passed (62 tests); the seventh targeted adoption/bootstrap/dashboard/takeover group passed 6 of 7. test_adopt_warns_on_gitignored_records failed because gitignored_records returned []. Environment restored after every suite."
+    },
+    {
+      "command": "Isolated fresh-process reproduction of tests.test_validate_repo.RepositoryValidationTests.test_adopt_warns_on_gitignored_records under the same malformed environment",
+      "exit_code": 1,
+      "summary": "AssertionError at tests/test_validate_repo.py:1409: expected an evidence record flagged as gitignored, got []."
+    }
+  ],
+  "artifacts": [
+    "evidence/runs/history/20261130-wi085-environment-isolation/post-fix-adoption-failure/ordered-regressions.stdout.bin",
+    "evidence/runs/history/20261130-wi085-environment-isolation/post-fix-adoption-failure/ordered-regressions.stderr.bin",
+    "evidence/runs/history/20261130-wi085-environment-isolation/post-fix-adoption-failure/isolated-adoption.stdout.bin",
+    "evidence/runs/history/20261130-wi085-environment-isolation/post-fix-adoption-failure/isolated-adoption.stderr.bin"
+  ],
+  "environment": {
+    "platform": "windows",
+    "executor": "local",
+    "candidate": {
+      "commit": "ad538bc9cba102a8c76238132260a24a24cc91b7",
+      "tree": "ab3c6e5ff717b8530a133d199a230cc8994bf80b"
+    },
+    "git_environment_shape": {
+      "GIT_CONFIG_COUNT": "1",
+      "GIT_CONFIG_KEY_0": "core.worktree",
+      "GIT_CONFIG_VALUE_0": "absent",
+      "GIT_DIR": "absent",
+      "GIT_WORK_TREE": "absent",
+      "GIT_INDEX_FILE": "absent"
+    },
+    "exact_failure": "AssertionError: False is not true : expected an evidence record flagged as gitignored, got []",
+    "raw_artifacts": [
+      {
+        "path": "evidence/runs/history/20261130-wi085-environment-isolation/post-fix-adoption-failure/ordered-regressions.stdout.bin",
+        "sha256": "a417478762ddd349e210acbdf26db5c2b752dcb8627ae38457d400bd8cbfbe72",
+        "size_bytes": 3915
+      },
+      {
+        "path": "evidence/runs/history/20261130-wi085-environment-isolation/post-fix-adoption-failure/ordered-regressions.stderr.bin",
+        "sha256": "63ae93f7c4b5ae2ca5d92e503540337f7d1abec5cc327f455576ae760446f8ae",
+        "size_bytes": 307
+      },
+      {
+        "path": "evidence/runs/history/20261130-wi085-environment-isolation/post-fix-adoption-failure/isolated-adoption.stdout.bin",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "size_bytes": 0
+      },
+      {
+        "path": "evidence/runs/history/20261130-wi085-environment-isolation/post-fix-adoption-failure/isolated-adoption.stderr.bin",
+        "sha256": "f810f1fb7e18e924932d5c0872d00aecfc50d49cb6fdbc58d4614eb459cbe207",
+        "size_bytes": 819
+      }
+    ]
+  }
+}

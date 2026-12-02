@@ -1,0 +1,66 @@
+{
+  "admission_enforcement": {
+    "coverage": "not configured",
+    "effectiveness": "not-proven",
+    "enforcement_closure": "not-proven",
+    "invocation": "unknown"
+  },
+  "candidate": {
+    "commit": "3eccd5999e070151767cd09cac0a5293a71fee41",
+    "dirty": false,
+    "tree": "18ee367a7012f5a234714456ff5e346135c0bfc8"
+  },
+  "format": "repopact-verify-status-v1",
+  "hosted_cd": {
+    "actual_remote_state": "unknown; the gating repository variable's live value cannot be read without a remote API call, which this local status view never makes",
+    "adapter_workflow_present": true,
+    "gate_variable": "REPOPACT_GITHUB_CD",
+    "policy_default_enabled": false
+  },
+  "hosted_ci": {
+    "actual_remote_state": "unknown; the gating repository variable's live value cannot be read without a remote API call, which this local status view never makes",
+    "adapter_workflow_present": true,
+    "gate_variable": "REPOPACT_GITHUB_CI",
+    "policy_default_enabled": false
+  },
+  "local_verification": {
+    "contract_present": true,
+    "default_profile": "quick",
+    "effective_status": "pass",
+    "incomplete_captures": [],
+    "latest_evidence": {
+      "candidate": {
+        "commit": "17e828f1301699bb7ce692fecc5e7f6c58e0c576",
+        "dirty": true,
+        "tree": "32568a6640ee9acfbb36042d74a55448190f9bc6"
+      },
+      "evidence_id": "20261127-wi085-ci-windows-passing",
+      "path": "evidence/runs/20261127-wi085-ci-windows-passing.json",
+      "profile": "ci",
+      "status": "pass",
+      "timestamp": "2026-11-28T03:25:22Z"
+    },
+    "profiles": [
+      "ci",
+      "quick",
+      "release"
+    ]
+  },
+  "release": {
+    "aggregate_ready": false,
+    "failed_platforms": [],
+    "host_preparation": "not evidenced; no release-readiness.json supplied to this status view",
+    "missing_platforms": [
+      "linux",
+      "macos",
+      "windows"
+    ],
+    "platforms_with_evidence": [],
+    "required_platforms": [
+      "linux",
+      "macos",
+      "windows"
+    ],
+    "wrong_candidate_platforms": []
+  }
+}
