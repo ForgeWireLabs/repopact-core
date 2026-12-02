@@ -48,7 +48,7 @@
       "description": "The generated SPEC catalog, version statement, and invariant table are derived from the listed generator inputs.",
       "snapshot": {
         "source_digest": "25133f38d9f1e7e98b1683e7843e8dd14c506ef695677702fd5d7da9676411b0",
-        "documentation_digest": "8571e5c564668db0f7d43b96817cb0cd6ed58fd289497cbcb63998bcdb97c943"
+        "documentation_digest": "183f144e467dc8e2a6ec3fc0934dadf818b1cf5b4a8223497f765c972b5d7522"
       }
     },
     {
@@ -80,7 +80,7 @@
       ],
       "description": "The installation and packaging guide explains semantic identity, same-process admission, exact runtime dependency checks, migration, no-replay handling for uncertain outcomes, wheel payload and packaged-engine verification, the separate WI079 self-audit reference corpus, and the limits of executable provenance.",
       "snapshot": {
-        "source_digest": "3b0affbfdff2ceaaccea0e9d5fb8ea58db8dc62a9e6960b70e0a0425be4f71f0",
+        "source_digest": "5faccb2466f5adf1d8bb2e44ef075a10f6dc5c2b91434a0d96d402980faea5f6",
         "documentation_digest": "7978a3e89ca6eb9402d3a9dcd96a4acf2f50f0ea99798a4f3a066999d2a48cb2"
       }
     },
