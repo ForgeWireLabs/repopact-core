@@ -446,8 +446,8 @@ class RepositoryValidationTests(unittest.TestCase):
         registry = json.loads((repo / "audits" / "registry.json").read_text(encoding="utf-8"))
         registry["scopes"].append({
             "path": "vendor/component", "owner": "governance-owner",
-            "contract": "vendor/component/AGENTS.md", "last_reviewed": "2026-09-02",
-            "next_review": "2026-12-01", "alignment": "current",
+            "contract": "vendor/component/AGENTS.md", "last_reviewed": "2026-10-03",
+            "next_review": "2027-01-01", "alignment": "current",
             "notes": "Independent nested repository contract.",
         })
         (repo / "audits" / "registry.json").write_text(

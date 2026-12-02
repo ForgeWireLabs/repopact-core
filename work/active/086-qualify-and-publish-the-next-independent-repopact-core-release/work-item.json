@@ -26,7 +26,8 @@
       "evidence": [
         "20261202-wi086-package-qualification-failures",
         "20261202-wi086-wheel-count-regression-failure",
-        "20261202-wi086-package-qualification-passed"
+        "20261202-wi086-package-qualification-passed",
+        "20261202-wi086-required-suite-setup-failure"
       ]
     },
     {
