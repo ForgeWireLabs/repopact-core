@@ -119,7 +119,7 @@ RepoPact distinguishes documented instructions, session-start checks, pre-action
 
 Core is the semantic authority shared by command-line and graphical clients. The canonical validator and typed repository operations are implemented in Rust and distributed with the stable command-line package. The Python package provides the CLI and compatibility surfaces; the historical Python validator is an explicit comparator, not a second semantic authority.
 
-The repository contains the Rust workspace, packaged schemas and templates, the 3.1.3 conformance corpus, documentation, and reference governance records. The [conformance contract](CONFORMANCE.md) defines what it means to claim compatibility with a specific RepoPact version. A conformance result is scoped to that version; it does not make claims about future versions.
+The repository contains the Rust workspace, packaged schemas and templates, the 4.0.0 conformance corpus, documentation, and reference governance records. The [conformance contract](CONFORMANCE.md) defines what it means to claim compatibility with a specific RepoPact version. A conformance result is scoped to that version; it does not make claims about future versions.
 
 <details>
 <summary>View the Core architecture and authority boundaries</summary>
@@ -134,7 +134,7 @@ The diagram distinguishes source records from projections. CLI and Workbench cli
 
 Core owns governance schemas and interpretation, validation, graph and analysis semantics, and typed mutation behavior. Workbench owns its interface, application orchestration, session handling, filesystem observation, and native desktop/mobile integration. It consumes one immutable Core revision and must not create a competing governance engine.
 
-Install the CLI with `pip install repopact`. The current release is **3.1.3** ([PyPI](https://pypi.org/project/repopact/)). Workbench is a separate Tauri application with its own build and platform evidence; see [its repository](https://github.com/ForgeWireLabs/repopact-workbench) for current instructions. There are no Workbench installers in the PyPI package.
+The current release **4.0.0** ([release notes](docs/releases/4.0.0.md)) is an unpublished qualification candidate. `pip install repopact` still installs the latest public stable, 3.1.3 ([PyPI](https://pypi.org/project/repopact/)). Workbench is a separate Tauri application with its own build and platform evidence; see [its repository](https://github.com/ForgeWireLabs/repopact-workbench) for current instructions. There are no Workbench installers in the PyPI package.
 
 ### Local-first verification
 

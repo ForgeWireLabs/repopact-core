@@ -47,8 +47,8 @@
       ],
       "description": "The generated SPEC catalog, version statement, and invariant table are derived from the listed generator inputs.",
       "snapshot": {
-        "source_digest": "25133f38d9f1e7e98b1683e7843e8dd14c506ef695677702fd5d7da9676411b0",
-        "documentation_digest": "8571e5c564668db0f7d43b96817cb0cd6ed58fd289497cbcb63998bcdb97c943"
+        "source_digest": "59bd04de108d10db555e9f9158807290b3c998c0bd6107bf70df3df802d79f00",
+        "documentation_digest": "5df0cf46623632412882e9198c82c1c25a4735633a05c4f3fece819f680527f2"
       }
     },
     {
@@ -80,8 +80,8 @@
       ],
       "description": "The installation and packaging guide explains semantic identity, same-process admission, exact runtime dependency checks, migration, no-replay handling for uncertain outcomes, wheel payload and packaged-engine verification, the separate WI079 self-audit reference corpus, and the limits of executable provenance.",
       "snapshot": {
-        "source_digest": "3b0affbfdff2ceaaccea0e9d5fb8ea58db8dc62a9e6960b70e0a0425be4f71f0",
-        "documentation_digest": "7978a3e89ca6eb9402d3a9dcd96a4acf2f50f0ea99798a4f3a066999d2a48cb2"
+        "source_digest": "a12e31fa02fd6546b36c39f3b9baa5034def4f74088450f91dfdb831263ca7fc",
+        "documentation_digest": "1d1639a14e32538f7b33d906224fa0940a718a628774b45eeedae8b5e907f87a"
       }
     },
     {
@@ -119,6 +119,27 @@
       "snapshot": {
         "source_digest": "28f68ccf933f85bb6f0f5eec2d6f62dc47b730369253208321e6f4d8bfe74bc3",
         "documentation_digest": "f2c49508d18eecc791447758aa5022b6c61582b079e2e9aa4a698d6daefa88ca"
+      }
+    },
+    {
+      "id": "release-4-0-0-migration",
+      "kind": "manual",
+      "source_paths": [
+        "VERSION",
+        "pyproject.toml",
+        "conformance/manifest.json",
+        "decisions/0082-approve-repopact-core-4-0-0-release-identity-and-migration.md",
+        "repopact/runtime-dependency-groups.json",
+        "repopact/requirements-runtime.lock"
+      ],
+      "documentation_paths": [
+        "docs/migrations/3.1.3-to-4.0.0.md",
+        "docs/releases/4.0.0.md"
+      ],
+      "description": "The release decision and locked package identity are explained by the 3.1.3 migration guide and unpublished 4.0.0 candidate notes.",
+      "snapshot": {
+        "source_digest": "930db895a67d0bc48fbce1488089fded4b1911169898d8d8fb5adf0e8f7cf44b",
+        "documentation_digest": "1458bcf1341fcca67442f8316b395228d86a56a869d43d94b5352befbf1eee10"
       }
     }
   ]

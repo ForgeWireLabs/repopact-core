@@ -491,6 +491,19 @@ include = [
         with self.assertRaises(ArchiveIdentityError):
             _dependency_metadata_key(requirement + " or extra == 'enforcement'")
 
+    def test_stable_source_without_release_label_uses_version(self) -> None:
+        (self.root / "RELEASE_LABEL").unlink()
+        pyproject = self.root / "pyproject.toml"
+        pyproject.write_text(
+            pyproject.read_text(encoding="utf-8").replace(
+                'version = "3.1.4.dev0"', 'version = "3.1.4"', 1
+            ),
+            encoding="utf-8",
+        )
+        source = _source_package(self.root, self.metadata_path, SOURCE_REVISION)
+        self.assertEqual("3.1.4", source.version)
+        self.assertNotIn("RELEASE_LABEL", source.source_files)
+
     def test_source_anchors_current_version_protocol_and_identity(self) -> None:
         self._write_sdist()
         self._write_wheel()

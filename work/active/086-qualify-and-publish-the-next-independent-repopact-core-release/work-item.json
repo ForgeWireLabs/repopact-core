@@ -4,8 +4,16 @@
   "title": "Qualify and publish the next independent RepoPact Core release",
   "status": "active",
   "owner_scope": "tooling",
-  "affected_scopes": ["tooling", "governance", "docs", "evidence", "work"],
-  "depends_on": ["085"],
+  "affected_scopes": [
+    "tooling",
+    "governance",
+    "docs",
+    "evidence",
+    "work"
+  ],
+  "depends_on": [
+    "085"
+  ],
   "provenance": "concrete",
   "preflight": {
     "created_before_work_started": true,
@@ -17,26 +25,33 @@
       "id": "AC-1",
       "text": "Reconcile the accepted WI085 merge, register this bounded release item after G1, and refresh the candidate's semantic identity, documentation mappings, and generated dashboard without rewriting historical assurance failures.",
       "state": "satisfied",
-      "evidence": ["20261202-wi086-g1-integration-reconciliation"]
+      "evidence": [
+        "20261202-wi086-g1-integration-reconciliation"
+      ]
     },
     {
       "id": "AC-2",
       "text": "Complete the stable 3.1.3 compatibility and migration review, bound claims to source-backed results, resolve confirmed package/runtime consistency defects, and obtain explicit operator approval of the final version and migration boundary before changing release identity.",
-      "state": "pending",
+      "state": "satisfied",
       "evidence": [
         "20261202-wi086-package-qualification-failures",
         "20261202-wi086-wheel-count-regression-failure",
         "20261202-wi086-package-qualification-passed",
         "20261202-wi086-required-suite-setup-failure",
         "20261202-wi086-focused-artifact-revision-mismatch",
-        "20261202-wi086-focused-regressions-passed"
+        "20261202-wi086-focused-regressions-passed",
+        "20261202-wi086-approved-identity-and-migration",
+        "20261202-wi086-identity-surface-regressions"
       ]
     },
     {
       "id": "AC-3",
       "text": "Freeze one clean release candidate and pass the declared release profile on Windows, Linux, and macOS against that exact candidate; aggregate actual host evidence and retain failed or unavailable results without substituting focused checks.",
       "state": "pending",
-      "evidence": []
+      "evidence": [
+        "20261202-wi086-stale-engine-handshake-timeout",
+        "20261202-wi086-platform-and-publisher-readiness"
+      ]
     },
     {
       "id": "AC-4",
@@ -48,7 +63,9 @@
       "id": "AC-5",
       "text": "After all release gates pass and operator authorization is recorded, publish only the exact validated artifacts through the verified canonical destination and secure publisher path, using an unused immutable version and tag without enabling hosted CI/CD.",
       "state": "pending",
-      "evidence": []
+      "evidence": [
+        "20261202-wi086-platform-and-publisher-readiness"
+      ]
     },
     {
       "id": "AC-6",

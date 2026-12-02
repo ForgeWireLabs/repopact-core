@@ -1,0 +1,36 @@
+{
+  "$schema": "../../repopact/schemas/evidence-run.schema.json",
+  "id": "20261202-wi086-stale-engine-handshake-timeout",
+  "timestamp": "2026-12-02T21:55:46Z",
+  "work_item": "086",
+  "result": "failed",
+  "provenance": "concrete",
+  "commands": [
+    {
+      "command": "python -m unittest discover -s tests -p test_validate_repo.py -k test_adopt_default_leaves_graph_off -v",
+      "exit_code": 1,
+      "summary": "One focused adoption/bootstrap regression failed after 32.816 seconds. Exact diagnostic: EngineProtocolError: Rust engine timed out after 30s during handshake. The traceback originated at adopt_repo.adopt -> EngineClient.check_compatibility -> _session_exchange."
+    },
+    {
+      "command": "python -c \"import importlib.metadata as m; print(m.version('repopact'))\"; Get-FileHash C:\\Program Files\\Python312\\Scripts\\repopact-engine.exe -Algorithm SHA256",
+      "exit_code": 0,
+      "summary": "The reused Python environment reports repopact 3.1.4.dev0. The selected engine file is dated 2026-09-16T20:50:23Z with SHA-256 B9F4004A486DC17CEB91D8AF00E821F94183191E5E0AA98743B360D7B79EAB1F. This predates the WI085 integration; it did not return a handshake, so its embedded identity is unverified."
+    }
+  ],
+  "artifacts": [
+    "C:\\Program Files\\Python312\\Scripts\\repopact-engine.exe"
+  ],
+  "environment": {
+    "platform": "windows",
+    "python": "3.12",
+    "source_baseline_commit": "b01b6cf35453b24448364389c2908ecb82cd7ccb",
+    "source_tree_modified": true,
+    "source_product_version": "4.0.0",
+    "installed_python_distribution": "3.1.4.dev0",
+    "engine_sha256": "B9F4004A486DC17CEB91D8AF00E821F94183191E5E0AA98743B360D7B79EAB1F",
+    "engine_last_write_utc": "2026-09-16T20:50:23Z",
+    "diagnosis": "The handshake failure is consistent with a stale cached engine from before the WI085 integration, but must be rechecked after rebuilding the candidate-matched engine.",
+    "hosted_ci_cd": "not invoked",
+    "publication": "not attempted"
+  }
+}

@@ -5,9 +5,9 @@ build-backend = "maturin"
 [project]
 name = "repopact"
 # Maturin's bin backend requires a concrete PEP 440 project version. Keep this
-# synchronized with VERSION/RELEASE_LABEL; the engine handshake and release
-# verifier fail closed if the two release identities drift.
-version = "3.1.4.dev0"
+# synchronized with VERSION and the optional RELEASE_LABEL; the engine handshake
+# and release verifier fail closed if the two release identities drift.
+version = "4.0.0"
 description = "RepoPact Core: repository-native governance, evidence-gated work, and canonical validation."
 readme = "README.md"
 requires-python = ">=3.11"

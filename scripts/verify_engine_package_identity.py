@@ -67,7 +67,6 @@ _SOURCE_TOP_LEVEL_FILES = (
     ".gitattributes",
     "LICENSE",
     "README.md",
-    "RELEASE_LABEL",
     "SPEC.md",
     "VERSION",
     "pyproject.toml",
@@ -481,6 +480,10 @@ def _source_package(root: Path, cargo_metadata_path: Path, source_revision: str)
         if relative in source_files:
             raise ArchiveIdentityError(f"source packaging policy repeats {relative}")
         source_files[relative] = _safe_source_file(root, relative)
+    # RELEASE_LABEL is optional by decision 0026: stable source uses VERSION
+    # directly, while prerelease source packages the label when present.
+    if (root / "RELEASE_LABEL").is_file():
+        source_files["RELEASE_LABEL"] = _safe_source_file(root, "RELEASE_LABEL")
     source_files.update(_tree_files(root, "repopact", allowed_suffixes=_PACKAGE_SUFFIXES))
     source_files.update(_tree_files(root, "conformance"))
     for member in workspace_members:

@@ -1,0 +1,43 @@
+{
+  "$schema": "../../repopact/schemas/evidence-run.schema.json",
+  "id": "20261202-wi086-identity-surface-regressions",
+  "timestamp": "2026-12-02T22:05:50Z",
+  "work_item": "086",
+  "result": "passed",
+  "provenance": "concrete",
+  "commands": [
+    {
+      "command": "python -m unittest discover -s tests -p test_cli_version.py -v",
+      "exit_code": 0,
+      "summary": "All 4 CLI version tests passed; version output uses the governed package identity 4.0.0."
+    },
+    {
+      "command": "python -m unittest discover -s tests -p test_semantic_identity.py -v",
+      "exit_code": 0,
+      "summary": "All 9 semantic identity generator contract tests passed, including update/check, input closure, canonical encoding, and pyproject projection behavior."
+    },
+    {
+      "command": "python scripts/generate_engine_semantic_identity.py --check --root .",
+      "exit_code": 0,
+      "summary": "The generated semantic input manifest and identity were current."
+    }
+  ],
+  "artifacts": [
+    "VERSION",
+    "pyproject.toml",
+    "conformance/manifest.json",
+    "repopact/_semantic_identity.json",
+    "build/semantic-input-manifest.json"
+  ],
+  "environment": {
+    "platform": "windows",
+    "python": "3.12",
+    "source_baseline_commit": "b01b6cf35453b24448364389c2908ecb82cd7ccb",
+    "source_tree_modified": true,
+    "candidate_frozen": false,
+    "source_product_version": "4.0.0",
+    "semantic_identity": "repopact-semantic-v1:sha256:4dc2bbb7281b2b4b31ca74920f25ac4676457f5de46cb7cfc972825fadf27135",
+    "hosted_ci_cd": "not invoked",
+    "publication": "not attempted"
+  }
+}

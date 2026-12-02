@@ -35,12 +35,14 @@ The process-image provenance identifies the Rust engine, not an independent
 self-audit reviewer. WI079 reference-vector outcomes attest structural
 instruction-only behavior, not protected completion or release authorization.
 
-At the proposed strict boundary, `3.1.4.dev0`, the client starts one engine,
+At the 4.0.0 release boundary, the client starts one matched native engine,
 checks its identities and required capabilities, admits that same process,
 then sends operations to it. A missing, legacy, stale, malformed, or mismatched
 identity stops an operation before dispatch. Setting `REPOPACT_ENGINE` does
-not bypass this admission. The stable 3.1.3 package continues to use its
-matching engine under the previous compatibility behavior.
+not bypass this admission. The 4.0.0 source is currently an unpublished
+qualification candidate; 3.1.3 remains the latest public stable. Follow the
+[3.1.3 to 4.0.0 migration guide](../migrations/3.1.3-to-4.0.0.md) when
+coordinating clients and repository writers.
 
 Once an operation request write is attempted, a timeout, interruption,
 transport failure, malformed response, or mismatched response poisons the

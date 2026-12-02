@@ -2,7 +2,7 @@
 
 > Canonically generated from source records. Do not edit manually.
 > Validation fails when this file differs from `repopact dashboard` output.
-> RepoPact spec version: 3.1.4
+> RepoPact spec version: 4.0.0
 
 ## Health
 
@@ -13,9 +13,9 @@
 | Scope contracts | 5 |
 | Audit registry entries | 5 |
 | Audit findings | 3 |
-| Decision records | 81 |
+| Decision records | 82 |
 | Policy records | 2 |
-| Evidence runs | 414 |
+| Evidence runs | 418 |
 
 ## Work
 
