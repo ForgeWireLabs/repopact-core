@@ -31,6 +31,17 @@ rebuilding discarded intermediates.
   Live memory-pressure scheduling and multi-host placement belong to a runner
   or a Fabric integration and can be evaluated after the pilot.
 
+## Operational lifecycle
+
+Branches are temporary implementation environments, not research archives. Reuse
+an existing PR and primary checkout by default; extra worktrees are bounded to
+real isolation/validation needs and must have an owner and cleanup disposition.
+Preserve completed and failed work in canonical records or verified indexed
+archives. Record deferred work in the existing work item. Cleanup is part of
+closeout, not justification for another branch or worktree. This pilot remains
+proposed; no autonomous remote-ref deletion or new mandatory record type is
+introduced.
+
 ## Pilot workflow
 
 1. Inventory worktrees and build directories under configured roots. Report
@@ -44,8 +55,11 @@ rebuilding discarded intermediates.
    a cleanup plan. Keep dirty or locked worktrees, worktrees with unresolved
    activity or commits that lack a retained ref, and worktrees with ignored
    files outside registered disposable paths. Use Git's normal worktree
-   removal. Preserve branch refs, global caches, user-managed paths, and evidence
-   and artifacts covered by retention.
+   removal and prune stale metadata. Preserve branch refs during automated runner cleanup,
+   global caches, user-managed paths, and retained evidence/artifacts. Separately,
+   after reviewed integration or approved abandonment, the authorized operator
+   may remove exact-tip feature refs once ancestry or verified archive recovery,
+   dependent PRs, frozen registrations, and unique evidence have been checked.
 4. Report each action or reason for deferral and the number of bytes actually
    reclaimed. Keep failed operations retryable, including Windows sharing
    violations, and recover from interruption during cleanup.
