@@ -550,6 +550,14 @@
   or process-death/power-loss recovery, and it does not claim safety from every
   uncooperative writer racing inside a filesystem operation.
 
+## 2026-11-30 release packaging preparation
+
+- Prepared exact package requirement mirrors of the existing runtime lock and
+  group declarations, with drift regression coverage; no lock or admission
+  change. Conditional extra metadata now retains the existing platform marker
+  and the extra predicate in a single conjunctive expression.
+- Draft source only: canonical identity/documentation snapshots and real
+  Maturin artifacts require regeneration and qualification after WI085 integration.
 ## 2026-11-27 ordinary mutation process-interruption recovery
 
 - Decision 0080 adds one bounded `ordinary-v1` journal and immutable terminal

@@ -1,0 +1,34 @@
+{
+  "$schema": "../../repopact/schemas/evidence-run.schema.json",
+  "id": "20261202-wi086-focused-regressions-passed",
+  "timestamp": "2026-12-02T15:26:27Z",
+  "work_item": "086",
+  "result": "passed",
+  "provenance": "concrete",
+  "commands": [
+    {
+      "command": "python -m unittest test_validate_repo.RepositoryValidationTests.test_independent_nested_repository_contract_remains_discoverable test_engine_package_identity.ActualMaturinArchiveRegressionTests -v (fully resolved Cargo metadata; artifact build revision 5bffe98)",
+      "exit_code": 0,
+      "summary": "Both focused regressions passed in 12.443 seconds. The date-safe nested repository validation passed, the actual wheel and sdist inventories and engine handshake passed, and attacked archive copies failed closed as expected."
+    }
+  ],
+  "artifacts": [
+    "D:\\Projects\\repopact-core-release-artifacts-20261202\\wi086-package-qualification\\focused-corrections-final.log",
+    "D:\\Projects\\repopact-core-release-artifacts-20261202\\wi086-package-qualification\\dist\\repopact-3.1.4.dev0-py3-none-win_amd64.whl",
+    "D:\\Projects\\repopact-core-release-artifacts-20261202\\wi086-package-qualification\\dist\\repopact-3.1.4.dev0.tar.gz"
+  ],
+  "environment": {
+    "platform": "windows",
+    "python": "3.12",
+    "candidate_commit": "a8397b594d48452496c67a3c142a1bca008cde82",
+    "candidate_tree": "6272590cc73097e3a3b1266df28668b0c2ea788d",
+    "artifact_build_revision": "5bffe98c43459a50c964fd35191aff66a20148e7",
+    "candidate_identity": "3.1.4.dev0",
+    "wheel_sha256": "ef2b8a380baa6215f023d9bb70a1678e3a5704ed84dec8386e586f350a913959",
+    "sdist_sha256": "97973c8c069e71f21f546094a6307d038d7edf3d4f82a2b68fb2ca165f908522",
+    "wheel_members_verified": 89,
+    "sdist_members_verified": 281,
+    "hosted_ci_cd": "not invoked",
+    "publication": "not attempted"
+  }
+}

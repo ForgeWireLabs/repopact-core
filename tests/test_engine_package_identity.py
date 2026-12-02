@@ -31,6 +31,8 @@ from verify_engine_package_identity import (  # noqa: E402
     PackageSource,
     _EXPECTED_MATURIN_INCLUDE,
     _source_package,
+    _dependency_metadata_key,
+    _maturin_requirement,
     verify_archives,
     verify_sdist,
     verify_wheel,
@@ -475,6 +477,20 @@ include = [
         }
         return lambda _member, _data: value
 
+    def test_conditional_extra_metadata_preserves_both_constraints(self) -> None:
+        requirement = "cffi==2.1.1 ; platform_python_implementation != 'PyPy'"
+        expected = "cffi==2.1.1 ; platform_python_implementation != 'PyPy' and extra == 'enforcement'"
+        self.assertEqual(expected, _maturin_requirement(requirement, "enforcement"))
+        key = _dependency_metadata_key(expected)
+        self.assertEqual(key, _dependency_metadata_key(
+            'cffi==2.1.1 ; extra == "enforcement" and platform_python_implementation != "PyPy"'
+        ))
+        self.assertNotEqual(key, _dependency_metadata_key("cffi==2.1.1 ; extra == 'enforcement'"))
+        with self.assertRaises(ArchiveIdentityError):
+            _dependency_metadata_key(requirement + " ; extra == 'enforcement'")
+        with self.assertRaises(ArchiveIdentityError):
+            _dependency_metadata_key(requirement + " or extra == 'enforcement'")
+
     def test_source_anchors_current_version_protocol_and_identity(self) -> None:
         self._write_sdist()
         self._write_wheel()
@@ -881,8 +897,9 @@ class ActualMaturinArchiveRegressionTests(unittest.TestCase):
             self.cargo_metadata,
             self.source_revision,
         )
-        self.assertEqual(273, report["sdist"]["members_verified"])
-        self.assertEqual(84, report["wheel"]["member_count"])
+        # The integrated WI085 source adds eight journal/recovery Rust members.
+        self.assertEqual(281, report["sdist"]["members_verified"])
+        self.assertEqual(89, report["wheel"]["member_count"])
         self.assertTrue(report["source_wheel_sdist_metadata_agreement"])
 
         base_wheel = _archive_wheel_entries(self.wheel)

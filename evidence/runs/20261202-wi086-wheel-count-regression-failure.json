@@ -1,0 +1,29 @@
+{
+  "$schema": "../../repopact/schemas/evidence-run.schema.json",
+  "id": "20261202-wi086-wheel-count-regression-failure",
+  "timestamp": "2026-12-02T14:22:00Z",
+  "work_item": "086",
+  "result": "failed",
+  "provenance": "concrete",
+  "commands": [
+    {
+      "command": "python -m unittest discover -s tests -p test_engine_package_identity.py -v (with source revision 9eb309b and candidate-root wheel)",
+      "exit_code": 1,
+      "summary": "The actual archive passed verification with 281 sdist members and 89 wheel members. The test failed only because it still expected 84 wheel members: AssertionError: 84 != 89. The expected count is being updated to the verified closed candidate inventory."
+    }
+  ],
+  "artifacts": [
+    "D:\\Projects\\repopact-core-release-artifacts-20261202\\wi086-package-qualification\\dist\\repopact-3.1.4.dev0.tar.gz",
+    "D:\\Projects\\repopact-core-release-artifacts-20261202\\wi086-package-qualification\\dist\\repopact-3.1.4.dev0-py3-none-win_amd64.whl"
+  ],
+  "environment": {
+    "platform": "windows",
+    "candidate_commit": "9eb309b7c5aeba233fe3b76966b51f2e3610677a",
+    "candidate_tree": "b87e855e9c26865d71dc9f8168fd1f51aa608be1",
+    "candidate_identity": "3.1.4.dev0",
+    "source_distribution_members_verified": 281,
+    "wheel_members_verified": 89,
+    "hosted_ci_cd": "not invoked",
+    "publication": "not attempted"
+  }
+}

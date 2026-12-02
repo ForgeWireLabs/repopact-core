@@ -71,7 +71,12 @@ version mismatch; the client sends no operation before successful v2 admission.
 Keep stable 3.1.3 and its v1 engine together when rolling back.
 
 The strict client checks the installed Python core dependencies against the
-exact lock shipped in the package before engine admission. A mismatch stops
+exact lock shipped in the package before engine admission. Package install
+requirements mirror the exact core and enforcement group pins and markers in
+that reviewed lock, including transitive dependencies. The development extra
+also includes the exact enforcement group. A source regression test rejects
+metadata drift; the archive verifier checks wheel and sdist dependency metadata.
+Use a clean virtual environment to avoid conflicts with other packages. A mismatch stops
 the operation. Protected admission and signing workflows also check the
 separately locked enforcement dependencies before they write or sign records.
 

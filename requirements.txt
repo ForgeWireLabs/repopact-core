@@ -1,5 +1,9 @@
-# RepoPact runtime dependencies.
-# Per decision 0003, records are validated against schemas/*.json with jsonschema.
-jsonschema>=4.20
-# Optional WI050 enforcement/signing support is installed with the
-# ``repopact[enforcement]`` extra (or the development extra).
+# RepoPact core runtime dependencies, mirrored from repopact/requirements-runtime.lock.
+# Keep the exact versions and markers synchronized with the core group.
+attrs==26.1.0
+jsonschema==4.26.0
+jsonschema-specifications==2025.9.1
+referencing==0.37.0
+rpds-py==2026.9.1
+typing-extensions==4.16.0 ; python_full_version < '3.13'
+# Optional signing/admission support: install repopact[enforcement] or [dev].

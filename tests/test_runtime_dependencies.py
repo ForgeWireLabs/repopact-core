@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import tempfile
+import tomllib
 import unittest
 from importlib.metadata import PackageNotFoundError
 from pathlib import Path
@@ -12,6 +13,33 @@ from repopact.runtime_dependencies import RuntimeDependencyError, verify_runtime
 
 
 class RuntimeDependencyLockTests(unittest.TestCase):
+    def test_project_install_requirements_match_reviewed_runtime_lock(self):
+        root = Path(__file__).resolve().parents[1]
+        package = root / "repopact"
+        declaration = json.loads((package / "runtime-dependency-groups.json").read_text(encoding="utf-8"))
+        locked = runtime_dependencies._read_lock(package / declaration["lock"])
+        groups = declaration["groups"]
+
+        def requirements(names):
+            expected = set()
+            for name in names:
+                version, marker = locked[runtime_dependencies._normalize_name(name)]
+                expected.add(f"{name}=={version}" + (f" ; {marker}" if marker else ""))
+            return expected
+
+        core = requirements(groups["core"])
+        enforcement = requirements(groups["enforcement"])
+        self.assertEqual(set(locked), set(groups["core"]) | set(groups["enforcement"]))
+        project = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))["project"]
+        self.assertCountEqual(core, project["dependencies"])
+        self.assertCountEqual(enforcement, project["optional-dependencies"]["enforcement"])
+        self.assertTrue(enforcement <= set(project["optional-dependencies"]["dev"]))
+        requirements_txt = [
+            line.strip() for line in (root / "requirements.txt").read_text(encoding="utf-8").splitlines()
+            if line.strip() and not line.lstrip().startswith("#")
+        ]
+        self.assertCountEqual(core, requirements_txt)
+
     def write_fixture(self, root: Path) -> None:
         package = root / "repopact"
         package.mkdir()

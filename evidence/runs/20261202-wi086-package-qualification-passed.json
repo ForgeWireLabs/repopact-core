@@ -1,0 +1,61 @@
+{
+  "$schema": "../../repopact/schemas/evidence-run.schema.json",
+  "id": "20261202-wi086-package-qualification-passed",
+  "timestamp": "2026-12-02T14:27:20Z",
+  "work_item": "086",
+  "result": "passed",
+  "provenance": "concrete",
+  "commands": [
+    {
+      "command": "maturin sdist --out D:\\Projects\\repopact-core-release-artifacts-20261202\\wi086-package-qualification\\dist",
+      "exit_code": 0,
+      "summary": "Built repopact-3.1.4.dev0.tar.gz, 652227 bytes."
+    },
+    {
+      "command": "maturin build --release --locked --out D:\\Projects\\repopact-core-release-artifacts-20261202\\wi086-package-qualification\\dist",
+      "exit_code": 0,
+      "summary": "Built a wheel from the committed candidate and placed trusted release executables under rust/target/release. The wheel is 4547385 bytes."
+    },
+    {
+      "command": "python -m unittest discover -s tests -p test_engine_package_identity.py -v (with actual sdist, wheel, Cargo metadata and source revision environment variables)",
+      "exit_code": 0,
+      "summary": "All 13 tests passed, including real Maturin archive identity checks and fail-closed archive tampering cases; the actual archive test was not skipped."
+    },
+    {
+      "command": "python -m twine check D:\\Projects\\repopact-core-release-artifacts-20261202\\wi086-package-qualification\\dist\\repopact-3.1.4.dev0*",
+      "exit_code": 0,
+      "summary": "Both the Windows wheel and sdist passed Twine metadata validation."
+    },
+    {
+      "command": "Fresh venv: pip install <wheel>; pip check; repopact --version; repopact validate --root .",
+      "exit_code": 0,
+      "summary": "A clean Windows Python 3.12 environment installed the wheel with exact locked runtime requirements, reported version 3.1.4.dev0, had no broken requirements, and passed canonical validation using the installed engine."
+    },
+    {
+      "command": "Same venv: pip install <wheel>[enforcement]; pip check; repopact validate --root .",
+      "exit_code": 0,
+      "summary": "The enforcement extra installed cffi 2.1.1, cryptography 50.0.2 and pycparser 3.12; no broken requirements were reported and canonical validation passed again."
+    }
+  ],
+  "artifacts": [
+    "D:\\Projects\\repopact-core-release-artifacts-20261202\\wi086-package-qualification\\dist\\repopact-3.1.4.dev0-py3-none-win_amd64.whl",
+    "D:\\Projects\\repopact-core-release-artifacts-20261202\\wi086-package-qualification\\dist\\repopact-3.1.4.dev0.tar.gz",
+    "evidence/runs/20261202-wi086-package-qualification-failures.json",
+    "evidence/runs/20261202-wi086-wheel-count-regression-failure.json"
+  ],
+  "environment": {
+    "platform": "windows",
+    "python": "3.12",
+    "maturin": "1.15.0",
+    "candidate_commit": "8d2c566a015a4e9750a13f8dacb6f6268b94f41a",
+    "candidate_tree": "ce0d3b95d543a9c06c8d21258b25b584778ea4e4",
+    "candidate_identity": "3.1.4.dev0",
+    "wheel_sha256": "9d77d33fa15010acfffebb5aebb12056a2ffb4aa01fc13e53a7e1386acf71603",
+    "sdist_sha256": "97973c8c069e71f21f546094a6307d038d7edf3d4f82a2b68fb2ca165f908522",
+    "wheel_members_verified": 89,
+    "sdist_members_verified": 281,
+    "release_profile": "not run; this is package preparation only, not stable release evidence",
+    "hosted_ci_cd": "not invoked",
+    "publication": "not attempted"
+  }
+}

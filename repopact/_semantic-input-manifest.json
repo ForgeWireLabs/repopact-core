@@ -8,7 +8,7 @@
     },
     {
       "path": "@projection/pyproject-semantic-build-config.json",
-      "sha256": "19e6a74cf8c516cc578faca815b811b798a14e7724ef61f86d16eb5ceb8f308d"
+      "sha256": "febfcf93ee0aa1939672a4e50ac9cc7c265899060a55e74e7dcf031793fc70f2"
     },
     {
       "path": "@projection/rust-workspace-manifest.json",
@@ -1060,8 +1060,8 @@
     },
     {
       "path": "scripts/verify_engine_package_identity.py",
-      "sha256": "568ee233f91fcfc6afad4dfdb4fd6cbadd2761f0b795d91a089030c3b0b0bbb3"
+      "sha256": "1193ccb50a47c3cd363c16608a71f814529b19385b04e93898048d33fb634bef"
     }
   ],
-  "semantic_identity": "repopact-semantic-v1:sha256:71035b7a0a6762de784ad70202931ac8c9412bff63dada115da407c0780f641b"
+  "semantic_identity": "repopact-semantic-v1:sha256:fc178efc9c228467fbfef751c84d71570114b7c59f2c8acbdbc558e59e345344"
 }

@@ -2,11 +2,12 @@
   "version": 1,
   "claim_freshness": {
     "policy": "governance/policies/002-semantic-claim-freshness.md",
-    "verified_on": "2026-11-23",
-    "review_by": "2026-12-23",
+    "verified_on": "2026-12-02",
+    "review_by": "2027-01-01",
     "documents": [
       "research/README.md",
       "research/benchmark-protocol.md",
+      "research/core-next-release-compatibility-audit.md",
       "research/figures.md",
       "research/findings.md",
       "research/formal-model.md",
