@@ -1,0 +1,29 @@
+{
+  "$schema": "../../repopact/schemas/evidence-run.schema.json",
+  "id": "20261202-wi086-focused-artifact-revision-mismatch",
+  "timestamp": "2026-12-02T15:25:53Z",
+  "work_item": "086",
+  "result": "failed",
+  "provenance": "concrete",
+  "commands": [
+    {
+      "command": "python -m unittest test_validate_repo.RepositoryValidationTests.test_independent_nested_repository_contract_remains_discoverable test_engine_package_identity.ActualMaturinArchiveRegressionTests -v (trusted revision set to later candidate a8397b5)",
+      "exit_code": 1,
+      "summary": "The updated date fixture passed. The actual archive regression correctly rejected a build-provenance mismatch because the supplied trusted revision was later than the revision embedded in the already-qualified wheel."
+    }
+  ],
+  "artifacts": [
+    "D:\\Projects\\repopact-core-release-artifacts-20261202\\wi086-package-qualification\\focused-corrections-a8397b5.log",
+    "D:\\Projects\\repopact-core-release-artifacts-20261202\\wi086-package-qualification\\dist\\repopact-3.1.4.dev0-py3-none-win_amd64.whl"
+  ],
+  "environment": {
+    "platform": "windows",
+    "python": "3.12",
+    "candidate_commit": "a8397b594d48452496c67a3c142a1bca008cde82",
+    "candidate_tree": "6272590cc73097e3a3b1266df28668b0c2ea788d",
+    "artifact_build_revision": "5bffe98c43459a50c964fd35191aff66a20148e7",
+    "candidate_identity": "3.1.4.dev0",
+    "hosted_ci_cd": "not invoked",
+    "publication": "not attempted"
+  }
+}
