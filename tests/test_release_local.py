@@ -116,6 +116,34 @@ class ReleaseCoverageDeadlockTests(unittest.TestCase):
 
 
 class LocalReleaseTests(unittest.TestCase):
+    def test_conformance_evidence_is_routed_outside_the_candidate_checkout(self):
+        candidate = {"commit": "a" * 40, "tree": "b" * 40, "dirty": False}
+        report = Mock(status="fail", candidate_at_start=candidate)
+        report.coverage.host_ready = False
+        report.to_dict.return_value = {"status": "fail", "steps": []}
+        with tempfile.TemporaryDirectory() as directory:
+            base = Path(directory).resolve()
+            root = base / "repo"
+            root.mkdir()
+            outdir = base / "artifacts" / "dist"
+            with (
+                patch.object(release_local, "_candidate_identity", return_value=candidate),
+                patch.object(release_local, "_git_value", return_value=candidate["commit"]),
+                patch.object(release_local, "run_profile", return_value=report) as profile,
+                patch.object(release_local, "build_release") as build,
+            ):
+                with self.assertRaisesRegex(release_local.LocalReleaseError, "verification did not pass"):
+                    release_local.build_local_release(root, outdir)
+            provenance_path = outdir.parent / "conformance-provenance.json"
+            self.assertEqual(
+                str(provenance_path),
+                profile.call_args.kwargs["step_environment"]["conformance"][
+                    "REPOPACT_CONFORMANCE_PROVENANCE_OUT"
+                ],
+            )
+            self.assertFalse(provenance_path.is_relative_to(root))
+            build.assert_not_called()
+
     def test_verified_build_rejects_different_requested_revision_before_profile(self):
         candidate = {"commit": "a" * 40, "tree": "b" * 40, "dirty": False}
         with tempfile.TemporaryDirectory() as directory:

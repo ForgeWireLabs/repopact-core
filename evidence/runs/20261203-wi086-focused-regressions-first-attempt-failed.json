@@ -1,0 +1,40 @@
+{
+  "$schema": "../../repopact/schemas/evidence-run.schema.json",
+  "artifacts": [
+    "evidence/runs/20261203-wi086-windows-frozen-candidate-profile-failed-detailed.json",
+    "evidence/runs/20261203T000521543866Z-wi076-ac6-engine-conformance.json"
+  ],
+  "commands": [
+    {
+      "command": "focused WI086 regressions: five README/tag-identity tests, scoped verification environment, release conformance routing, and CLI provenance destination",
+      "exit_code": 1,
+      "summary": "Eight tests ran: six passed, one failed, one errored. The synthetic tagged fixture exposed stale engine-semantic-compatibility and release-verification-report snapshots because the source tree contained uncommitted WI086 edits. The CLI environment-destination test created its temporary path on C: while the checkout was on D:, so canonical relative-schema path construction rejected the cross-volume path."
+    },
+    {
+      "command": "python -m repopact.cli validate --root .",
+      "exit_code": 1,
+      "summary": "Focused validation could not start because the local Rust engine handshake timed out after 30 seconds; this worktree still contained the previously built 2eeaf848 engine. Exact candidate release verification now declares a candidate engine build before validation."
+    }
+  ],
+  "environment": {
+    "candidate_commit": "7666a2487d2f6f29483d6dc4d20bf556431c393a",
+    "candidate_dirty": true,
+    "candidate_tree": "bd6ccf317188c7723512f6cfd570fdc5688d50eb",
+    "engine_revision": "2eeaf84837822ec9bd48e5f94d3aaf0e07552a3a",
+    "focused_tests": {
+      "errors": 1,
+      "failed": 1,
+      "passed": 6,
+      "ran": 8
+    },
+    "hosted_ci_cd": "not invoked",
+    "platform": "windows",
+    "publication": "not attempted",
+    "validate_handshake_timeout_seconds": 30
+  },
+  "id": "20261203-wi086-focused-regressions-first-attempt-failed",
+  "provenance": "concrete",
+  "result": "failed",
+  "timestamp": "2026-12-03T00:32:40.489541Z",
+  "work_item": "086"
+}

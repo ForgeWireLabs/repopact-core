@@ -69,6 +69,13 @@
       "required_platforms": ["windows", "linux", "macos"],
       "steps": [
         {
+          "id": "engine-build",
+          "argv": ["cargo", "build", "--locked", "--manifest-path", "rust/Cargo.toml", "-p", "repopact-engine"],
+          "capability": "cargo",
+          "required": true,
+          "timeout_seconds": 3600
+        },
+        {
           "id": "validate",
           "argv": ["{repopact}", "validate", "--root", "{root}"],
           "required": true,

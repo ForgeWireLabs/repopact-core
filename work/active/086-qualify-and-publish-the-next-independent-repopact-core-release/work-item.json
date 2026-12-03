@@ -58,7 +58,10 @@
         "20261202-wi086-release-verification-report-regressions-passed",
         "20261202-wi086-release-report-diagnostics-fix-validated",
         "20261202-wi086-pre-freeze-regression-suite-passed",
-        "20261202-wi086-final-pre-freeze-regressions-passed"
+        "20261202-wi086-final-pre-freeze-regressions-passed",
+        "20261203-wi086-windows-frozen-candidate-profile-failed-detailed",
+        "20261203-wi086-focused-regressions-first-attempt-failed",
+        "20261203-wi086-focused-regressions-passed-after-profile-corrections"
       ]
     },
     {

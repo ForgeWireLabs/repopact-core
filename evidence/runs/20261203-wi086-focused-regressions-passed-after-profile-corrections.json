@@ -1,0 +1,44 @@
+{
+  "$schema": "../../repopact/schemas/evidence-run.schema.json",
+  "artifacts": [
+    "evidence/runs/20261203-wi086-windows-frozen-candidate-profile-failed-detailed.json",
+    "evidence/runs/20261203-wi086-focused-regressions-first-attempt-failed.json",
+    "D:\\Projects\\repopact-core-release-artifacts-20261202\\WI086\\4.0.0\\7666a2487d2f6f29483d6dc4d20bf556431c393a\\windows\\dist\\release-verification-report.json (SHA-256 FD8ED84515CE5CB691890B04D1B8C264B9F2955F460716D05C222A847E2C0441)",
+    "evidence/runs/20261203T000521543866Z-wi076-ac6-engine-conformance.json (SHA-256 24AFF58E70130E9CA148AF0F6D757495E919D92C298509B799EA3BC1152276B5)"
+  ],
+  "commands": [
+    {
+      "command": "focused WI086 regression suite: README/tag fixtures, scoped profile environment, release conformance routing, conformance CLI environment output, and declared engine-build order",
+      "exit_code": 0,
+      "summary": "Nine focused tests passed in 76.543 seconds. This covers all four previously failed Python regression cases and each provenance-isolation/build-order correction."
+    },
+    {
+      "command": "python -m repopact.cli validate --root . (REPOPACT_ENGINE=rust/target/debug/repopact-engine.exe)",
+      "exit_code": 0,
+      "summary": "Canonical Rust engine validation passed after building the working copy's engine from the updated semantic identity."
+    },
+    {
+      "command": "python scripts/generate_engine_semantic_identity.py --update; repopact documentation snapshot engine-semantic-compatibility; repopact documentation snapshot release-verification-report",
+      "exit_code": 0,
+      "summary": "Canonical semantic identity is repopact-semantic-v1:sha256:c8e52bd1d7b972ee7b9ff241b127438d5d5c3f5da29efb9bd9dce8a3c6e8a55b. Both affected documentation snapshots were regenerated through the canonical engine operation and merged into the mapping record."
+    }
+  ],
+  "environment": {
+    "candidate_commit": "7666a2487d2f6f29483d6dc4d20bf556431c393a",
+    "candidate_dirty": true,
+    "candidate_tree_before_fixes": "bd6ccf317188c7723512f6cfd570fdc5688d50eb",
+    "duration_seconds": 76.543,
+    "hosted_ci_cd": "not invoked",
+    "platform": "windows",
+    "publication": "not attempted",
+    "semantic_identity": "repopact-semantic-v1:sha256:c8e52bd1d7b972ee7b9ff241b127438d5d5c3f5da29efb9bd9dce8a3c6e8a55b",
+    "tests_passed": 9,
+    "tests_ran": 9,
+    "verification_profile": "focused WI086 regression selection"
+  },
+  "id": "20261203-wi086-focused-regressions-passed-after-profile-corrections",
+  "provenance": "concrete",
+  "result": "passed",
+  "timestamp": "2026-12-03T00:41:36.145625Z",
+  "work_item": "086"
+}

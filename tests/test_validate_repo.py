@@ -1073,11 +1073,7 @@ class RepositoryValidationTests(unittest.TestCase):
         label = self.root / "RELEASE_LABEL"
         if label.exists():
             label.unlink()
-        readme = self.root / "README.md"
-        text = readme.read_text(encoding="utf-8")
-        start = text.index("`pip install repopact`")
-        end = text.index("\n\n", start)
-        readme.write_text(text[:start] + "current release **9.9.9**." + text[end:], encoding="utf-8")
+        self.set_readme_release("current release **9.9.9**.")
         spec = self.root / "SPEC.md"
         spec.write_text(
             generate_spec.render(spec.read_text(encoding="utf-8"), self.root),
@@ -1086,10 +1082,9 @@ class RepositoryValidationTests(unittest.TestCase):
         mappings_path = self.root / "governance" / "documentation-mappings.json"
         mappings = json.loads(mappings_path.read_text(encoding="utf-8"))
         for mapping in mappings["mappings"]:
-            if mapping["id"] == "generated-spec-reference":
-                mapping["snapshot"] = documentation_mappings.compute_snapshot(
-                    self.root, "generated-spec-reference"
-                )
+            mapping["snapshot"] = documentation_mappings.compute_snapshot(
+                self.root, mapping["id"]
+            )
         mappings_path.write_text(json.dumps(mappings, indent=2) + "\n", encoding="utf-8")
         generate_dashboard.write_dashboard(self.root)
         subprocess.run(["git", "init", "--initial-branch=main"], cwd=self.root, env=self.git_env(), check=True,
@@ -1126,10 +1121,24 @@ class RepositoryValidationTests(unittest.TestCase):
 
     def set_readme_release(self, line: str) -> None:
         readme = self.root / "README.md"
-        text = readme.read_text(encoding="utf-8")
-        start = text.index("`pip install repopact`")
-        end = text.index("\n\n", start)
-        readme.write_text(text[:start] + line + text[end:], encoding="utf-8")
+        lines = readme.read_text(encoding="utf-8").splitlines(keepends=True)
+        matches = [index for index, value in enumerate(lines) if value.startswith("The current release **")]
+        if len(matches) != 1:
+            raise AssertionError(f"expected one README current-release paragraph, found {len(matches)}")
+        index = matches[0]
+        newline = "\n" if lines[index].endswith("\n") else ""
+        lines[index] = f"The {line}{newline}"
+        readme.write_text("".join(lines), encoding="utf-8")
+
+    def test_readme_release_diagnostics_are_not_masked_by_migration_mapping_drift(self) -> None:
+        self._tag_identity_fixture()
+        self.set_readme_release(
+            "current release **8.8.8** ([changelog](decisions/9999-nonexistent.md))."
+        )
+        problems = self.problems()
+        self.assertTrue(any("advertises release '8.8.8'" in problem for problem in problems))
+        self.assertTrue(any("does not resolve" in problem for problem in problems))
+        self.assertFalse(any("release-4-0-0-migration" in problem for problem in problems))
 
     def test_readme_release_line_must_match_version(self) -> None:
         self.set_readme_release(

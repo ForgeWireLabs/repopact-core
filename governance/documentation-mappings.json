@@ -80,8 +80,8 @@
       ],
       "description": "The installation and packaging guide explains semantic identity, same-process admission, exact runtime dependency checks, migration, no-replay handling for uncertain outcomes, wheel payload and packaged-engine verification, the separate WI079 self-audit reference corpus, and the limits of executable provenance.",
       "snapshot": {
-        "source_digest": "f93c60537961aa68494f45c4e88091e25c72173ed66874a06996095f3b3f3109",
-        "documentation_digest": "1d1639a14e32538f7b33d906224fa0940a718a628774b45eeedae8b5e907f87a"
+        "source_digest": "9097e1ab0330b1fd7d7f0e3445b1f39c291851549787d06c63c4e42d2d92ed7f",
+        "documentation_digest": "89fb842383421b110bb99edf57572e6b91a0a4d7914f104f7314841496660c4f"
       }
     },
     {
@@ -153,8 +153,8 @@
       ],
       "description": "The local release guide documents candidate-bound verification reports, exclusive evidence creation, and the empty artifact output directory requirement.",
       "snapshot": {
-        "source_digest": "9a6532ce48044728219ec77dbbbcf3fe1830658fdc8bfaa679965d18946e1bb3",
-        "documentation_digest": "ea255a802c8f0802aa53f97b592a6ead4fed6f2ebf8dcfe2532ea505c69fbf86"
+        "source_digest": "3eaf00c1172252ae9aa3d3b568b8f0bc754b3752eb76f9852d79c11447d0c832",
+        "documentation_digest": "cd1994422f6dd62f057022d29170fbbc9fc6c23d67ceb1cdc210eb9b6b15f3a1"
       }
     }
   ]

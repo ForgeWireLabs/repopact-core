@@ -31,7 +31,10 @@ for the input closure, versioning, and limits.
 
 The reference conformance run reports the WI079 Python self-audit corpus
 separately from the canonical Rust validator cases and WI050 admission vectors.
-The process-image provenance identifies the Rust engine, not an independent
+Release verification builds the engine from the candidate before conformance
+and stores process-image provenance outside the checkout, preserving a clean
+candidate while binding the evidence to the matching engine revision. The
+process-image provenance identifies the Rust engine, not an independent
 self-audit reviewer. WI079 reference-vector outcomes attest structural
 instruction-only behavior, not protected completion or release authorization.
 

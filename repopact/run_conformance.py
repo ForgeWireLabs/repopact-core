@@ -391,6 +391,10 @@ def main() -> int:
         help="Also run the independent Python compatibility validator comparator.",
     )
     args = parser.parse_args()
+    if args.provenance_out is None:
+        configured_provenance_out = os.environ.get("REPOPACT_CONFORMANCE_PROVENANCE_OUT")
+        if configured_provenance_out:
+            args.provenance_out = Path(configured_provenance_out)
 
     try:
         provenance = None

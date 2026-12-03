@@ -191,7 +191,18 @@ def build_local_release(
             raise LocalReleaseError(
                 "verified release build requires a clean checkout at the requested revision"
             )
-        report = run_profile(root, "release", candidate_at_start=candidate)
+        report = run_profile(
+            root,
+            "release",
+            candidate_at_start=candidate,
+            step_environment={
+                "conformance": {
+                    "REPOPACT_CONFORMANCE_PROVENANCE_OUT": str(
+                        outdir.parent / "conformance-provenance.json"
+                    )
+                }
+            },
+        )
         candidate_after_profile = _candidate_identity(root)
         if report.status in {"fail", "error"} or not report.coverage.host_ready:
             verification_report_path = write_verification_report(
