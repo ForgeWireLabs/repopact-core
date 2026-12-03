@@ -80,7 +80,7 @@
       ],
       "description": "The installation and packaging guide explains semantic identity, same-process admission, exact runtime dependency checks, migration, no-replay handling for uncertain outcomes, wheel payload and packaged-engine verification, the separate WI079 self-audit reference corpus, and the limits of executable provenance.",
       "snapshot": {
-        "source_digest": "9cbbcfa39a4c9bd06bcb4abdb83724a906338ce6c2e37eb98e93f7d63b21d88d",
+        "source_digest": "8e5f13d81bcb45c7db044d161e94c6e4389831eb5061727e722e236f97e5e889",
         "documentation_digest": "89fb842383421b110bb99edf57572e6b91a0a4d7914f104f7314841496660c4f"
       }
     },

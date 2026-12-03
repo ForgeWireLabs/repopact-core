@@ -1060,8 +1060,8 @@
     },
     {
       "path": "scripts/verify_engine_package_identity.py",
-      "sha256": "5a7986de967c3a0430d71fa89d913cc00af9e304bef7553ed3716bd595f4f091"
+      "sha256": "ab8c1a41beb2c7540f4a1a5f0f6ebafc4ed5510afa398c2c651061188857f681"
     }
   ],
-  "semantic_identity": "repopact-semantic-v1:sha256:d23ce99bf0a9ff3e88f1fab53803ebd73d7fed94b95e01266bdc9d0c5cce93d4"
+  "semantic_identity": "repopact-semantic-v1:sha256:79f4e80048e23ae62c12410f928618eace2cf610275bec072e7edf5ea377165c"
 }

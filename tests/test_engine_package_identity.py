@@ -623,6 +623,40 @@ include = [
         self.assertEqual(2, report["trusted_build_outputs"].__len__())
         self.assertTrue(report["engine_identity_verified"])
 
+    def test_wheel_accepts_cyclonedx_sbom_without_optional_serial_number(self) -> None:
+        entries = self._wheel_entries()
+        for index, (name, data, mode, system) in enumerate(entries):
+            if name.endswith(".dist-info/sboms/repopact-engine.cyclonedx.json"):
+                sbom = json.loads(data)
+                del sbom["serialNumber"]
+                entries[index] = (
+                    name,
+                    json.dumps(sbom, sort_keys=True, separators=(",", ":")).encode(),
+                    mode,
+                    system,
+                )
+                break
+        self._write_wheel(entries)
+        report = verify_wheel(self.wheel, self.source, engine_probe=self._probe())
+        self.assertTrue(report["engine_identity_verified"])
+
+    def test_wheel_rejects_malformed_cyclonedx_sbom_serial_number(self) -> None:
+        entries = self._wheel_entries()
+        for index, (name, data, mode, system) in enumerate(entries):
+            if name.endswith(".dist-info/sboms/repopact-engine.cyclonedx.json"):
+                sbom = json.loads(data)
+                sbom["serialNumber"] = "urn:uuid:not-a-uuid"
+                entries[index] = (
+                    name,
+                    json.dumps(sbom, sort_keys=True, separators=(",", ":")).encode(),
+                    mode,
+                    system,
+                )
+                break
+        self._write_wheel(entries)
+        with self.assertRaisesRegex(ArchiveIdentityError, "serialNumber is not a UUID"):
+            verify_wheel(self.wheel, self.source, engine_probe=self._probe())
+
     def test_wheel_rejects_extra_installation_files_and_unsafe_names(self) -> None:
         baseline = self._wheel_entries()
         cases = [

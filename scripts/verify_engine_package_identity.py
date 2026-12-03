@@ -932,13 +932,14 @@ def _validate_sbom(raw: bytes, source: PackageSource) -> None:
         or document.get("version") != 1
     ):
         raise ArchiveIdentityError("wheel SBOM does not match the supported Maturin CycloneDX format")
-    serial = document.get("serialNumber")
-    try:
-        if not isinstance(serial, str) or not serial.startswith("urn:uuid:"):
-            raise ValueError("missing UUID")
-        uuid.UUID(serial[len("urn:uuid:"):])
-    except (ValueError, AttributeError) as exc:
-        raise ArchiveIdentityError("wheel SBOM serialNumber is not a UUID") from exc
+    if "serialNumber" in document:
+        serial = document["serialNumber"]
+        try:
+            if not isinstance(serial, str) or not serial.startswith("urn:uuid:"):
+                raise ValueError("missing UUID")
+            uuid.UUID(serial[len("urn:uuid:"):])
+        except (ValueError, AttributeError) as exc:
+            raise ArchiveIdentityError("wheel SBOM serialNumber is not a UUID") from exc
     metadata = document.get("metadata")
     root_component = metadata.get("component") if isinstance(metadata, dict) else None
     root_package = source.cargo_packages[source.cargo_root_id]
