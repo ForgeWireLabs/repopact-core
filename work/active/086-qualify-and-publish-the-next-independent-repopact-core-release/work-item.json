@@ -66,20 +66,23 @@
         "20261203-wi086-windows-template-inventory-gate-failed",
         "20261203-wi086-template-count-fix-focused-regressions",
         "20261203-wi086-linux-packaged-engine-probe-permission-failed",
-        "20261203-wi086-packaged-engine-probe-mode-focused-passed"
+        "20261203-wi086-packaged-engine-probe-mode-focused-passed",
+        "20261203-wi086-final-platform-qualification"
       ]
     },
     {
       "id": "AC-4",
       "text": "Build and verify reproducible wheel and sdist artifacts, exact identities and inventories, packaged engine handshake, clean installs, stable-version upgrade, mutation/recovery behavior, and safe rollback with transaction state resolved and data preserved.",
-      "state": "pending",
+      "state": "satisfied",
       "evidence": [
         "20261202-wi086-pre-freeze-regression-suite-passed",
         "20261202-wi086-final-pre-freeze-regressions-passed",
         "20261203-wi086-windows-template-inventory-gate-failed",
         "20261203-wi086-template-count-fix-focused-regressions",
         "20261203-wi086-linux-packaged-engine-probe-permission-failed",
-        "20261203-wi086-packaged-engine-probe-mode-focused-passed"
+        "20261203-wi086-packaged-engine-probe-mode-focused-passed",
+        "20261203-wi086-final-platform-qualification",
+        "20261203-wi086-install-migration-recovery-rollback"
       ]
     },
     {

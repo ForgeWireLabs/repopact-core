@@ -1,0 +1,60 @@
+{
+  "$schema": "../../repopact/schemas/evidence-run.schema.json",
+  "id": "20261203-wi086-install-migration-recovery-rollback",
+  "timestamp": "2026-12-03T21:45:08Z",
+  "work_item": "086",
+  "result": "passed",
+  "provenance": "concrete",
+  "commands": [
+    {
+      "command": "Install the exact 4.0.0 Windows wheel into a new CPython 3.12 venv; pip check; run repopact validate and new work-item against a copied valid fixture.",
+      "exit_code": 0,
+      "summary": "Fresh installation resolved the exact declared dependencies, reported repopact 4.0.0, passed pip check, validated the fixture, created a proposed work item through the installed engine, and validated the result."
+    },
+    {
+      "command": "Install the exact 4.0.0 Linux wheel into a new CPython 3.13 venv; pip check; run repopact validate and new work-item against a copied valid fixture.",
+      "exit_code": 0,
+      "summary": "Fresh installation resolved the exact declared dependencies, reported repopact 4.0.0, passed pip check, validated the fixture, created a proposed work item through the installed engine, and validated the result."
+    },
+    {
+      "command": "Install public repopact==3.1.3; validate a committed fixture; pip install --upgrade <exact Windows 4.0.0 wheel>; validate, mutate, and inspect mutation status; restore the complete pre-upgrade backup and reinstall repopact==3.1.3.",
+      "exit_code": 0,
+      "summary": "Windows migration passed from public 3.1.3 to the exact candidate. The 4.0.0 mutation validated and mutation-status reported state clear. A complete pre-upgrade archive including .git had SHA-256 fc5ec351b8bbce3a9070acb89fd98ca1f05371e66931b2057c6bcdb05126e1ca; post-upgrade state was preserved for diagnosis (SHA-256 871d5a742f42b3217f52eff5d7ababf566b9e4f4a9b50db2dce43ce926fa0f4f). After restoring the full backup and the matched 3.1.3 package/engine, pip check and validation passed with no dirty repository state."
+    },
+    {
+      "command": "Install public repopact==3.1.3; validate a committed fixture; pip install --upgrade <exact Linux 4.0.0 wheel>; validate, mutate, and inspect mutation status; restore the complete pre-upgrade backup and reinstall repopact==3.1.3.",
+      "exit_code": 0,
+      "summary": "Linux migration passed from public 3.1.3 to the exact candidate. The 4.0.0 mutation validated and mutation-status reported state clear. A complete pre-upgrade archive including .git had SHA-256 6e815ce21136224304330582be0321b55bfdd0fe6197337a45c1ede13e659a70; post-upgrade state was preserved for diagnosis (SHA-256 0cd3d255804dab0611cab5296f033c5b84f37b14a5782029acd9a69b6fe09fdc). After restoring the full backup and the matched 3.1.3 package/engine, pip check and validation passed with no dirty repository state."
+    },
+    {
+      "command": "cargo test --locked --manifest-path rust/Cargo.toml -p repopact-mutation child_kill -- --nocapture (Windows)",
+      "exit_code": 0,
+      "summary": "Two actual child-process termination tests passed: synchronized mutation-child termination recovery and explicit recovery-child interruption at the exact rollback cursor."
+    },
+    {
+      "command": "cargo test --locked --manifest-path rust/Cargo.toml -p repopact-mutation child_kill -- --nocapture (Linux)",
+      "exit_code": 0,
+      "summary": "Two actual child-process termination tests passed: synchronized mutation-child termination recovery and explicit recovery-child interruption at the exact rollback cursor."
+    }
+  ],
+  "artifacts": [
+    "Windows install/migration/rollback transcript SHA-256 7cfac7caa595ab5348376ef21dd70e72df35fbf91b8f227afd6eadf78457474 (candidate artifact directory)",
+    "Linux install/migration/rollback log SHA-256 cb8aab8d4c0bb583ca28cc30865d13804ab3390a7800d581e4ce3b89562f9da2 (candidate artifact directory)",
+    "Windows child-termination test log SHA-256 93796712782d85f2b89c69be41180dc58cdc0435b563ff78af6752125398d113",
+    "Linux child-termination test log SHA-256 197c20e76a78f2cd872b3794523f4f0fa9ead4045ea79dd55c096eb6a4ec1634",
+    "Linux post-upgrade state archive SHA-256 0cd3d255804dab0611cab5296f033c5b84f37b14a5782029acd9a69b6fe09fdc"
+  ],
+  "environment": {
+    "candidate": {
+      "commit": "8e2dd2c721cdb91e370c677765d4adfac83eedd0",
+      "tree": "48f6bf6999c8e7984829dbd1c360d3ef7ebd021c",
+      "version": "4.0.0",
+      "semantic_identity": "repopact-semantic-v1:sha256:7f18701bcf9f2ee8b294d8d5d8a214c6da4bbd7f7a96ca965a7e8508ac991a6a"
+    },
+    "windows": "Windows 10 Pro x64, CPython 3.12.4; exact matching 4.0.0 and 3.1.3 clients and native engines installed in isolated virtual environments.",
+    "linux": "WSL2 Debian 13 x86_64, CPython 3.13.5; exact matching 4.0.0 and 3.1.3 clients and native engines installed in isolated virtual environments.",
+    "transaction_state": "Candidate mutation status was clear before rollback on both platforms. The pre-upgrade fixture had no transaction journal or receipts; the complete repository archive included .git. Post-upgrade state was retained separately before restoring the pre-upgrade backup.",
+    "hosted_ci_cd": "not invoked",
+    "publication": "not attempted"
+  }
+}

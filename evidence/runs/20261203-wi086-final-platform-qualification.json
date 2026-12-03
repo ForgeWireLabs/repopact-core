@@ -1,0 +1,103 @@
+{
+  "$schema": "../../repopact/schemas/evidence-run.schema.json",
+  "id": "20261203-wi086-final-platform-qualification",
+  "timestamp": "2026-12-03T21:45:08Z",
+  "work_item": "086",
+  "result": "blocked",
+  "provenance": "concrete",
+  "commands": [
+    {
+      "command": "python -m repopact.release_local build --root . --outdir <candidate-artifacts>/windows/dist --revision 8e2dd2c721cdb91e370c677765d4adfac83eedd0 --json",
+      "exit_code": 2,
+      "summary": "Frozen candidate 8e2dd2c721cdb91e370c677765d4adfac83eedd0 (tree 48f6bf6999c8e7984829dbd1c360d3ef7ebd021c). All 7/7 Windows host checks passed, including 559 Python tests (6 skipped); the artifact build was ready and reproducible. The host verification report was incomplete (exit 2) because cross-platform coverage was unavailable to this one-host invocation. Verification report SHA-256: bae754b35a40b1fb4301063c9f0c20ad6578f0676dc9afa3bad9e34e25710577."
+    },
+    {
+      "command": "python -m repopact.release_local build --root . --outdir <candidate-artifacts>/linux/dist --revision 8e2dd2c721cdb91e370c677765d4adfac83eedd0 --json",
+      "exit_code": 2,
+      "summary": "All 7/7 Debian Linux host checks passed, including 559 Python tests (12 skipped); the artifact build was ready and reproducible. The host verification report was incomplete (exit 2) because cross-platform coverage was unavailable to this one-host invocation. Verification report SHA-256: 533d2ed35290626b2241f340cc6179910b3bd6edde5c1527ff942785f64d1479."
+    },
+    {
+      "command": "python -m unittest tests.test_engine_package_identity.ActualMaturinArchiveRegressionTests -v (Windows, exact candidate wheel, sdist, and Cargo metadata)",
+      "exit_code": 0,
+      "summary": "The exact Windows Maturin wheel and sdist passed source-anchored inventory, metadata, trusted executable identity, packaged-engine handshake, and attack-copy fail-closed checks. One actual-archive regression passed."
+    },
+    {
+      "command": "python -m unittest tests.test_engine_package_identity.ActualMaturinArchiveRegressionTests -v (Debian Linux, exact candidate wheel, sdist, and Cargo metadata)",
+      "exit_code": 0,
+      "summary": "The exact Linux Maturin wheel and sdist passed source-anchored inventory, metadata, trusted executable identity, packaged-engine handshake, POSIX executable-mode, and attack-copy fail-closed checks. One actual-archive regression passed."
+    },
+    {
+      "command": "cargo metadata --format-version 1 --locked --manifest-path rust/Cargo.toml; repeat with --all-features (Windows and Linux)",
+      "exit_code": 0,
+      "summary": "Default and all-features Cargo metadata on each host were fully resolved (resolve non-null), each contained 123 packages and pointed to the exact candidate Cargo build directory. Windows metadata SHA-256: c89208ced1c2195322bc7129cebbec0af4245f76793ee744f2413c33900432ae. Linux metadata SHA-256: 29ecf233716e264f635b0390e66ab13609d27f86ba0bdddc498d17e1fc4cad24."
+    },
+    {
+      "command": "python -m repopact.run_conformance --legacy-python --provenance-out <candidate-artifacts>/windows/legacy-comparator-provenance.json",
+      "exit_code": 0,
+      "summary": "Canonical Rust conformance 43/43, legacy Python comparator 43/43, WI050 admission 8/8, and WI079 reference corpus 10/10 passed. Process-image provenance was complete and bound to the clean exact candidate commit and semantic identity; the debug engine SHA-256 was 1b153fecf01dd57f1cebedc0c602f406a8b8c6b371496b033e6f796a4cd22b52. Provenance file SHA-256: e6ed7a65338169a80a4ba0cd21ad2b3c2de9b883afef2bdddaf3642aad08953c."
+    }
+  ],
+  "artifacts": [
+    "Windows wheel repopact-4.0.0-py3-none-win_amd64.whl SHA-256 8ce1121be230be361a0970a5381184edeaa6e2acc1e8601d761e317c7b3df440",
+    "Linux wheel repopact-4.0.0-py3-none-manylinux_2_39_x86_64.whl SHA-256 086761c60b4ef04bece7c1c82dd49da0d2b5e59deb535cf3b9b502d6ffc77d70",
+    "Reproducible sdist repopact-4.0.0.tar.gz SHA-256 2f473cb3d1ee7b5a88c81539736bffafabdf96abb6676556bca8dcc909cbdfbf (identical on Windows and Linux)",
+    "Both wheels contain 89 verified members, 18 schemas, 9 templates, exact dependency metadata, and matched trusted launcher/engine binaries; the sdist contains 280 verified members and 265 verified semantic inputs.",
+    "Windows engine SHA-256 f7edc98daec8aaca830768d434f8ed61ca52a52e7ffaf1232a6f0397fef976c2; launcher SHA-256 1c4ea72b646e59fc6222964be741fdb8a11d9dfa78dd609835416bd690eb1013.",
+    "Linux engine SHA-256 34aca6af5fabbb69069ffe7e3ac4b008954bfd098a31219408aa72533d1d8a6b; launcher SHA-256 4cfd2880a2b2205b3968ffdbed75b6ae1ce51ccf1ab18a5fbb28e15641151ee2.",
+    "Windows release-build-report.json SHA-256 62f6bbbf753aea51d36cac00d640c1d852bb8ec6d699b13545dec2846e2c2dfc; release-manifest.json SHA-256 be458c0aa97c6f2d52bc2e6685c675622fdda7e320cefef00ec600443f9c217f.",
+    "Linux release-build-report.json SHA-256 8999a396ffd4d7a421905e7f910f1b1ba9a0ed8748e1220a447b4ccf0cbba771.",
+    "evidence/runs/20261202-wi086-platform-and-publisher-readiness.json",
+    "evidence/runs/20261203-wi086-windows-3000-second-profile-timeout.json",
+    "evidence/runs/20261203-wi086-windows-template-inventory-gate-failed.json",
+    "evidence/runs/20261203-wi086-linux-packaged-engine-probe-permission-failed.json"
+  ],
+  "environment": {
+    "release_identity": {
+      "version": "4.0.0",
+      "release_label": "absent",
+      "protocol_version": 2,
+      "semantic_identity": "repopact-semantic-v1:sha256:7f18701bcf9f2ee8b294d8d5d8a214c6da4bbd7f7a96ca965a7e8508ac991a6a"
+    },
+    "candidate": {
+      "commit": "8e2dd2c721cdb91e370c677765d4adfac83eedd0",
+      "tree": "48f6bf6999c8e7984829dbd1c360d3ef7ebd021c",
+      "dirty": false
+    },
+    "windows": {
+      "host": "Windows 10 Pro x64",
+      "python": "CPython 3.12.4",
+      "rustc": "1.96.0",
+      "host_checks_passed": 7,
+      "host_checks_required": 7,
+      "python_tests_total": 559,
+      "python_tests_skipped": 6,
+      "profile_report_sha256": "bae754b35a40b1fb4301063c9f0c20ad6578f0676dc9afa3bad9e34e25710577",
+      "build_report_sha256": "62f6bbbf753aea51d36cac00d640c1d852bb8ec6d699b13545dec2846e2c2dfc",
+      "wheel_sha256": "8ce1121be230be361a0970a5381184edeaa6e2acc1e8601d761e317c7b3df440",
+      "sdist_sha256": "2f473cb3d1ee7b5a88c81539736bffafabdf96abb6676556bca8dcc909cbdfbf",
+      "cargo_metadata_sha256": "c89208ced1c2195322bc7129cebbec0af4245f76793ee744f2413c33900432ae"
+    },
+    "linux": {
+      "host": "WSL2 Debian 13 x86_64",
+      "python": "CPython 3.13.5",
+      "rustc": "1.97.1",
+      "host_checks_passed": 7,
+      "host_checks_required": 7,
+      "python_tests_total": 559,
+      "python_tests_skipped": 12,
+      "profile_report_sha256": "533d2ed35290626b2241f340cc6179910b3bd6edde5c1527ff942785f64d1479",
+      "build_report_sha256": "8999a396ffd4d7a421905e7f910f1b1ba9a0ed8748e1220a447b4ccf0cbba771",
+      "wheel_sha256": "086761c60b4ef04bece7c1c82dd49da0d2b5e59deb535cf3b9b502d6ffc77d70",
+      "sdist_sha256": "2f473cb3d1ee7b5a88c81539736bffafabdf96abb6676556bca8dcc909cbdfbf",
+      "cargo_metadata_sha256": "29ecf233716e264f635b0390e66ab13609d27f86ba0bdddc498d17e1fc4cad24"
+    },
+    "macos": {
+      "native_available": false,
+      "profile": "not run; no native macOS host is attached and hosted CI/CD was not authorized"
+    },
+    "publisher": "Trusted Publisher settings remain unverified; see existing platform-and-publisher readiness evidence.",
+    "hosted_ci_cd": "not invoked",
+    "stable_tag": "not created",
+    "publication": "not attempted"
+  }
+}
