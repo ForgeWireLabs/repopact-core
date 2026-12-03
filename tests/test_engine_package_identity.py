@@ -212,8 +212,9 @@ class SyntheticPackageArchiveTests(unittest.TestCase):
         metadata_path.write_text(json.dumps(cargo_metadata), encoding="utf-8")
         target = self.root / "target" / "release"
         target.mkdir(parents=True)
-        (target / "repopact-engine.exe").write_bytes(b"trusted engine bytes")
-        (target / "repopact.exe").write_bytes(b"trusted cli bytes")
+        suffix = ".exe" if os.name == "nt" else ""
+        (target / f"repopact-engine{suffix}").write_bytes(b"trusted engine bytes")
+        (target / f"repopact{suffix}").write_bytes(b"trusted cli bytes")
         self._cargo_target_env = patch.dict(
             os.environ, {"CARGO_TARGET_DIR": str(self.root / "target")}
         )
