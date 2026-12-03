@@ -19,5 +19,6 @@
 *.ico binary
 *.png binary
 # The experimental self-audit mapping snapshots this source file as raw bytes.
-# Pin its checkout representation so every qualification host computes the same digest.
-repopact/self_audit.py text eol=crlf
+# Keep CRLF bytes in the Git blob and disable checkout conversion so every host
+# hashes the same bytes.
+repopact/self_audit.py -text -eol whitespace=cr-at-eol
