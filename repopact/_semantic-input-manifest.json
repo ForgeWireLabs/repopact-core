@@ -676,7 +676,7 @@
     },
     {
       "path": "repopact/self_audit.py",
-      "sha256": "baf4d0a26b270a9829f4a82c2ac1f7e26edc7f6265630075fb5425b6452e640d"
+      "sha256": "3c6774026666e20ed84f8eaa71ba744cd45dfc3fd4eac7d5a0c1adefda470fab"
     },
     {
       "path": "repopact/self_audit_conformance.py",
@@ -1063,5 +1063,5 @@
       "sha256": "5a7986de967c3a0430d71fa89d913cc00af9e304bef7553ed3716bd595f4f091"
     }
   ],
-  "semantic_identity": "repopact-semantic-v1:sha256:c8e52bd1d7b972ee7b9ff241b127438d5d5c3f5da29efb9bd9dce8a3c6e8a55b"
+  "semantic_identity": "repopact-semantic-v1:sha256:edfca0e2f609d575d7e89fb8d7bedbb81cdc28fc77487cb5b6320fdf60a5aebf"
 }
