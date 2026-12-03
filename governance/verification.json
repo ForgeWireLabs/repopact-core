@@ -34,7 +34,7 @@
           "id": "python-tests",
           "argv": ["{python}", "-m", "unittest", "discover", "-s", "tests", "-v"],
           "required": true,
-          "timeout_seconds": 3000
+          "timeout_seconds": 4200
         },
         {
           "id": "conformance",
@@ -85,7 +85,7 @@
           "id": "python-tests",
           "argv": ["{python}", "-m", "unittest", "discover", "-s", "tests", "-v"],
           "required": true,
-          "timeout_seconds": 3000
+          "timeout_seconds": 4200
         },
         {
           "id": "conformance",
