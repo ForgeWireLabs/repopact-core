@@ -9,6 +9,7 @@ import os
 import shutil
 import stat
 import sys
+import sysconfig
 import tarfile
 import tempfile
 import unittest
@@ -141,19 +142,21 @@ def _wheel_contents(source: PackageSource, trusted_dir: Path) -> tuple[dict[str,
     dist_info = f"repopact-{source.version}.dist-info"
     data_dir = f"repopact-{source.version}.data"
     record_path = f"{dist_info}/RECORD"
+    suffix = ".exe" if os.name == "nt" else ""
+    platform_tag = sysconfig.get_platform().replace("-", "_").replace(".", "_")
     contents = dict(source.package_files)
-    contents[f"{data_dir}/scripts/repopact-engine.exe"] = (
-        trusted_dir / "release" / "repopact-engine.exe"
+    contents[f"{data_dir}/scripts/repopact-engine{suffix}"] = (
+        trusted_dir / "release" / f"repopact-engine{suffix}"
     ).read_bytes()
-    contents[f"{data_dir}/scripts/repopact.exe"] = (
-        trusted_dir / "release" / "repopact.exe"
+    contents[f"{data_dir}/scripts/repopact{suffix}"] = (
+        trusted_dir / "release" / f"repopact{suffix}"
     ).read_bytes()
     contents[f"{dist_info}/METADATA"] = _metadata(source)
     contents[f"{dist_info}/WHEEL"] = (
         b"Wheel-Version: 1.0\n"
         b"Generator: maturin (1.15.0)\n"
         b"Root-Is-Purelib: false\n"
-        b"Tag: py3-none-win_amd64\n"
+        + f"Tag: py3-none-{platform_tag}\n".encode("ascii")
     )
     contents[f"{dist_info}/licenses/LICENSE"] = source.source_files["LICENSE"]
     contents[f"{dist_info}/sboms/repopact-engine.cyclonedx.json"] = _sbom(source)
@@ -222,7 +225,8 @@ class SyntheticPackageArchiveTests(unittest.TestCase):
         self.addCleanup(self._cargo_target_env.stop)
         self.source = _source_package(self.root, metadata_path, SOURCE_REVISION)
         self.sdist = self.root / "repopact-3.1.4.dev0.tar.gz"
-        self.wheel = self.root / "repopact-3.1.4.dev0-py3-none-win_amd64.whl"
+        platform_tag = sysconfig.get_platform().replace("-", "_").replace(".", "_")
+        self.wheel = self.root / f"repopact-3.1.4.dev0-py3-none-{platform_tag}.whl"
 
     def test_source_accepts_matching_external_cargo_target_dir(self) -> None:
         external_target = self.root.parent / "external-cargo-target"
@@ -524,8 +528,9 @@ include = [
             len(report["sdist"]["member_inventory"]),
         )
         self.assertTrue(report["source_wheel_sdist_metadata_agreement"])
+        suffix = ".exe" if os.name == "nt" else ""
         self.assertEqual(
-            report["trusted_executables"]["repopact-engine.exe"]["sha256"],
+            report["trusted_executables"][f"repopact-engine{suffix}"]["sha256"],
             report["wheel"]["engine_sha256"],
         )
 
@@ -726,7 +731,8 @@ include = [
 
     def test_wheel_checks_both_executable_digests_before_probe(self) -> None:
         baseline = self._wheel_entries()
-        engine_path = f"repopact-{self.source.version}.data/scripts/repopact-engine.exe"
+        suffix = ".exe" if os.name == "nt" else ""
+        engine_path = f"repopact-{self.source.version}.data/scripts/repopact-engine{suffix}"
         trusted_engine = next(
             data
             for name, data, _mode, _system in baseline
@@ -763,7 +769,7 @@ include = [
 
         copied_target = self.root / "wrong-trust-target"
         shutil.copytree(self.root / "target", copied_target)
-        trusted_engine = copied_target / "release" / "repopact-engine.exe"
+        trusted_engine = copied_target / "release" / f"repopact-engine{suffix}"
         trusted_engine.write_bytes(b"different build output")
         wrong_trust = replace(self.source, cargo_target_directory=copied_target)
         self._write_wheel(path=self.wheel)
