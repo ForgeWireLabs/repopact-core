@@ -4,7 +4,7 @@
   "inputs": [
     {
       "path": ".gitattributes",
-      "sha256": "d9e7ef47061cabcb003b1884d7802f6ed14f4f99b286357e412d093db8f95196"
+      "sha256": "ac84df39234da8a9eb80d5c5af05ab824bc65e5ebc9c01f6a50150a9c9bf1d6a"
     },
     {
       "path": "@projection/pyproject-semantic-build-config.json",
@@ -1063,5 +1063,5 @@
       "sha256": "5a7986de967c3a0430d71fa89d913cc00af9e304bef7553ed3716bd595f4f091"
     }
   ],
-  "semantic_identity": "repopact-semantic-v1:sha256:edfca0e2f609d575d7e89fb8d7bedbb81cdc28fc77487cb5b6320fdf60a5aebf"
+  "semantic_identity": "repopact-semantic-v1:sha256:66f785598189311d1d39f6dcd02d851c05ec47b4c61780ac5cf9729a516c283b"
 }
