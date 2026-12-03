@@ -1,0 +1,128 @@
+name: Publish verified RepoPact artifacts
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Approved stable version (for example 4.0.0)
+        required: true
+        type: string
+
+permissions: {}
+
+concurrency:
+  group: repopact-production-pypi
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: ${{ github.repository == 'ForgeWireLabs/repopact-core' && github.ref == 'refs/heads/main' && vars.REPOPACT_VERIFIED_PYPI_PUBLISH == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: pypi
+    permissions:
+      actions: read
+      contents: read
+      id-token: write
+    steps:
+      - name: Verify and stage approved bytes without rebuilding
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_VERSION: ${{ inputs.version }}
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import base64, hashlib, json, os, pathlib, re, shutil, stat, subprocess, tempfile, zipfile
+
+          def require(ok, message):
+              if not ok:
+                  raise SystemExit(message)
+
+          def api(path, **kwargs):
+              return subprocess.check_output(["gh", "api", path], **kwargs)
+
+          def doc(path):
+              return json.loads(api(path))
+
+          def unique(pairs):
+              result = {}
+              for key, value in pairs:
+                  require(key not in result, "Duplicate approval field")
+                  result[key] = value
+              return result
+
+          repo = "repos/ForgeWireLabs/repopact-core"
+          version = os.environ["RELEASE_VERSION"]
+          require(re.fullmatch(r"(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)", version), "Stable version required")
+          revision = os.environ["GITHUB_SHA"]
+          require(re.fullmatch(r"[0-9a-f]{40}", revision), "Invalid reviewed workflow revision")
+          file = doc(f"{repo}/contents/.github/release-approvals/{version}.json?ref={revision}")
+          require(file["type"] == "file" and file["encoding"] == "base64", "Approval must be a checked-in file")
+          approval = json.loads(base64.b64decode(file["content"]), object_pairs_hook=unique)
+          require(set(approval) == {"version", "source_commit", "source_tree", "artifact_id", "files"}
+                  and approval["version"] == version, "Invalid release approval")
+          commit, tree = approval["source_commit"], approval["source_tree"]
+          require(all(isinstance(x, str) and re.fullmatch(r"[0-9a-f]{40}", x) for x in (commit, tree)), "Invalid source identity")
+          source = doc(f"{repo}/git/commits/{commit}")
+          require(source["sha"] == commit and source["tree"]["sha"] == tree, "Approved source/tree mismatch")
+
+          tag = doc(f"{repo}/git/ref/tags/v{version}")["object"]
+          require(tag["type"] == "tag" and re.fullmatch(r"[0-9a-f]{40}", tag["sha"]), "An approved annotated release tag is required")
+          tagged = doc(f"{repo}/git/tags/{tag['sha']}")
+          require(tagged["tag"] == f"v{version}" and tagged["object"]["type"] == "commit" and tagged["object"]["sha"] == commit, "Release tag does not identify approved source")
+
+          files = approval["files"]
+          prefix = f"repopact-{version}"
+          sdist = f"{prefix}.tar.gz"
+          wheel = re.compile(re.escape(prefix) + r"-[A-Za-z0-9_.-]+\.whl")
+          require(isinstance(files, dict) and 4 <= len(files) <= 32 and sdist in files, "Incomplete approved distribution inventory")
+          for name, digest in files.items():
+              require((name == sdist or wheel.fullmatch(name)) and ".." not in name
+                      and isinstance(digest, str) and re.fullmatch(r"[0-9a-f]{64}", digest), "Invalid approved distribution name or digest")
+          platforms = [x[:-4].rsplit("-", 1)[-1] for x in files if x.endswith(".whl")]
+          require(any(p.startswith("win_") for p in platforms)
+                  and any(p.startswith(("linux_", "manylinux", "musllinux")) for p in platforms)
+                  and any(p.startswith("macosx_") for p in platforms), "Windows, Linux and macOS wheels are required")
+          artifact = approval["artifact_id"]
+          require(type(artifact) is int and artifact > 0, "Invalid staging artifact ID")
+          endpoint = f"{repo}/actions/artifacts/{artifact}"
+          limit = 128 * 1024 * 1024
+          metadata = doc(endpoint)
+          require(metadata["id"] == artifact and not metadata["expired"]
+                  and 0 < metadata["size_in_bytes"] <= limit, "Staging artifact expired or out of bounds")
+          # Never execute staged files or extract archive paths. Only copy exact,
+          # flat, hash-matching distribution bytes into the publishing directory.
+          target = pathlib.Path.cwd() / "verified-dist"
+          require(not target.exists(), "Publishing directory already exists")
+          with tempfile.TemporaryDirectory(dir=os.environ["RUNNER_TEMP"]) as root:
+              archive = pathlib.Path(root) / "staged.zip"
+              with archive.open("wb") as out:
+                  subprocess.run(["gh", "api", endpoint + "/zip"], stdout=out, check=True)
+              require(0 < archive.stat().st_size <= limit, "Downloaded artifact out of bounds")
+              temporary = pathlib.Path(root) / "dist"
+              temporary.mkdir()
+              with zipfile.ZipFile(archive) as sealed:
+                  members = sealed.infolist()
+                  require(len(members) == len(files) and {m.filename for m in members} == files.keys(),
+                          "Artifact names differ from approved inventory")
+                  require(sum(m.file_size for m in members) <= limit, "Uncompressed artifact out of bounds")
+                  for member in members:
+                      kind = stat.S_IFMT(member.external_attr >> 16)
+                      require(not member.is_dir() and kind in (0, stat.S_IFREG), "Artifact contains a nonregular entry")
+                      digest = hashlib.sha256()
+                      size = 0
+                      with sealed.open(member) as src, (temporary / member.filename).open("xb") as dest:
+                          for block in iter(lambda: src.read(1024 * 1024), b""):
+                              size += len(block)
+                              require(size <= member.file_size, "Artifact member exceeds declared size")
+                              digest.update(block)
+                              dest.write(block)
+                      require(size == member.file_size and digest.hexdigest() == files[member.filename],
+                              "Artifact differs from approved bytes: " + member.filename)
+              shutil.copytree(temporary, target)
+          print(f"Verified {len(files)} distributions for {version} from source {commit}")
+          PY
+      - name: Upload only verified distributions to PyPI
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086
+        with:
+          packages-dir: verified-dist/
