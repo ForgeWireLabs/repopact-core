@@ -34,6 +34,7 @@ from verify_engine_package_identity import (  # noqa: E402
     _source_package,
     _dependency_metadata_key,
     _maturin_requirement,
+    _probe_packaged_engine,
     verify_archives,
     verify_sdist,
     verify_wheel,
@@ -41,6 +42,16 @@ from verify_engine_package_identity import (  # noqa: E402
 
 
 SOURCE_REVISION = "a" * 40
+
+
+class PackagedEngineProbeTests(unittest.TestCase):
+    @unittest.skipIf(os.name == "nt", "POSIX executable mode is not required on Windows")
+    def test_temporary_engine_probe_sets_owner_execute_permission(self) -> None:
+        response = _probe_packaged_engine(
+            "repopact-engine",
+            b"#!/bin/sh\nprintf '%s\\n' '{\"ok\":true}'\n",
+        )
+        self.assertEqual({"ok": True}, response)
 
 
 def _metadata(source: PackageSource, *, version: str | None = None) -> bytes:

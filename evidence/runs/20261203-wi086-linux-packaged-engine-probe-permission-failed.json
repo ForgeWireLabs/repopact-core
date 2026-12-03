@@ -1,0 +1,42 @@
+{
+  "$schema": "../../repopact/schemas/evidence-run.schema.json",
+  "id": "20261203-wi086-linux-packaged-engine-probe-permission-failed",
+  "timestamp": "2026-12-03T20:22:22Z",
+  "work_item": "086",
+  "result": "failed",
+  "provenance": "concrete",
+  "commands": [
+    {
+      "command": "python -m repopact.release_local build --root <clean exact-candidate WSL checkout> --outdir <immutable candidate/linux/dist> --revision 6a0f88e55c600cc72229e7692067794697d0d88b --json",
+      "exit_code": 1,
+      "summary": "All seven required Linux host checks passed, including 558 Python tests (12 skipped), conformance, locked Rust workspace tests, resolved Cargo metadata, and SPEC freshness. Artifact verification then failed because the extracted packaged engine could not execute: Permission denied on /tmp/repopact-wheel-engine-*/repopact-engine. No artifacts were copied to the candidate output directory."
+    },
+    {
+      "command": "Inspect scripts/verify_engine_package_identity.py::_probe_packaged_engine and the Linux traceback",
+      "exit_code": 0,
+      "summary": "After matching the wheel executable bytes to trusted local Cargo output, the verifier wrote those bytes to a temporary file but did not set POSIX execute permission. Path.write_bytes created a non-executable file on Linux."
+    }
+  ],
+  "artifacts": [
+    "\\\\wsl.localhost\\Debian\\home\\Jeremy-L\\.cache\\repopact\\release-artifacts\\WI086\\4.0.0\\6a0f88e55c600cc72229e7692067794697d0d88b\\linux\\dist\\release-verification-report.json (SHA-256 61CC76ED1EBE1F01D54F1F8DCEC08E0BC6FF5B951DACD6F4D70A97DD62CE4F11)"
+  ],
+  "environment": {
+    "platform": "linux (WSL2 Debian)",
+    "python": "3.13.5",
+    "candidate_commit": "6a0f88e55c600cc72229e7692067794697d0d88b",
+    "candidate_tree": "203aec33a85d511ac6f34215fbd848d96493a048",
+    "semantic_identity": "repopact-semantic-v1:sha256:1db157abda44ebd6170ca23d21066384b0a0e5a11b409d6c59b083c092887007",
+    "candidate_clean_before": true,
+    "candidate_clean_after": true,
+    "verification_profile": "release",
+    "verification_status": "incomplete",
+    "host_ready": true,
+    "required_steps_passed": 7,
+    "required_step_errors": 0,
+    "artifact_build_started": true,
+    "artifact_build_status": "failed_packaged_engine_permission",
+    "artifacts_copied": false,
+    "hosted_ci_cd": "not invoked",
+    "publication": "not attempted"
+  }
+}

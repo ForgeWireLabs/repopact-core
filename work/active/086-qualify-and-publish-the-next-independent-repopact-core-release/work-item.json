@@ -64,7 +64,9 @@
         "20261203-wi086-focused-regressions-passed-after-profile-corrections",
         "20261203-wi086-windows-3000-second-profile-timeout",
         "20261203-wi086-windows-template-inventory-gate-failed",
-        "20261203-wi086-template-count-fix-focused-regressions"
+        "20261203-wi086-template-count-fix-focused-regressions",
+        "20261203-wi086-linux-packaged-engine-probe-permission-failed",
+        "20261203-wi086-packaged-engine-probe-mode-focused-passed"
       ]
     },
     {
@@ -75,7 +77,9 @@
         "20261202-wi086-pre-freeze-regression-suite-passed",
         "20261202-wi086-final-pre-freeze-regressions-passed",
         "20261203-wi086-windows-template-inventory-gate-failed",
-        "20261203-wi086-template-count-fix-focused-regressions"
+        "20261203-wi086-template-count-fix-focused-regressions",
+        "20261203-wi086-linux-packaged-engine-probe-permission-failed",
+        "20261203-wi086-packaged-engine-probe-mode-focused-passed"
       ]
     },
     {

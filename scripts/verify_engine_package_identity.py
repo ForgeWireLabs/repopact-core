@@ -1062,6 +1062,8 @@ def _probe_packaged_engine(member_name: str, executable: bytes) -> dict[str, Any
     with tempfile.TemporaryDirectory(prefix="repopact-wheel-engine-") as temporary:
         executable_path = Path(temporary) / basename
         executable_path.write_bytes(executable)
+        if os.name != "nt":
+            executable_path.chmod(stat.S_IRUSR | stat.S_IWUSR | stat.S_IXUSR)
         request = {
             "protocol": "repopact-engine",
             "protocol_version": 2,

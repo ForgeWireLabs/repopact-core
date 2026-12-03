@@ -1,0 +1,45 @@
+{
+  "$schema": "../../repopact/schemas/evidence-run.schema.json",
+  "id": "20261203-wi086-packaged-engine-probe-mode-focused-passed",
+  "timestamp": "2026-12-03T20:22:22Z",
+  "work_item": "086",
+  "result": "passed",
+  "provenance": "concrete",
+  "commands": [
+    {
+      "command": "python -m unittest tests.test_engine_package_identity.PackagedEngineProbeTests tests.test_engine_package_identity.SyntheticPackageArchiveTests tests.test_release_build -v (Windows)",
+      "exit_code": 0,
+      "summary": "24 tests ran in 7.493 seconds: 23 passed and the POSIX execute-mode case was skipped on Windows. Synthetic archive verification and release inventory checks passed."
+    },
+    {
+      "command": "python -m unittest tests.test_engine_package_identity.PackagedEngineProbeTests -v (Debian WSL2, candidate worktree with only the two corrected source/test files overlaid)",
+      "exit_code": 0,
+      "summary": "The POSIX probe regression ran and passed in 0.003 seconds. It created a private temporary script, set owner-only execute permission, launched it, and parsed its handshake JSON. The Linux worktree was restored to the clean 6a0f88e commit immediately afterward."
+    },
+    {
+      "command": "python scripts/generate_engine_semantic_identity.py --update; python scripts/generate_engine_semantic_identity.py --check; repopact documentation snapshot engine-semantic-compatibility",
+      "exit_code": 0,
+      "summary": "Canonical semantic identity and the affected engine-semantic-compatibility source snapshot were regenerated. Identity is repopact-semantic-v1:sha256:7f18701bcf9f2ee8b294d8d5d8a214c6da4bbd7f7a96ca965a7e8508ac991a6a."
+    }
+  ],
+  "artifacts": [
+    "scripts/verify_engine_package_identity.py",
+    "tests/test_engine_package_identity.py",
+    "repopact/_semantic_identity.json",
+    "repopact/_semantic-input-manifest.json",
+    "governance/documentation-mappings.json"
+  ],
+  "environment": {
+    "candidate_base_commit": "6a0f88e55c600cc72229e7692067794697d0d88b",
+    "candidate_base_tree": "203aec33a85d511ac6f34215fbd848d96493a048",
+    "windows_python": "3.12",
+    "linux_python": "3.13.5",
+    "windows_focused_tests_ran": 24,
+    "windows_focused_tests_skipped": 1,
+    "linux_posix_regression_ran": 1,
+    "linux_posix_regression_passed": true,
+    "semantic_identity_after_correction": "repopact-semantic-v1:sha256:7f18701bcf9f2ee8b294d8d5d8a214c6da4bbd7f7a96ca965a7e8508ac991a6a",
+    "hosted_ci_cd": "not invoked",
+    "publication": "not attempted"
+  }
+}
