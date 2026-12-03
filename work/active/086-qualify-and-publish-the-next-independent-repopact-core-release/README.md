@@ -9,14 +9,14 @@ Deliver an independently qualified Core release under [Decision 0082](../../../d
 ## Current baseline
 
 - WI085 is completed and integrated via PR #35; release preparation merged through PR #36 at `8028308446dd86377c14aa193172e86cb779256c`.
-- The earlier development-identity full-suite failure remains preserved. Stable-identity focused archive/verifier, candidate-binding, session and adoption regressions pass using a matching local debug engine; an initial stale installed-engine timeout is preserved separately. No release profile has yet run against a frozen 4.0.0 candidate.
+- The earlier development-identity full-suite failure remains preserved. Stable-identity focused archive/verifier, candidate-binding, session and adoption regressions pass using a matching local debug engine; an initial stale installed-engine timeout is preserved separately. Two frozen Windows candidates have now run the declared profile: the first hit the old 3000-second Python-suite timeout, and the second passed all seven host steps (557 tests; five skipped) before artifact verification found the stale eight-template expectation. Both reports are retained. The verifier now expects the nine checked-in templates and has a source-inventory regression; final Windows qualification is pending on the corrected candidate.
 - Decision 0082 approves 4.0.0 and its migration boundary based on incompatible protocol, exact dependency admission, and transaction-state changes. The stable candidate identity is synchronized but remains unpublished; the latest public stable is 3.1.3.
 - See the [compatibility audit](../../../research/core-next-release-compatibility-audit.md) and [runbook](../../../research/release-runbook.md).
 
 ## Remaining execution
 
 AC-2: satisfied through Decision 0082, synchronized 4.0.0 identity, migration notes and focused pre-freeze regressions.
-AC-3: freeze one clean candidate; complete host preparation for Windows, Linux and macOS.  
+AC-3: freeze the corrected candidate; complete host preparation for Windows, Linux and macOS. Native macOS execution remains unavailable here.
 AC-4: prove reproducible artifacts, complete archive identity, installed behavior, upgrade/recovery/rollback and immutable artifact retention.  
 AC-5: verify publisher authorization and destinations; publish only approved exact artifacts.  
 AC-6: verify public installation/hashes and restore the distinct development identity.

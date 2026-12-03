@@ -1,0 +1,50 @@
+{
+  "$schema": "../../repopact/schemas/evidence-run.schema.json",
+  "id": "20261203-wi086-template-count-fix-focused-regressions",
+  "timestamp": "2026-12-03T19:07:20Z",
+  "work_item": "086",
+  "result": "passed",
+  "provenance": "concrete",
+  "commands": [
+    {
+      "command": "python -m unittest tests.test_release_build tests.test_engine_package_identity -v",
+      "exit_code": 0,
+      "summary": "24 tests ran in 7.584 seconds: 23 passed and the actual-archive case was skipped because final candidate artifacts had not yet been produced. Coverage includes the new source-inventory/count consistency regression, wheel inspection, both SBOM serial-number cases, and archive identity/security fixtures."
+    },
+    {
+      "command": "python -m repopact.cli validate --root . (REPOPACT_ENGINE points to the matching Windows debug engine)",
+      "exit_code": 0,
+      "summary": "Canonical repository validation passed."
+    },
+    {
+      "command": "python scripts/generate_engine_semantic_identity.py --update; python scripts/generate_engine_semantic_identity.py --check; repopact documentation snapshot documentation-freshness-tooling; repopact documentation snapshot engine-semantic-compatibility",
+      "exit_code": 0,
+      "summary": "Semantic identity was regenerated after correcting release inventory expectations. The two affected source-to-documentation snapshots were recomputed through canonical tooling. The resulting identity is repopact-semantic-v1:sha256:1db157abda44ebd6170ca23d21066384b0a0e5a11b409d6c59b083c092887007."
+    },
+    {
+      "command": "python -m repopact.cli check-frozen --base origin/main; git diff --check",
+      "exit_code": 0,
+      "summary": "No frozen-surface changes were detected and the patch passed whitespace validation."
+    }
+  ],
+  "artifacts": [
+    "repopact/release_build.py",
+    "tests/test_release_build.py",
+    "repopact/_semantic_identity.json",
+    "repopact/_semantic-input-manifest.json",
+    "governance/documentation-mappings.json"
+  ],
+  "environment": {
+    "platform": "windows",
+    "python": "3.12",
+    "candidate_base_commit": "837a2ecd1d2b098e857208ae88fde5b7c9edabbe",
+    "candidate_base_tree": "30eeb81d7258c3393f815d940e58e256e0d62c76",
+    "candidate_worktree_dirty": true,
+    "semantic_identity_after_correction": "repopact-semantic-v1:sha256:1db157abda44ebd6170ca23d21066384b0a0e5a11b409d6c59b083c092887007",
+    "focused_tests_ran": 24,
+    "focused_tests_passed": 23,
+    "focused_tests_skipped": 1,
+    "hosted_ci_cd": "not invoked",
+    "publication": "not attempted"
+  }
+}

@@ -21,7 +21,7 @@
       ],
       "description": "The opt-in mapping diagnostics and snapshot command are explained by the adopter-facing freshness guide.",
       "snapshot": {
-        "source_digest": "ba947a5944750ac4553a97214f71d1cf63d91ce1b52c8654d9c6cc1dc4b92751",
+        "source_digest": "c4c79702736462af0113451f974f908a4010f25be02996cacf9defab5d6b3c6a",
         "documentation_digest": "6a7b56a721f7965e9cafedb5f980758d186016f15bb4be426b429c9c0d8b618b"
       }
     },
@@ -80,7 +80,7 @@
       ],
       "description": "The installation and packaging guide explains semantic identity, same-process admission, exact runtime dependency checks, migration, no-replay handling for uncertain outcomes, wheel payload and packaged-engine verification, the separate WI079 self-audit reference corpus, and the limits of executable provenance.",
       "snapshot": {
-        "source_digest": "8e5f13d81bcb45c7db044d161e94c6e4389831eb5061727e722e236f97e5e889",
+        "source_digest": "1bfed3e8bb8bc5ff52779a718ddcd2a322ec4c581e4b5434d6c8a35f66f85214",
         "documentation_digest": "89fb842383421b110bb99edf57572e6b91a0a4d7914f104f7314841496660c4f"
       }
     },

@@ -61,7 +61,10 @@
         "20261202-wi086-final-pre-freeze-regressions-passed",
         "20261203-wi086-windows-frozen-candidate-profile-failed-detailed",
         "20261203-wi086-focused-regressions-first-attempt-failed",
-        "20261203-wi086-focused-regressions-passed-after-profile-corrections"
+        "20261203-wi086-focused-regressions-passed-after-profile-corrections",
+        "20261203-wi086-windows-3000-second-profile-timeout",
+        "20261203-wi086-windows-template-inventory-gate-failed",
+        "20261203-wi086-template-count-fix-focused-regressions"
       ]
     },
     {
@@ -70,7 +73,9 @@
       "state": "pending",
       "evidence": [
         "20261202-wi086-pre-freeze-regression-suite-passed",
-        "20261202-wi086-final-pre-freeze-regressions-passed"
+        "20261202-wi086-final-pre-freeze-regressions-passed",
+        "20261203-wi086-windows-template-inventory-gate-failed",
+        "20261203-wi086-template-count-fix-focused-regressions"
       ]
     },
     {
@@ -89,6 +94,6 @@
     }
   ],
   "created": "2026-12-02",
-  "updated": "2026-12-02",
+  "updated": "2026-12-03",
   "lead": "tooling-owner"
 }

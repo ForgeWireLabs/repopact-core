@@ -1,0 +1,40 @@
+{
+  "$schema": "../../repopact/schemas/evidence-run.schema.json",
+  "id": "20261203-wi086-windows-3000-second-profile-timeout",
+  "timestamp": "2026-12-03T19:07:20Z",
+  "work_item": "086",
+  "result": "failed",
+  "provenance": "concrete",
+  "commands": [
+    {
+      "command": "python -m repopact.release_local build --root <clean candidate worktree> --outdir <immutable candidate/windows/dist> --revision e6cc8e582d61dc8c5ac5a463d9dfbdd9285254e8 --json",
+      "exit_code": 1,
+      "summary": "The Windows release profile ran for 3089.265 seconds and timed out the required Python suite at its configured 3000-second limit. The candidate stayed clean; artifact construction did not start."
+    },
+    {
+      "command": "Inspect release-verification-report.json",
+      "exit_code": 0,
+      "summary": "Engine build, canonical validation, conformance, locked Rust workspace tests, resolved Cargo metadata, and SPEC freshness passed. The Python suite timed out after 3000.046 seconds while running test_exact_tagged_release_tree_is_accepted; this was a timeout, not an assertion failure."
+    }
+  ],
+  "artifacts": [
+    "C:\\Projects\\repopact-core-artifacts-final\\WI086\\4.0.0\\e6cc8e582d61dc8c5ac5a463d9dfbdd9285254e8\\windows\\dist\\release-verification-report.json (SHA-256 7D4CD67513ECD0BE453684F1B2E2091F5C211221A72C1E16B854E7F69D665159)"
+  ],
+  "environment": {
+    "platform": "windows",
+    "python": "3.12",
+    "candidate_commit": "e6cc8e582d61dc8c5ac5a463d9dfbdd9285254e8",
+    "candidate_tree": "d07c84a229ae7589ab4489b051f34046276c0775",
+    "semantic_identity": "repopact-semantic-v1:sha256:79f4e80048e23ae62c12410f928618eace2cf610275bec072e7edf5ea377165c",
+    "candidate_clean_before": true,
+    "candidate_clean_after": true,
+    "verification_profile": "release",
+    "verification_status": "error",
+    "host_ready": true,
+    "python_test_timeout_seconds": 3000,
+    "artifact_build_started": false,
+    "linux_and_macos": "not run in this invocation",
+    "hosted_ci_cd": "not invoked",
+    "publication": "not attempted"
+  }
+}
