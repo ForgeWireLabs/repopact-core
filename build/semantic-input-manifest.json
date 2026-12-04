@@ -496,7 +496,7 @@
     },
     {
       "path": "repopact/doctor.py",
-      "sha256": "c067216debbc961a5dca98cc1b600513bd4e70bab9ab145cbaddf07b1fa0ad10"
+      "sha256": "4a467204fe8341f050137b45a8b8617d8c8301cb246dbe35e76abaf14d3661ef"
     },
     {
       "path": "repopact/documentation_mappings.py",
@@ -508,7 +508,7 @@
     },
     {
       "path": "repopact/engine_client.py",
-      "sha256": "4deb06c918e0ec6d06416e9e2f385a1805224fcb7cfaa068fa13e65a7a484642"
+      "sha256": "cad58a80643c012fd11c14a6316aa8dda1944b12352b40974ad20f0724ddccfd"
     },
     {
       "path": "repopact/engine_session.py",
@@ -676,7 +676,7 @@
     },
     {
       "path": "repopact/self_audit.py",
-      "sha256": "3c6774026666e20ed84f8eaa71ba744cd45dfc3fd4eac7d5a0c1adefda470fab"
+      "sha256": "c42389d43b49391e66b73d4e975881242d4f56b7a690f6705684ea132b331886"
     },
     {
       "path": "repopact/self_audit_conformance.py",
@@ -1063,5 +1063,5 @@
       "sha256": "8668481900525ac127f6861e36af47604a8f5eefa8b3bb60d904d1d3e19f0570"
     }
   ],
-  "semantic_identity": "repopact-semantic-v1:sha256:7f18701bcf9f2ee8b294d8d5d8a214c6da4bbd7f7a96ca965a7e8508ac991a6a"
+  "semantic_identity": "repopact-semantic-v1:sha256:5980d480dbc9bee85fb097e4b35a360e129c112eed4d83d73be3278db71cf0d5"
 }

@@ -24,8 +24,16 @@ Python validator when the engine is missing or incompatible.
 
 The engine reports separate protocol, product-version, and semantic-contract
 identities. Conformance evidence also records the exact executable image and
-SHA-256. These claims answer different questions; a semantic identity or file
-digest alone does not prove that executable bytes came from a trusted publisher.
+SHA-256. Image lookup uses the host-native API: Windows process-image queries,
+Linux `/proc/<pid>/exe`, and Darwin `libproc` `proc_pidpath`. A denied or
+unavailable lookup, a missing or truncated path, or an image that cannot be
+read leaves provenance incomplete. The configured executable is hashed before
+launch, the observed process image at launch, and the image again after the
+run; complete provenance requires matching paths, file identities, and
+digests. A wrapper or interpreter image therefore stays incomplete when it
+differs from the selected engine. These claims answer different questions; a
+semantic identity or file digest alone does not prove that executable bytes
+came from a trusted publisher.
 See [Decision 0077](../../decisions/0077-engine-semantic-compatibility-identity.md)
 for the input closure, versioning, and limits.
 

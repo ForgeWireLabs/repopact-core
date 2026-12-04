@@ -98,6 +98,10 @@ def _file_state(root: Path, rel: str) -> dict[str, Any]:
     name = PurePosixPath(rel)
     if name.is_absolute() or ".." in name.parts or not rel or "\\" in rel:
         raise SelfAuditError("Unsafe Git path in candidate")
+    try:
+        root = root.resolve()
+    except (OSError, RuntimeError) as exc:
+        raise SelfAuditError("Repository root is inaccessible") from exc
     path = root.joinpath(*name.parts)
     try:
         parent = path.parent.resolve()

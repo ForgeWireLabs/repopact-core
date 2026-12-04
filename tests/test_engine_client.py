@@ -202,7 +202,8 @@ class EngineClientContractTests(unittest.TestCase):
                 client_type.return_value.call.return_value = response
                 from repopact.new import new_work_item
                 created = new_work_item("Probe", date(2026, 9, 25), root=root, status="proposed")
-            self.assertEqual(root / "work/proposed/001-probe/work-item.json", created)
+            expected = (root / "work/proposed/001-probe/work-item.json").resolve()
+            self.assertEqual(expected, created.resolve())
             client_type.return_value.call.assert_called_once_with(
                 "work.propose", root=root,
                 params={

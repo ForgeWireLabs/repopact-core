@@ -80,8 +80,8 @@
       ],
       "description": "The installation and packaging guide explains semantic identity, same-process admission, exact runtime dependency checks, migration, no-replay handling for uncertain outcomes, wheel payload and packaged-engine verification, the separate WI079 self-audit reference corpus, and the limits of executable provenance.",
       "snapshot": {
-        "source_digest": "948b767cd27c50827a6464e7c48d6584d30c9dd80172e2128d3ca48140752c07",
-        "documentation_digest": "89fb842383421b110bb99edf57572e6b91a0a4d7914f104f7314841496660c4f"
+        "source_digest": "3c5a824fd5913a5395f0fddec765f8e5706134740d70ddfb3b52d353ac3ea55f",
+        "documentation_digest": "354cd288025b980711be3a23e18cef1daa3a899c07be6cad233507a3868d2639"
       }
     },
     {
@@ -117,8 +117,8 @@
       ],
       "description": "The experimental self-audit CLI and opt-in instruction template explain candidate snapshots and freshness checks across committed, staged, unstaged, and nonignored untracked paths, controlled finding-status failures, and instruction-only limits.",
       "snapshot": {
-        "source_digest": "3cd849d454e786d4e0f14f2a2dbb94647d013809cbf88487702db14f6189dcf4",
-        "documentation_digest": "f2c49508d18eecc791447758aa5022b6c61582b079e2e9aa4a698d6daefa88ca"
+        "source_digest": "c1df52d44d9ff450a7bfd3251d8e9e8d4f33aa62de100c05cac163ca561ea2b0",
+        "documentation_digest": "de45839a80461ce10a6e0f3069b06f7e1370edecaa84b59cd072fe903217ef49"
       }
     },
     {

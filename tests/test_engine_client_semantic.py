@@ -1,8 +1,10 @@
 from __future__ import annotations
 
+import ctypes
 import json
 import os
 import sys
+import subprocess
 import tempfile
 import time
 import unittest
@@ -117,6 +119,159 @@ class EngineClientSemanticAdmissionTests(unittest.TestCase):
         if not path.exists():
             return []
         return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
+
+    def test_process_image_path_observes_actual_child_executable(self):
+        process = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(10)"])
+        try:
+            observed = engine_client._process_image_path(process.pid)
+            self.assertIsNotNone(observed)
+            self.assertEqual(Path(sys.executable).resolve(strict=True), observed)
+        finally:
+            process.terminate()
+            process.wait(timeout=5)
+
+    def test_darwin_process_image_uses_libproc_and_verifies_returned_path(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            image = Path(temporary) / "native-engine"
+            image.write_bytes(b"native image")
+            image_bytes = os.fsencode(str(image.resolve()))
+
+            def proc_pidpath(pid, buffer, capacity):
+                self.assertEqual(4312, pid)
+                self.assertEqual(4096, capacity)
+                ctypes.memmove(buffer, image_bytes + b"\0", len(image_bytes) + 1)
+                return len(image_bytes)
+
+            libproc = mock.Mock()
+            libproc.proc_pidpath.side_effect = proc_pidpath
+            with (
+                mock.patch("ctypes.CDLL", return_value=libproc) as load_library,
+                mock.patch.object(engine_client.sys, "platform", "darwin"),
+            ):
+                observed = engine_client._process_image_path(4312)
+            self.assertEqual(image.resolve(strict=True), observed)
+            load_library.assert_called_once_with("/usr/lib/libproc.dylib", use_errno=True)
+
+    def test_darwin_process_image_fails_closed_when_unavailable_or_truncated(self):
+        with mock.patch.object(engine_client.sys, "platform", "darwin"):
+            with mock.patch("ctypes.CDLL", side_effect=OSError("libproc unavailable")):
+                self.assertIsNone(engine_client._process_image_path(4312))
+
+            def truncated_path(_pid, buffer, capacity):
+                ctypes.memset(buffer, ord("x"), capacity)
+                return capacity - 1
+
+            libproc = mock.Mock()
+            libproc.proc_pidpath.side_effect = truncated_path
+            with mock.patch("ctypes.CDLL", return_value=libproc):
+                self.assertIsNone(engine_client._process_image_path(4312))
+
+            libproc.proc_pidpath.side_effect = lambda _pid, _buffer, _capacity: 0
+            with mock.patch("ctypes.CDLL", return_value=libproc):
+                self.assertIsNone(engine_client._process_image_path(4312))
+
+        with tempfile.TemporaryDirectory() as temporary:
+            missing = os.fsencode(str(Path(temporary) / "missing-image"))
+
+            def missing_path(_pid, buffer, _capacity):
+                ctypes.memmove(buffer, missing + b"\0", len(missing) + 1)
+                return len(missing)
+
+            libproc = mock.Mock()
+            libproc.proc_pidpath.side_effect = missing_path
+            with (
+                mock.patch("ctypes.CDLL", return_value=libproc),
+                mock.patch.object(engine_client.sys, "platform", "darwin"),
+            ):
+                self.assertIsNone(engine_client._process_image_path(4312))
+
+    def test_provenance_is_incomplete_when_host_cannot_expose_image(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            client, _events, _mutation = self.make_client(Path(temporary))
+            try:
+                with mock.patch.object(engine_client, "_process_image_path", return_value=None):
+                    client.call("validate")
+                evidence = client.provenance()
+                self.assertEqual("incomplete", evidence["status"])
+                self.assertIsNone(evidence["executable"]["process_image_path"])
+                self.assertIsNone(evidence["executable"]["sha256_at_process_image"])
+                self.assertIn(
+                    "host did not expose the child process image path",
+                    evidence["incomplete_reasons"],
+                )
+            finally:
+                client.close()
+
+    def test_provenance_is_incomplete_when_process_image_cannot_be_read(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            client, _events, _mutation = self.make_client(Path(temporary))
+            snapshot = engine_client._file_snapshot
+
+            def unreadable_image(path):
+                if path.resolve() != client.engine:
+                    return None
+                return snapshot(path)
+
+            try:
+                with mock.patch.object(engine_client, "_file_snapshot", side_effect=unreadable_image):
+                    client.call("validate")
+                    evidence = client.provenance()
+                self.assertEqual("incomplete", evidence["status"])
+                self.assertIsNone(evidence["executable"]["sha256_at_process_image"])
+                self.assertIn(
+                    "process image file identity could not be captured at launch",
+                    evidence["incomplete_reasons"],
+                )
+            finally:
+                client.close()
+
+    def test_provenance_rejects_replacement_across_launch_image_and_post_run(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            executable = Path(temporary) / "engine"
+            executable.write_bytes(b"selected executable before launch")
+            before = engine_client._file_snapshot(executable)
+            self.assertIsNotNone(before)
+            replacement = executable.with_name("replacement")
+            replacement.write_bytes(b"different process image bytes")
+            os.replace(replacement, executable)
+            at_image = engine_client._file_snapshot(executable)
+            self.assertIsNotNone(at_image)
+            post_run = executable.with_name("post-run")
+            post_run.write_bytes(b"different bytes after the run")
+            os.replace(post_run, executable)
+
+            client = engine_client.EngineClient(engine=executable)
+            client._engine_metadata = {
+                "semantic_identity": SEMANTIC_ID,
+                "build_info": {
+                    "source_revision": "0123456789abcdef0123456789abcdef01234567",
+                    "rustc_version": "rustc 1.97.1; host: test-host",
+                    "target": "test-target",
+                    "profile": "release",
+                },
+            }
+            client._launch_provenance = {
+                "configured_path": str(executable.resolve()),
+                "pid": 4312,
+                "before_launch": before,
+                "process_image_path": str(executable.resolve()),
+                "image_at_launch": at_image,
+            }
+            evidence = client.provenance()
+            self.assertEqual("incomplete", evidence["status"])
+            self.assertIn(
+                "selected executable file identity changed before process-image capture",
+                evidence["incomplete_reasons"],
+            )
+            self.assertIn(
+                "process image file identity changed during the conformance run",
+                evidence["incomplete_reasons"],
+            )
+            self.assertIn(
+                "pre-launch, process-image, and post-run executable digests differ or are incomplete",
+                evidence["incomplete_reasons"],
+            )
+            self.assertIsNone(evidence["executable"]["sha256"])
 
     def test_handshake_admission_and_operations_share_one_live_process(self):
         with tempfile.TemporaryDirectory() as temporary:

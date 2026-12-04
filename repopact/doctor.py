@@ -229,6 +229,10 @@ def _dead_source_of_truth(root: Path) -> list[Finding]:
 # --- orchestration ----------------------------------------------------------
 
 def diagnose(root: Path) -> list[Finding]:
+    # Mapping inspection resolves configured paths before returning them. Use
+    # the same canonical spelling here so aliases such as /var and
+    # /private/var remain root-relative for read-only diagnostics.
+    root = root.resolve()
     findings: list[Finding] = []
     findings += _missing_root_contract(root)
     findings += _stale_registry(root)[0]
