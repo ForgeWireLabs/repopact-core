@@ -1,0 +1,118 @@
+{
+  "$schema": "../../repopact/schemas/evidence-run.schema.json",
+  "id": "20261204-wi086-main-reconciliation-focused-regressions",
+  "timestamp": "2026-12-04T21:26:05Z",
+  "work_item": "086",
+  "result": "passed",
+  "provenance": "concrete",
+  "commands": [
+    {
+      "command": "Windows focused WI086 portability regressions: python -m unittest -v (15 named tests)",
+      "exit_code": 0,
+      "summary": "15 tests ran: 14 passed and the POSIX-only root-symlink alias test was skipped on Windows."
+    },
+    {
+      "command": "Debian WSL 13 focused WI086 portability regressions using /home/Jeremy-L/.cache/repopact-wi086-corrective-venv/bin/python -m unittest -v (same 15 named tests)",
+      "exit_code": 0,
+      "summary": "All 15 selected tests passed; the POSIX symlink-root alias regression executed."
+    },
+    {
+      "command": "python scripts/generate_engine_semantic_identity.py --update; python scripts/generate_engine_semantic_identity.py --check",
+      "exit_code": 0,
+      "summary": "Canonical semantic identity regenerated for merged SPEC.md and the three portability inputs; check reports current."
+    },
+    {
+      "command": "CARGO_TARGET_DIR=<existing WI086 candidate-prep Windows cache> cargo build --locked --manifest-path rust/Cargo.toml -p repopact-engine",
+      "exit_code": 0,
+      "summary": "Incremental candidate engine build completed successfully."
+    },
+    {
+      "command": "repopact documentation snapshot generated-spec-reference --root .",
+      "exit_code": 0,
+      "summary": "Canonical source digest 59bd04de108d10db555e9f9158807290b3c998c0bd6107bf70df3df802d79f00; documentation digest d60d9147c51095891aeaa0ee3944f928f31f974d79bbf82ff0c636ce08f25cd3."
+    },
+    {
+      "command": "repopact documentation snapshot engine-semantic-compatibility --root .",
+      "exit_code": 0,
+      "summary": "Canonical source digest 4ccb5ba8f2c906a8500aad30b43e44d894d7f259d84563dfe9c41c7d1acb29c0; documentation digest 354cd288025b980711be3a23e18cef1daa3a899c07be6cad233507a3868d2639."
+    }
+  ],
+  "artifacts": [
+    "C:/Projects/repopact-core-artifacts-final/WI086/failed-macos-attempt1/wi086-macos-attempt-1-failed-evidence.zip (SHA-256 59951b3e6fb69ef5defa0740056a4409880e4525086f9cc09d1bb85a798d7d56)",
+    "C:/Projects/repopact-core-artifacts-final/WI086/failed-macos-attempt1/job-144718490981.log (SHA-256 1c2950b514e476ceac8722ecdbb620690c71ad61e894f9dc4df52798963897dc)",
+    "evidence/runs/20261203-wi086-final-platform-qualification.json (historical artifact source 8e2dd2c721cdb91e370c677765d4adfac83eedd0; retained, not reattributed)",
+    "evidence/runs/20261203-wi086-install-migration-recovery-rollback.json (historical artifact source 8e2dd2c721cdb91e370c677765d4adfac83eedd0; retained, not reattributed)"
+  ],
+  "environment": {
+    "test_source_commit": "7867a37aa853c0768a8091c07047c78aea16d352",
+    "test_source_tree": "902e97c2ec8218ec3c214f4af3ab346a58247d84",
+    "semantic_identity": "repopact-semantic-v1:sha256:30f4e90c4aee7e725558545c897ed4229df45044d4b50636c7982e7ee2b9c2e5",
+    "merge_parents": [
+      "1a8ec0acb0851bb49e914d52b9314dd98f2c7293",
+      "306adc905ca3a3b030c668d2aa57c4192589c2e6"
+    ],
+    "wi078_preserved": true,
+    "focused_test_names": [
+      "tests.test_documentation_mappings.DocumentationMappingTests.test_doctor_surfaces_drift_without_changing_records",
+      "tests.test_documentation_mappings.DocumentationMappingTests.test_doctor_surfaces_real_drift_through_symlinked_root_alias",
+      "tests.test_local_storage.LocalValidationStorageTests.test_inventory_reports_active_unsealed_owned_target",
+      "tests.test_engine_client.EngineClientContractTests.test_direct_new_work_item_uses_typed_engine_mutation",
+      "tests.test_engine_client_semantic.EngineClientSemanticAdmissionTests.test_process_image_path_observes_actual_child_executable",
+      "tests.test_engine_client_semantic.EngineClientSemanticAdmissionTests.test_darwin_process_image_uses_libproc_and_verifies_returned_path",
+      "tests.test_engine_client_semantic.EngineClientSemanticAdmissionTests.test_darwin_process_image_fails_closed_when_unavailable_or_truncated",
+      "tests.test_engine_client_semantic.EngineClientSemanticAdmissionTests.test_provenance_is_incomplete_when_host_cannot_expose_image",
+      "tests.test_engine_client_semantic.EngineClientSemanticAdmissionTests.test_provenance_is_incomplete_when_process_image_cannot_be_read",
+      "tests.test_engine_client_semantic.EngineClientSemanticAdmissionTests.test_provenance_rejects_replacement_across_launch_image_and_post_run",
+      "tests.test_engine_client_semantic.EngineClientSemanticAdmissionTests.test_provenance_marks_wrapper_process_image_incomplete",
+      "tests.test_self_audit.CandidateAuditTests.test_symlink_parent_cycle_fails_as_incomplete",
+      "tests.test_self_audit.CandidateAuditTests.test_deleted_file_under_missing_parent_is_recorded",
+      "tests.test_self_audit.CandidateAuditTests.test_symlink_parent_escape_is_rejected",
+      "tests.test_self_audit.CandidateAuditTests.test_symlink_target_is_hashed_not_followed"
+    ],
+    "windows": {
+      "platform": "Windows 10 10.0.19045",
+      "python": "3.12.4",
+      "rpds_py": "2026.9.1",
+      "ran": 15,
+      "passed": 14,
+      "skipped": 1,
+      "skipped_test": "test_doctor_surfaces_real_drift_through_symlinked_root_alias"
+    },
+    "linux": {
+      "platform": "Debian GNU/Linux 13 (trixie) under WSL; focused evidence is not native Linux release qualification",
+      "python": "3.13.5",
+      "rpds_py": "2026.9.1",
+      "ran": 15,
+      "passed": 15,
+      "skipped": 0,
+      "environment": "/home/Jeremy-L/.cache/repopact-wi086-corrective-venv"
+    },
+    "historical_wrong_dependency_attempt": {
+      "platform": "Debian GNU/Linux 13 under WSL",
+      "python": "3.13.5",
+      "ambient_rpds_py": "2026.6.3",
+      "required_rpds_py": "2026.9.1",
+      "outcome": "two engine tests failed in the initial focused batch under the ambient user-site environment; rerun in the pinned venv passed",
+      "classification": "environment dependency mismatch, not a source regression",
+      "standalone_raw_transcript": "not found in the repository evidence store"
+    },
+    "macos_attempt_1": {
+      "run_id": "47236974056",
+      "job_id": "144718490981",
+      "artifact_id": "15788674855",
+      "source_commit": "8e2dd2c721cdb91e370c677765d4adfac83eedd0",
+      "source_tree": "48f6bf6999c8e7984829dbd1c360d3ef7ebd021c",
+      "platform": "macOS 15.8.2 arm64",
+      "python": "3.13.17",
+      "rustc": "1.97.1",
+      "profile_steps": "7 executed, 5 passed, 2 required failures",
+      "python_tests": "559 ran, 3 failures, 2 errors, 12 skipped",
+      "zip_sha256": "59951b3e6fb69ef5defa0740056a4409880e4525086f9cc09d1bb85a798d7d56",
+      "job_log_sha256": "1c2950b514e476ceac8722ecdbb620690c71ad61e894f9dc4df52798963897dc",
+      "status": "failed; preserved as historical evidence"
+    },
+    "current_candidate_release_profile": "not run; AC-3 and AC-4 remain pending",
+    "hosted_ci_cd": "not invoked",
+    "publication": "not attempted"
+  }
+}
