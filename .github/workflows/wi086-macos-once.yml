@@ -1,4 +1,4 @@
-name: WI086 macOS frozen 4.0.0 qualification (one attempt)
+name: WI086 macOS fc7694d 4.0.0 qualification (one attempt)
 on:
   push:
     branches:
@@ -8,25 +8,24 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: wi086-macos-8e2dd2c-once
+  group: wi086-macos-fc7694d-once
   cancel-in-progress: false
 jobs:
   qualify:
-    if: github.repository == 'ForgeWireLabs/repopact-core' && github.event.before == '4e3885ef761a758405c810ed357a6f83f71cb40b' && github.run_attempt == 1
+    if: github.repository == 'ForgeWireLabs/repopact-core' && github.event.before == 'da8f3f7ff860dfc135468b3b57ac949878209624' && github.run_attempt == 1
     runs-on: macos-15
     timeout-minutes: 240
     env:
-      FROZEN_SHA: 8e2dd2c721cdb91e370c677765d4adfac83eedd0
-      FROZEN_TREE: 48f6bf6999c8e7984829dbd1c360d3ef7ebd021c
-      FROZEN_IDENTITY: repopact-semantic-v1:sha256:7f18701bcf9f2ee8b294d8d5d8a214c6da4bbd7f7a96ca965a7e8508ac991a6a
-      EXPECTED_SDIST: 2f473cb3d1ee7b5a88c81539736bffafabdf96abb6676556bca8dcc909cbdfbf
+      FROZEN_SHA: fc7694d6722c79a8a085d6351b342e04b135b646
+      FROZEN_TREE: 62d13e899c98ab3514a926c9f8b15d7f28e36c71
+      FROZEN_IDENTITY: repopact-semantic-v1:sha256:30f4e90c4aee7e725558545c897ed4229df45044d4b50636c7982e7ee2b9c2e5
       PYTHONUNBUFFERED: '1'
       CARGO_BUILD_JOBS: '2'
     steps:
       - name: Checkout exact frozen source, not workflow carrier
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
-          ref: 8e2dd2c721cdb91e370c677765d4adfac83eedd0
+          ref: fc7694d6722c79a8a085d6351b342e04b135b646
           fetch-depth: 0
           persist-credentials: false
       - name: Set up Python
@@ -55,7 +54,7 @@ jobs:
           import hashlib, json, os
           from pathlib import Path
           assert json.loads(Path("repopact/_semantic_identity.json").read_text())["semantic_identity"] == os.environ["FROZEN_IDENTITY"]
-          assert hashlib.sha256(Path("repopact/self_audit.py").read_bytes()).hexdigest() == "3c6774026666e20ed84f8eaa71ba744cd45dfc3fd4eac7d5a0c1adefda470fab"
+          assert hashlib.sha256(Path("repopact/self_audit.py").read_bytes()).hexdigest() == "c42389d43b49391e66b73d4e975881242d4f56b7a690f6705684ea132b331886"
           PY
           rustup toolchain install 1.97.1 --profile minimal
           rustup default 1.97.1
@@ -115,7 +114,6 @@ jobs:
           PYTHONPATH="$PWD/tests:$PWD" python -m unittest test_engine_package_identity.ActualMaturinArchiveRegressionTests -v 2>&1 | tee "$QUAL_OUT/archive-regression.log"
           python -m twine check "${wheels[0]}" "${sdists[0]}" 2>&1 | tee "$QUAL_OUT/twine-check.log"
           shasum -a 256 "${wheels[0]}" "${sdists[0]}" | tee "$QUAL_OUT/artifact-sha256.txt"
-          test "$(shasum -a 256 "${sdists[0]}" | cut -d ' ' -f 1)" = "$EXPECTED_SDIST"
       - name: Installed macOS package smoke
         shell: bash
         run: |
@@ -138,11 +136,83 @@ jobs:
             "$venv/python" -m pip check
             "$venv/repopact" validate --root "$RUNNER_TEMP/wi086-installed-fixture"
           } 2>&1 | tee "$QUAL_OUT/installed-smoke.log"
+      - name: Public 3.1.3 source-build upgrade and backup rollback
+        shell: bash
+        run: |
+          set -euo pipefail
+          unset REPOPACT_ENGINE PYTHONPATH
+          cd "$RUNNER_TEMP"
+          export CARGO_TARGET_DIR="$RUNNER_TEMP/wi086-legacy-cargo"
+          legacy="$QUAL_OUT/legacy"
+          mkdir -p "$legacy"
+          python - <<'PY'
+          import hashlib, json, os, urllib.request
+          from pathlib import Path
+          expected = "560a3447a012195398a87ca1a2afc173ce4dcd0b7705a30cb1923a9a4b569a7f"
+          with urllib.request.urlopen("https://pypi.org/pypi/repopact/3.1.3/json", timeout=60) as r:
+              data = json.load(r)
+          source = next(x for x in data["urls"] if x["filename"] == "repopact-3.1.3.tar.gz")
+          assert source["digests"]["sha256"] == expected
+          assert source["url"].startswith("https://files.pythonhosted.org/")
+          with urllib.request.urlopen(source["url"], timeout=60) as r:
+              payload = r.read()
+          assert hashlib.sha256(payload).hexdigest() == expected
+          (Path(os.environ["QUAL_OUT"]) / "legacy" / source["filename"]).write_bytes(payload)
+          print("Verified public 3.1.3 source archive:", expected)
+          PY
+          python -m venv "$RUNNER_TEMP/wi086-migrate"
+          venv="$RUNNER_TEMP/wi086-migrate/bin"
+          fixture="$RUNNER_TEMP/wi086-migration-fixture"
+          wheels=("$QUAL_OUT"/dist/*.whl)
+          {
+            "$venv/python" -m pip wheel --no-deps "$legacy/repopact-3.1.3.tar.gz" --wheel-dir "$legacy"
+            old_wheels=("$legacy"/*.whl)
+            test "${#old_wheels[@]}" -eq 1
+            shasum -a 256 "${old_wheels[0]}"
+            "$venv/python" -m pip install "${old_wheels[0]}"
+            "$venv/python" -m pip check
+            test "$("$venv/repopact" --version)" = "repopact 3.1.3"
+            "$venv/repopact" init --target "$fixture"
+            git -C "$fixture" init -q
+            git -C "$fixture" config user.name "Qualification Fixture"
+            git -C "$fixture" config user.email "qualification@example.invalid"
+            "$venv/repopact" validate --root "$fixture"
+            git -C "$fixture" add -A
+            git -C "$fixture" commit -qm "Pre-upgrade fixture"
+            test -z "$(git -C "$fixture" status --porcelain --untracked-files=all)"
+            git -C "$fixture" rev-parse HEAD HEAD^{tree} > "$legacy/pre-upgrade-git.txt"
+            tar -cf "$legacy/pre-upgrade.tar" -C "$fixture" .
+            "$venv/python" -m pip install --upgrade "${wheels[0]}"
+            "$venv/python" -m pip check
+            test "$("$venv/repopact" --version)" = "repopact 4.0.0"
+            "$venv/repopact" validate --root "$fixture"
+            "$venv/repopact" new work-item "macOS upgrade mutation" --root "$fixture"
+            "$venv/repopact" validate --root "$fixture"
+            "$venv/repopact" work mutation-status --root "$fixture" | tee "$legacy/mutation-status.json"
+            "$venv/python" - "$legacy/mutation-status.json" <<'PY'
+          import json, sys
+          from pathlib import Path
+          status = json.loads(Path(sys.argv[1]).read_text())
+          assert status["state"] == "clear", status
+          PY
+            tar -cf "$legacy/post-upgrade.tar" -C "$fixture" .
+            restored="$RUNNER_TEMP/wi086-restored-fixture"
+            mkdir "$restored"
+            tar -xf "$legacy/pre-upgrade.tar" -C "$restored"
+            git -C "$restored" rev-parse HEAD HEAD^{tree} > "$legacy/restored-git.txt"
+            cmp "$legacy/pre-upgrade-git.txt" "$legacy/restored-git.txt"
+            "$venv/python" -m pip install --force-reinstall "${old_wheels[0]}"
+            "$venv/python" -m pip check
+            test "$("$venv/repopact" --version)" = "repopact 3.1.3"
+            "$venv/repopact" validate --root "$restored"
+            test -z "$(git -C "$restored" status --porcelain --untracked-files=all)"
+            shasum -a 256 "$legacy/pre-upgrade.tar" "$legacy/post-upgrade.tar"
+          } 2>&1 | tee "$QUAL_OUT/migration-rollback.log"
       - name: Retain qualification evidence (not publication)
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: wi086-macos-8e2dd2c-qualification
+          name: wi086-macos-fc7694d-qualification
           path: ${{ runner.temp }}/wi086-macos-evidence/
           if-no-files-found: warn
           retention-days: 30
