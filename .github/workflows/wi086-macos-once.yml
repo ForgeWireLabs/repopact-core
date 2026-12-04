@@ -12,7 +12,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   qualify:
-    if: github.repository == 'ForgeWireLabs/repopact-core' && github.event.before == '8e2dd2c721cdb91e370c677765d4adfac83eedd0' && github.run_attempt == 1
+    if: github.repository == 'ForgeWireLabs/repopact-core' && github.event.before == 'f728792365397f991a228ed7cb6320008ffe1d6c' && github.run_attempt == 1
     runs-on: macos-15
     timeout-minutes: 240
     env:
