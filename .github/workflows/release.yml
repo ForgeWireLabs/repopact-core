@@ -26,32 +26,18 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ inputs.release_tag }}
+          RELEASE_ID: '469957668'
         run: |
           set -euo pipefail
           test "$RELEASE_TAG" = "v4.0.0"
           mkdir release-assets dist
-          gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json isDraft,tagName,targetCommitish > release.json
-          python - <<'PY'
-          import json
-          from pathlib import Path
-
-          metadata = json.loads(Path("release.json").read_text(encoding="utf-8"))
-          if metadata.get("isDraft") is not True:
-              raise SystemExit("refusing publication unless the GitHub release is still a draft")
-          if metadata.get("tagName") != "v4.0.0":
-              raise SystemExit("release tag is not v4.0.0")
-          if metadata.get("targetCommitish") != "fc7694d6722c79a8a085d6351b342e04b135b646":
-              raise SystemExit("release target is not the frozen candidate commit")
-          PY
-          gh release download "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --dir release-assets \
-            --pattern "repopact-4.0.0-py3-none-win_amd64.whl" \
-            --pattern "repopact-4.0.0-py3-none-manylinux_2_39_x86_64.whl" \
-            --pattern "repopact-4.0.0-py3-none-macosx_11_0_arm64.whl" \
-            --pattern "repopact-4.0.0.tar.gz" \
-            --pattern "SHA256SUMS.txt"
+          gh api "repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID" > release.json
           python - <<'PY'
           import hashlib
+          import json
+          import os
           from pathlib import Path
+          import subprocess
 
           expected = {
               "repopact-4.0.0-py3-none-win_amd64.whl": "197cccdb4a815ea2fdd8295d33a57afd42c70ab9451a4a79e603be2ba783e480",
@@ -59,20 +45,52 @@ jobs:
               "repopact-4.0.0-py3-none-macosx_11_0_arm64.whl": "8afe35ed509b4b64d02ecb8072e12ddc5c15eada43afcd685ac7bdef3aac3015",
               "repopact-4.0.0.tar.gz": "ea6a7dc66a183d4517b8e70667286005cdcfda8e1571afd7f6b679ded09f81ac",
           }
+          manifest_digest = "04097c8fe37b4a298f1515754384ce79b4e567cdeb8d3078cf67a1ff68ed92c4"
+          metadata = json.loads(Path("release.json").read_text(encoding="utf-8"))
+          if metadata.get("draft") is not True:
+              raise SystemExit("refusing publication unless the GitHub release is still a draft")
+          if metadata.get("tag_name") != "v4.0.0":
+              raise SystemExit("release tag is not v4.0.0")
+          if metadata.get("target_commitish") != "fc7694d6722c79a8a085d6351b342e04b135b646":
+              raise SystemExit("release target is not the frozen candidate commit")
+
+          expected_assets = {**expected, "SHA256SUMS.txt": manifest_digest}
+          assets = {asset["name"]: asset for asset in metadata.get("assets", [])}
+          if set(assets) != set(expected_assets):
+              raise SystemExit(f"unexpected release asset set: {sorted(assets)}")
+
           root = Path("release-assets")
-          downloaded = {path.name: path for path in root.iterdir() if path.is_file()}
-          if set(downloaded) != set(expected) | {"SHA256SUMS.txt"}:
-              raise SystemExit(f"unexpected release asset set: {sorted(downloaded)}")
+          repository = os.environ["GITHUB_REPOSITORY"]
+          downloaded = {}
+          for filename, expected_digest in expected_assets.items():
+              asset = assets[filename]
+              if asset.get("state") != "uploaded" or asset.get("digest") != f"sha256:{expected_digest}":
+                  raise SystemExit(f"release metadata digest mismatch for {filename}")
+              result = subprocess.run(
+                  [
+                      "gh",
+                      "api",
+                      f"repos/{repository}/releases/assets/{asset['id']}",
+                      "--header",
+                      "Accept: application/octet-stream",
+                  ],
+                  check=True,
+                  capture_output=True,
+              )
+              destination = root / filename
+              destination.write_bytes(result.stdout)
+              actual = hashlib.sha256(result.stdout).hexdigest()
+              if actual != expected_digest:
+                  raise SystemExit(f"SHA-256 mismatch for {filename}: {actual}")
+              downloaded[filename] = destination
+
           digest_lines = {}
           for line in (root / "SHA256SUMS.txt").read_text(encoding="utf-8").splitlines():
               digest, filename = line.split("  ", 1)
               digest_lines[filename] = digest
           if digest_lines != expected:
               raise SystemExit("release checksum manifest differs from the frozen expected artifact set")
-          for filename, expected_digest in expected.items():
-              actual = hashlib.sha256(downloaded[filename].read_bytes()).hexdigest()
-              if actual != expected_digest:
-                  raise SystemExit(f"SHA-256 mismatch for {filename}: {actual}")
+          for filename in expected:
               (Path("dist") / filename).write_bytes(downloaded[filename].read_bytes())
           if {path.name for path in Path("dist").iterdir()} != set(expected):
               raise SystemExit("PyPI staging directory does not contain exactly the four qualified files")
