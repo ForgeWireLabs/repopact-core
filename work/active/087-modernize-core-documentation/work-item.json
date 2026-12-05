@@ -1,0 +1,64 @@
+{
+  "$schema": "../../../repopact/schemas/work-item.schema.json",
+  "id": "087",
+  "title": "Modernize Core documentation and executable documentation assurance",
+  "status": "active",
+  "owner_scope": "docs",
+  "affected_scopes": [
+    "docs",
+    "tooling",
+    "governance",
+    "work",
+    "evidence"
+  ],
+  "depends_on": [
+    "086"
+  ],
+  "provenance": "concrete",
+  "lead": "docs-owner",
+  "preflight": {
+    "created_before_work_started": true,
+    "created_at": "2026-12-05T16:23:25Z",
+    "note": "Owner authorized documentation modernization after preliminary read-only review of the published 4.0.0 release and current main. Register before implementation. Preserve published source/artifacts, historical evidence, normative semantics and local-first policy. Public documentation hosting is separate from source integration."
+  },
+  "acceptance_criteria": [
+    {
+      "id": "AC-1",
+      "text": "Inventory the current documentation set and reconcile supported behavior against the frozen 4.0.0 implementation and publication records; distinguish stable, experimental, historical and development-only claims.",
+      "state": "pending",
+      "evidence": []
+    },
+    {
+      "id": "AC-2",
+      "text": "Provide an accurate complete CLI command inventory including delegated command groups, recovery, documentation and self-review; exercise reference accuracy against the actual CLI help/parser.",
+      "state": "pending",
+      "evidence": []
+    },
+    {
+      "id": "AC-3",
+      "text": "Provide practical, version-pinned installation, new and existing repository adoption, daily lifecycle, agent handoff and multi-agent coordination, migration and recovery workflows; exercise representative safe examples on disposable repositories.",
+      "state": "pending",
+      "evidence": []
+    },
+    {
+      "id": "AC-4",
+      "text": "Reorganize navigation around user tasks while preserving authoritative sources, existing safety limitations and links; verify relative links and documentation mappings.",
+      "state": "pending",
+      "evidence": []
+    },
+    {
+      "id": "AC-5",
+      "text": "Add narrowly scoped automated checks that reject stale command inventories and release-status contradictions; test positive and negative cases without changing runtime semantics.",
+      "state": "pending",
+      "evidence": []
+    },
+    {
+      "id": "AC-6",
+      "text": "Complete canonical validation, required local verification, frozen-surface review, documentation-impact evidence and independent review on the actual candidate; record unresolved limitations. Deliver a versioned documentation portal readiness plan without deploying.",
+      "state": "pending",
+      "evidence": []
+    }
+  ],
+  "created": "2026-12-05",
+  "updated": "2026-12-05"
+}
