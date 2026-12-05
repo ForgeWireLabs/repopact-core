@@ -1,0 +1,24 @@
+{
+  "$schema": "../../repopact/schemas/evidence-run.schema.json",
+  "id": "20261204-wi086-postpublication-validation-mapping-gaps",
+  "timestamp": "2026-12-05T03:17:21Z",
+  "work_item": "086",
+  "result": "failed",
+  "provenance": "concrete",
+  "commands": [
+    {
+      "command": "REPOPACT_ENGINE=rust/target/debug/repopact-engine.exe; python -m repopact.cli validate --root .",
+      "exit_code": 1,
+      "summary": "The first post-publication repository check identified stale snapshots for engine-semantic-compatibility and release-4-0-0-migration, a malformed documentation_digest copied into the release mapping, and missing work-item documentation_impact. These diagnostics are preserved; the snapshots and record were corrected before final validation."
+    }
+  ],
+  "artifacts": [
+    "governance/documentation-mappings.json",
+    "work/completed/086-qualify-and-publish-the-next-independent-repopact-core-release/work-item.json"
+  ],
+  "environment": {
+    "engine_identity": "4.0.0.dev1",
+    "corrective_state": "targeted records updated; final validate pending",
+    "failed_output_preserved": true
+  }
+}

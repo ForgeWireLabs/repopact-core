@@ -1,0 +1,23 @@
+{
+  "$schema": "../../repopact/schemas/evidence-run.schema.json",
+  "id": "20261204-wi086-post-publication-validation-engine-timeout",
+  "timestamp": "2026-12-05T03:14:02Z",
+  "work_item": "086",
+  "result": "failed",
+  "provenance": "concrete",
+  "commands": [
+    {
+      "command": "repopact validate --root . (post-publication local check before installing the matching development engine)",
+      "exit_code": 1,
+      "summary": "The local engine handshake timed out after 30 seconds: Rust engine compatibility error: Rust engine timed out after 30s during handshake. This failed attempt is retained; the final repository check is run below with a matching 4.0.0-dev.1 engine."
+    }
+  ],
+  "artifacts": [
+    "evidence/runs/20261204-wi086-final-release-qualification.json"
+  ],
+  "environment": {
+    "candidate_release_profile": "passed on Windows, Linux, and macOS",
+    "local_development_engine_at_attempt": "stale/unavailable",
+    "failure_rewritten": false
+  }
+}

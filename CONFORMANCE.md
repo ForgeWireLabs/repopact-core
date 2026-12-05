@@ -1,8 +1,7 @@
 # RepoPact Conformance
 
 RepoPact conformance is tied to the semantic version in [`VERSION`](VERSION).
-An implementation may claim **RepoPact 4.0.0 conformant** when it passes the
-versioned conformance suite in [`conformance/`](conformance/).
+An implementation may claim conformance with the version named in [`VERSION`](VERSION) when it passes the versioned suite in [`conformance/`](conformance/). The current compatibility core is 4.0.0.
 
 The manifest contains the normative machine-enforced rule inventory and its valid
 or invalid fixtures. Coverage is bidirectional: every inventoried rule must have at

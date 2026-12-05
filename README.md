@@ -134,7 +134,7 @@ The diagram distinguishes source records from projections. CLI and Workbench cli
 
 Core owns governance schemas and interpretation, validation, graph and analysis semantics, and typed mutation behavior. Workbench owns its interface, application orchestration, session handling, filesystem observation, and native desktop/mobile integration. It consumes one immutable Core revision and must not create a competing governance engine.
 
-The current release **4.0.0** ([release notes](docs/releases/4.0.0.md)) is an unpublished qualification candidate. `pip install repopact` still installs the latest public stable, 3.1.3 ([PyPI](https://pypi.org/project/repopact/)). Workbench is a separate Tauri application with its own build and platform evidence; see [its repository](https://github.com/ForgeWireLabs/repopact-workbench) for current instructions. There are no Workbench installers in the PyPI package.
+The current release **4.0.0** ([release notes](docs/releases/4.0.0.md)) is published on [PyPI](https://pypi.org/project/repopact/4.0.0/) and the [GitHub release](https://github.com/ForgeWireLabs/repopact-core/releases/tag/v4.0.0). The `v4.0.0` tag identifies frozen source `fc7694d6722c79a8a085d6351b342e04b135b646`. This checkout keeps `VERSION=4.0.0` and uses `RELEASE_LABEL=4.0.0-dev.1` (package metadata `4.0.0.dev1`) for post-release development. `pip install repopact` installs stable 4.0.0. Workbench is a separate Tauri application with its own build and platform evidence; see [its repository](https://github.com/ForgeWireLabs/repopact-workbench) for current instructions. There are no Workbench installers in the PyPI package.
 
 ### Local-first verification
 

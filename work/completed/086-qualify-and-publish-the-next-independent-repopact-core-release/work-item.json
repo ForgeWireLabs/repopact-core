@@ -2,7 +2,7 @@
   "$schema": "../../../repopact/schemas/work-item.schema.json",
   "id": "086",
   "title": "Qualify and publish the next independent RepoPact Core release",
-  "status": "active",
+  "status": "completed",
   "owner_scope": "tooling",
   "affected_scopes": [
     "tooling",
@@ -18,18 +18,22 @@
   "preflight": {
     "created_before_work_started": true,
     "created_at": "2026-12-02T14:01:21Z",
-    "note": "Registered after WI085 merged at cef2cd89b834e966045b72f3e748d54d24720f9c. The operator requested push, merge and publication; Decision 0081 still governs version approval and G1-G6 release gates. Scope is the independent Core release only; no hosted execution or unrelated Workbench closure is included."
+    "note": "Registered after WI085 merged at cef2cd89b834e966045b72f3e748d54d24720f9c. The operator requested push, merge and publication; Decision 0081 still governs version approval and G1-G6 release gates. Scope is the independent Core release only; no hosted execution or unrelated Workbench closure is included. After release gates, Decision 0083 recorded the narrowly scoped authorization for one manual Trusted Publishing workflow run; hosted CI/CD remains disabled."
   },
   "acceptance_criteria": [
     {
       "id": "AC-1",
-      "text": "Reconcile the accepted WI085 merge, register this bounded release item after G1, and refresh the candidate's semantic identity, documentation mappings, and generated dashboard without rewriting historical assurance failures.",
+      "text": "Reconcile the accepted WI085 merge, register this bounded release item after G1, and refresh the candidate semantic identity, documentation mappings, and generated dashboard without rewriting historical assurance failures.",
       "state": "satisfied",
       "evidence": [
         "20261202-wi086-g1-integration-reconciliation",
         "20261202-wi086-release-report-diagnostics-fix-validated",
         "20261202-wi086-clean-candidate-dashboard-validation-failed",
-        "20261202-wi086-clean-worktree-canonical-validation-passed"
+        "20261202-wi086-clean-worktree-canonical-validation-passed",
+        "20261204-wi086-post-publication-source-and-records-validated",
+        "20261204-wi086-post-publication-tooling-mismatch",
+        "20261204-wi086-post-publication-validation-engine-timeout",
+        "20261204-wi086-postpublication-validation-mapping-gaps"
       ]
     },
     {
@@ -91,21 +95,38 @@
     },
     {
       "id": "AC-5",
-      "text": "After all release gates pass and operator authorization is recorded, publish only the exact validated artifacts through the verified canonical destination and secure publisher path, using an unused immutable version and tag without enabling hosted CI/CD.",
-      "state": "pending",
+      "text": "After all release gates pass and publication authorization is recorded, publish only the exact validated artifacts through the verified PyPI Trusted Publisher using one manually dispatched workflow with temporary GitHub Actions enablement restored to disabled, and protect the unused stable version and tag.",
+      "state": "satisfied",
       "evidence": [
         "20261202-wi086-platform-and-publisher-readiness",
-        "20261204-wi086-pypi-publisher-readiness"
+        "20261204-wi086-pypi-publisher-readiness",
+        "20261204-wi086-trusted-publishing-failed-attempts",
+        "20261204-wi086-publication-and-verification"
       ]
     },
     {
       "id": "AC-6",
       "text": "Verify public artifact hashes and a clean install from the public index, record the public smoke result and limitations, and restore the distinct next development identity after publication.",
-      "state": "pending",
-      "evidence": []
+      "state": "satisfied",
+      "evidence": [
+        "20261204-wi086-publication-and-verification",
+        "20261204-wi086-post-publication-source-and-records-validated"
+      ]
     }
   ],
   "created": "2026-12-02",
   "updated": "2026-12-04",
-  "lead": "tooling-owner"
+  "lead": "tooling-owner",
+  "documentation_impact": {
+    "state": "affected",
+    "surfaces": [
+      "maturity_status",
+      "operations",
+      "contributor_workflow",
+      "generated"
+    ],
+    "evidence": [
+      "20261204-wi086-post-publication-source-and-records-validated"
+    ]
+  }
 }

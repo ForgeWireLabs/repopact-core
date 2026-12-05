@@ -1,0 +1,44 @@
+{
+  "$schema": "../../repopact/schemas/evidence-run.schema.json",
+  "id": "20261204-wi086-trusted-publishing-failed-attempts",
+  "timestamp": "2026-12-05T03:05:48Z",
+  "work_item": "086",
+  "result": "partial",
+  "provenance": "concrete",
+  "commands": [
+    {
+      "command": "GitHub Actions run 47469243083: first manual release workflow attempt",
+      "exit_code": 1,
+      "summary": "Setup failed because actions/setup-python, a nested action dependency, was not in the temporary allowed-actions list."
+    },
+    {
+      "command": "GitHub Actions run 47469243083: rerun after adding the pinned setup-python action",
+      "exit_code": 1,
+      "summary": "The draft-release lookup by tag could not retrieve release assets because the release was not yet published."
+    },
+    {
+      "command": "GitHub Actions run 47469915865: retrieve the prepared draft release by numeric ID with contents:read",
+      "exit_code": 1,
+      "summary": "The draft release asset endpoint returned HTTP 403 with read-only GITHUB_TOKEN contents permission. Workflow permissions were not elevated."
+    },
+    {
+      "command": "GitHub Actions run 47470103520: release event triggered by publishing v4.0.0",
+      "exit_code": 1,
+      "summary": "Startup failure with zero jobs; no workflow step ran. The separately dispatched, successful workflow run is recorded in the publication evidence."
+    }
+  ],
+  "artifacts": [
+    "https://github.com/ForgeWireLabs/repopact-core/actions/runs/47469243083",
+    "https://github.com/ForgeWireLabs/repopact-core/actions/runs/47469915865",
+    "https://github.com/ForgeWireLabs/repopact-core/actions/runs/47470103520",
+    "https://github.com/ForgeWireLabs/repopact-core/actions/runs/47470120194"
+  ],
+  "environment": {
+    "repository": "ForgeWireLabs/repopact-core",
+    "workflow": "release.yml",
+    "publisher_environment": "pypi",
+    "failed_attempts_preserved": true,
+    "permissions_elevated": false,
+    "replacement": "one successful workflow_dispatch run using already-qualified published-release assets"
+  }
+}

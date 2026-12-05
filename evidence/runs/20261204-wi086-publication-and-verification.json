@@ -1,0 +1,79 @@
+{
+  "$schema": "../../repopact/schemas/evidence-run.schema.json",
+  "id": "20261204-wi086-publication-and-verification",
+  "timestamp": "2026-12-05T03:05:48Z",
+  "work_item": "086",
+  "result": "passed",
+  "provenance": "concrete",
+  "commands": [
+    {
+      "command": "GitHub Actions workflow_dispatch run 47470120194: download by GitHub release ID, verify exact candidate assets, and publish with pypa/gh-action-pypi-publish via OIDC",
+      "exit_code": 0,
+      "summary": "All workflow steps passed, including frozen asset verification and PyPI OIDC upload; digital attestations were generated and uploaded. Head 21d3a1dcdf3ad822e3611a05dad68f85b9de1daf."
+    },
+    {
+      "command": "GET https://pypi.org/pypi/repopact/4.0.0/json and download all four distributions from their public PyPI URLs",
+      "exit_code": 0,
+      "summary": "PyPI reports version 4.0.0. All four downloaded files matched the accepted release-set SHA-256 values and byte sizes."
+    },
+    {
+      "command": "pip install --isolated --no-cache-dir --index-url https://pypi.org/simple repopact==4.0.0 in a new Windows virtual environment",
+      "exit_code": 0,
+      "summary": "Clean public-index install completed with exact locked runtime dependencies; installed metadata reported 4.0.0."
+    },
+    {
+      "command": "repopact --version; repopact --help in the clean installed environment",
+      "exit_code": 0,
+      "summary": "The public installation reported repopact 4.0.0 and completed the CLI help smoke check."
+    },
+    {
+      "command": "GitHub Actions permissions, repository variables, pypi environment, v4.0.0 release, and ruleset 28800782 readback",
+      "exit_code": 0,
+      "summary": "Actions enabled=false; temporary variable absent; pypi environment restricted to main; release is published at frozen commit; tag ruleset is active with no bypass actors."
+    }
+  ],
+  "artifacts": [
+    "https://pypi.org/project/repopact/4.0.0/",
+    "https://github.com/ForgeWireLabs/repopact-core/releases/tag/v4.0.0",
+    "https://github.com/ForgeWireLabs/repopact-core/actions/runs/47470120194",
+    "C:/Projects/repopact-core-artifacts-final/WI086/4.0.0/fc7694d6722c79a8a085d6351b342e04b135b646/publication-set/SHA256SUMS.txt (SHA-256 04097c8fe37b4a298f1515754384ce79b4e567cdeb8d3078cf67a1ff68ed92c4)",
+    "evidence/runs/20261204-wi086-trusted-publishing-failed-attempts.json"
+  ],
+  "environment": {
+    "github_repository": "ForgeWireLabs/repopact-core",
+    "source_commit": "fc7694d6722c79a8a085d6351b342e04b135b646",
+    "source_tree": "62d13e899c98ab3514a926c9f8b15d7f28e36c71",
+    "version": "4.0.0",
+    "github_release_id": 469957668,
+    "workflow_run": 47470120194,
+    "workflow_event": "workflow_dispatch",
+    "actions_enabled_after_run": false,
+    "temporary_repository_variable_present_after_run": false,
+    "pypi_version": "4.0.0",
+    "clean_install": "Windows Python 3.12",
+    "credentials_exposed": false,
+    "failed_attempts_preserved": true,
+    "distribution_hashes": {
+      "repopact-4.0.0-py3-none-win_amd64.whl": {
+        "sha256": "197cccdb4a815ea2fdd8295d33a57afd42c70ab9451a4a79e603be2ba783e480",
+        "size_bytes": 4379406
+      },
+      "repopact-4.0.0-py3-none-manylinux_2_39_x86_64.whl": {
+        "sha256": "656b4727f8b5b1d5e1ebcef16f686326faac01292ae6ba389015d19028996f29",
+        "size_bytes": 4969907
+      },
+      "repopact-4.0.0-py3-none-macosx_11_0_arm64.whl": {
+        "sha256": "8afe35ed509b4b64d02ecb8072e12ddc5c15eada43afcd685ac7bdef3aac3015",
+        "size_bytes": 4493811
+      },
+      "repopact-4.0.0.tar.gz": {
+        "sha256": "ea6a7dc66a183d4517b8e70667286005cdcfda8e1571afd7f6b679ded09f81ac",
+        "size_bytes": 652816
+      },
+      "SHA256SUMS.txt": {
+        "sha256": "04097c8fe37b4a298f1515754384ce79b4e567cdeb8d3078cf67a1ff68ed92c4",
+        "size_bytes": 424
+      }
+    }
+  }
+}

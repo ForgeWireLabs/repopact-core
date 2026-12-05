@@ -50,8 +50,9 @@ At the 4.0.0 release boundary, the client starts one matched native engine,
 checks its identities and required capabilities, admits that same process,
 then sends operations to it. A missing, legacy, stale, malformed, or mismatched
 identity stops an operation before dispatch. Setting `REPOPACT_ENGINE` does
-not bypass this admission. The 4.0.0 source is currently an unpublished
-qualification candidate; 3.1.3 remains the latest public stable. Follow the
+not bypass this admission. The 4.0.0 release is published and is the latest
+public stable. The continuing source checkout uses the distinct development
+package identity `4.0.0.dev1`; the stable tag remains frozen. Follow the
 [3.1.3 to 4.0.0 migration guide](../migrations/3.1.3-to-4.0.0.md) when
 coordinating clients and repository writers.
 
