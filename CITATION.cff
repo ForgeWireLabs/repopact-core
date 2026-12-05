@@ -8,7 +8,7 @@ authors:
 repository-code: "https://github.com/ForgeWireLabs/repopact-core"
 url: "https://github.com/ForgeWireLabs/repopact-core"
 license: Apache-2.0
-version: "3.1.3.dev1"
+version: "4.0.0"
 abstract: "RepoPact is a repository-native governance system for durable human-agent software engineering. It keeps load-bearing project state such as intent, authority, work lifecycle, invariants, decisions, provenance, and evidence in version-controlled repository records."
 keywords:
   - agentic software engineering

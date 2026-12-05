@@ -129,6 +129,19 @@ class VerificationRunnerTests(unittest.TestCase):
         self.assertFalse(config["execution_policy"]["hosted_cd_default"])
         self.assertEqual("host", config["profiles"]["governance"]["coverage"])
 
+    def test_release_profile_builds_candidate_engine_before_validation_and_conformance(self):
+        root = Path(__file__).resolve().parents[1]
+        config = json.loads((root / "governance" / "verification.json").read_text(encoding="utf-8"))
+        steps = config["profiles"]["release"]["steps"]
+        ids = [step["id"] for step in steps]
+        engine_build = next(step for step in steps if step["id"] == "engine-build")
+        self.assertLess(ids.index("engine-build"), ids.index("validate"))
+        self.assertLess(ids.index("engine-build"), ids.index("conformance"))
+        self.assertEqual(
+            ["cargo", "build", "--locked", "--manifest-path", "rust/Cargo.toml", "-p", "repopact-engine"],
+            engine_build["argv"],
+        )
+
     def test_command_profile_passes_without_shell(self):
         root = self.make_root(
             self.config(
@@ -148,6 +161,26 @@ class VerificationRunnerTests(unittest.TestCase):
         self.assertIn("ok", report.steps[0].stdout)
         self.assertTrue(report.coverage.satisfied)
         self.assertTrue(report.coverage.all_declared_executed)
+
+    def test_step_environment_is_scoped_to_the_named_command(self):
+        probe = "REPOPACT_WI086_SCOPED_ENV_PROBE"
+        code = f"import os; print(os.environ.get({probe!r}, '<unset>'))"
+        root = self.make_root(
+            self.config(
+                [
+                    {"id": "configured", "argv": ["{python}", "-c", code], "required": True},
+                    {"id": "unconfigured", "argv": ["{python}", "-c", code], "required": True},
+                ]
+            )
+        )
+        report = verification.run_profile(
+            root,
+            "test",
+            step_environment={"configured": {probe: "candidate-specific"}},
+        )
+        self.assertEqual("pass", report.status)
+        self.assertEqual("candidate-specific", report.steps[0].stdout.strip())
+        self.assertEqual("<unset>", report.steps[1].stdout.strip())
 
     def test_output_capture_failure_changes_result_to_error(self):
         root = self.make_root(

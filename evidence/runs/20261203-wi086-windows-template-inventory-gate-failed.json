@@ -1,0 +1,49 @@
+{
+  "$schema": "../../repopact/schemas/evidence-run.schema.json",
+  "id": "20261203-wi086-windows-template-inventory-gate-failed",
+  "timestamp": "2026-12-03T19:07:20Z",
+  "work_item": "086",
+  "result": "failed",
+  "provenance": "concrete",
+  "commands": [
+    {
+      "command": "python -m repopact.release_local build --root <clean candidate worktree> --outdir <immutable candidate/windows/dist> --revision 837a2ecd1d2b098e857208ae88fde5b7c9edabbe --json",
+      "exit_code": 1,
+      "summary": "All seven required Windows host steps passed. The Python suite ran 557 tests with five skips in 3091.672 seconds. Reproducible artifact verification stopped because the built wheel contained nine checked-in templates while the release verifier still expected eight."
+    },
+    {
+      "command": "Compare repopact/templates file inventory with repopact.release_build.EXPECTED_TEMPLATES and verify checked-in package include rule",
+      "exit_code": 0,
+      "summary": "The source contains nine template files and pyproject.toml includes repopact/templates/* for wheel and sdist. The verifier's fixed count of eight was stale; no template was removed or excluded."
+    }
+  ],
+  "artifacts": [
+    "C:\\Projects\\repopact-core-artifacts-final\\WI086\\4.0.0\\837a2ecd1d2b098e857208ae88fde5b7c9edabbe\\windows\\dist\\release-verification-report.json (SHA-256 E060FFBB2B5F89544912967237968D54937F6709E45E6F0244485E6D875CE3DC)",
+    "repopact/templates/ (nine checked-in template files)"
+  ],
+  "environment": {
+    "platform": "windows",
+    "python": "3.12",
+    "candidate_commit": "837a2ecd1d2b098e857208ae88fde5b7c9edabbe",
+    "candidate_tree": "30eeb81d7258c3393f815d940e58e256e0d62c76",
+    "semantic_identity": "repopact-semantic-v1:sha256:79f4e80048e23ae62c12410f928618eace2cf610275bec072e7edf5ea377165c",
+    "candidate_clean_before": true,
+    "candidate_clean_after": true,
+    "verification_profile": "release",
+    "verification_status": "incomplete",
+    "host_ready": true,
+    "python_tests": {
+      "ran": 557,
+      "skipped": 5,
+      "duration_seconds": 3091.672,
+      "status": "passed"
+    },
+    "artifact_build_started": true,
+    "artifact_build_status": "failed_template_inventory_count",
+    "templates_actual": 9,
+    "templates_expected_by_verifier": 8,
+    "linux_and_macos": "not run in this invocation",
+    "hosted_ci_cd": "not invoked",
+    "publication": "not attempted"
+  }
+}

@@ -67,7 +67,6 @@ _SOURCE_TOP_LEVEL_FILES = (
     ".gitattributes",
     "LICENSE",
     "README.md",
-    "RELEASE_LABEL",
     "SPEC.md",
     "VERSION",
     "pyproject.toml",
@@ -481,6 +480,10 @@ def _source_package(root: Path, cargo_metadata_path: Path, source_revision: str)
         if relative in source_files:
             raise ArchiveIdentityError(f"source packaging policy repeats {relative}")
         source_files[relative] = _safe_source_file(root, relative)
+    # RELEASE_LABEL is optional by decision 0026: stable source uses VERSION
+    # directly, while prerelease source packages the label when present.
+    if (root / "RELEASE_LABEL").is_file():
+        source_files["RELEASE_LABEL"] = _safe_source_file(root, "RELEASE_LABEL")
     source_files.update(_tree_files(root, "repopact", allowed_suffixes=_PACKAGE_SUFFIXES))
     source_files.update(_tree_files(root, "conformance"))
     for member in workspace_members:
@@ -929,13 +932,14 @@ def _validate_sbom(raw: bytes, source: PackageSource) -> None:
         or document.get("version") != 1
     ):
         raise ArchiveIdentityError("wheel SBOM does not match the supported Maturin CycloneDX format")
-    serial = document.get("serialNumber")
-    try:
-        if not isinstance(serial, str) or not serial.startswith("urn:uuid:"):
-            raise ValueError("missing UUID")
-        uuid.UUID(serial[len("urn:uuid:"):])
-    except (ValueError, AttributeError) as exc:
-        raise ArchiveIdentityError("wheel SBOM serialNumber is not a UUID") from exc
+    if "serialNumber" in document:
+        serial = document["serialNumber"]
+        try:
+            if not isinstance(serial, str) or not serial.startswith("urn:uuid:"):
+                raise ValueError("missing UUID")
+            uuid.UUID(serial[len("urn:uuid:"):])
+        except (ValueError, AttributeError) as exc:
+            raise ArchiveIdentityError("wheel SBOM serialNumber is not a UUID") from exc
     metadata = document.get("metadata")
     root_component = metadata.get("component") if isinstance(metadata, dict) else None
     root_package = source.cargo_packages[source.cargo_root_id]
@@ -1058,6 +1062,8 @@ def _probe_packaged_engine(member_name: str, executable: bytes) -> dict[str, Any
     with tempfile.TemporaryDirectory(prefix="repopact-wheel-engine-") as temporary:
         executable_path = Path(temporary) / basename
         executable_path.write_bytes(executable)
+        if os.name != "nt":
+            executable_path.chmod(stat.S_IRUSR | stat.S_IWUSR | stat.S_IXUSR)
         request = {
             "protocol": "repopact-engine",
             "protocol_version": 2,

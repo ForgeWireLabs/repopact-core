@@ -7,6 +7,7 @@ It uses only the Python standard library and Git's argv interface.
 from __future__ import annotations
 
 import argparse
+import errno
 import hashlib
 import json
 import os
@@ -97,6 +98,10 @@ def _file_state(root: Path, rel: str) -> dict[str, Any]:
     name = PurePosixPath(rel)
     if name.is_absolute() or ".." in name.parts or not rel or "\\" in rel:
         raise SelfAuditError("Unsafe Git path in candidate")
+    try:
+        root = root.resolve()
+    except (OSError, RuntimeError) as exc:
+        raise SelfAuditError("Repository root is inaccessible") from exc
     path = root.joinpath(*name.parts)
     try:
         parent = path.parent.resolve()
@@ -109,6 +114,8 @@ def _file_state(root: Path, rel: str) -> dict[str, Any]:
     except FileNotFoundError:
         return {"path": rel, "kind": "deleted"}
     except OSError as exc:
+        if exc.errno == errno.ELOOP:
+            raise SelfAuditError(f"Changed path parent inaccessible: {rel}") from exc
         raise SelfAuditError(f"Changed path inaccessible: {rel}") from exc
     if stat.S_ISLNK(info.st_mode):
         try:

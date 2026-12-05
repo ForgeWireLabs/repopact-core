@@ -1,0 +1,28 @@
+{
+  "$schema": "../../repopact/schemas/evidence-run.schema.json",
+  "id": "20261202-wi086-clean-candidate-dashboard-validation-failed",
+  "timestamp": "2026-12-02T23:20:00Z",
+  "work_item": "086",
+  "result": "failed",
+  "provenance": "concrete",
+  "commands": [
+    {
+      "command": "python -m repopact.cli validate --root .",
+      "exit_code": 1,
+      "summary": "Exact diagnostic: ERROR [dashboard.stale] audits/reports/dashboard.md: generated dashboard is stale; run `repopact dashboard --root .` and commit the result. Validation failed with 1 error(s). The previously generated dashboard had counted an unrelated untracked WI076 evidence record present in the other worktree, so it was stale in this clean candidate checkout."
+    }
+  ],
+  "artifacts": [
+    "audits/reports/dashboard.md"
+  ],
+  "environment": {
+    "platform": "windows",
+    "python": "3.12",
+    "candidate_commit": "60fb541de1329ba19c546eacb37e94677d4d33f9",
+    "candidate_tree": "7fc3ee7d0cd22e5afefcfd0c37c02b7c6fc9b5d7",
+    "source_product_version": "4.0.0",
+    "checkout_clean_before_validation": true,
+    "hosted_ci_cd": "not invoked",
+    "publication": "not attempted"
+  }
+}

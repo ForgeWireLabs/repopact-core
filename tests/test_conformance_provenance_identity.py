@@ -5,6 +5,7 @@ import json
 import os
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -102,6 +103,42 @@ class ConformanceProvenanceIdentityTests(unittest.TestCase):
             with self.assertRaises(FileExistsError):
                 run_conformance._write_provenance(self.payload(), target)
         self.assertEqual(b"must remain unchanged", target.read_bytes())
+
+    def test_cli_uses_scoped_environment_destination_when_flag_is_absent(self):
+        output_temp = tempfile.TemporaryDirectory(dir=run_conformance.ROOT.parent)
+        self.addCleanup(output_temp.cleanup)
+        target = Path(output_temp.name) / "release-conformance.json"
+        payload = {
+            "format": "repopact-engine-conformance-provenance-v1",
+            "recorded_at": self.recorded_at,
+            "result": "passed",
+            "exit_code": 0,
+            "source": {"revision": "a" * 40, "dirty": False},
+            "engine": {"status": "complete"},
+            "build_identity": "repopact-build-v1:sha256:" + "b" * 64,
+            "conformance": {
+                "manifest": "conformance/manifest.json",
+                "passed": 1,
+                "failed": 0,
+                "cases": [],
+            },
+        }
+        with (
+            patch.object(run_conformance, "run_canonical_suite", return_value=(
+                [run_conformance.CaseResult("probe", True, "accepted")], payload
+            )),
+            patch("repopact.admission_conformance.run_admission_corpus", return_value=[]),
+            patch("repopact.self_audit_conformance.run_self_audit_corpus", return_value=[]),
+            patch.dict(
+                os.environ,
+                {"REPOPACT_CONFORMANCE_PROVENANCE_OUT": str(target)},
+            ),
+            patch.object(sys, "argv", ["run_conformance"]),
+        ):
+            self.assertEqual(0, run_conformance.main())
+        self.assertTrue(target.is_file())
+        evidence = json.loads(target.read_text(encoding="utf-8"))
+        self.assertEqual("076", evidence["work_item"])
 
     def test_naive_or_non_utc_timestamps_rejected(self):
         for value in [

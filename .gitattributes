@@ -1,4 +1,4 @@
-# Force LF for source/text files regardless of local core.autocrlf. Some Rust
+# Force LF for source/text files by default, regardless of local core.autocrlf. Some Rust
 # tests (e.g. repopact-repository's production_git_spawning_is_centralized_
 # in_the_approved_helper) include_str! their own source to self-inspect it and
 # split/compare on a literal "\n"; a Windows checkout with core.autocrlf=true
@@ -18,3 +18,7 @@
 
 *.ico binary
 *.png binary
+# The experimental self-audit mapping snapshots this source file as raw bytes.
+# Keep CRLF bytes in the Git blob and disable checkout conversion so every host
+# hashes the same bytes.
+repopact/self_audit.py -text -eol whitespace=cr-at-eol

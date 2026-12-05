@@ -1,7 +1,7 @@
 # Next Core release: compatibility and preparation audit
 
 **Disposition:** source review complete for the inspected inputs; installed compatibility and release qualification pending.  
-**Authority:** [Decision 0081](../decisions/0081-prioritize-independent-core-release.md), [Decision 0068](../decisions/0068-wi074-adr-a-release-topology-and-packaging.md), WI074.  
+**Authority:** [Decision 0082](../decisions/0082-approve-repopact-core-4-0-0-release-identity-and-migration.md), [Decision 0081](../decisions/0081-prioritize-independent-core-release.md) for remaining gates, [Decision 0068](../decisions/0068-wi074-adr-a-release-topology-and-packaging.md), WI074.
 **Stable comparison:** [v3.1.3](https://github.com/JeremyShows/repopact/tree/v3.1.3), tree `974d7ba96c2593db1bf8328647d4002063b6c91b`.  
 **Original inspected development candidate:** [PR35 source](https://github.com/ForgeWireLabs/repopact-core/tree/ad538bc9cba102a8c76238132260a24a24cc91b7), tree `ab3c6e5ff717b8530a133d199a230cc8994bf80b`. WI085 assurance was pending at that review point. The bounded post-integration delta is recorded below; this source review is not native release evidence.
 
@@ -20,9 +20,9 @@
 
 Sources: stable and candidate pyproject.toml, repopact/cli.py, repopact/engine_client.py, rust/crates/repopact-protocol/src/lib.rs, packaged schema trees, conformance/manifest.json and fixture trees, [Workbench Cargo.toml at reviewed commit](https://github.com/ForgeWireLabs/repopact-workbench/blob/414a4a78091796735a1b97b03fd8c3cf1c105f30/Cargo.toml). Counts are static source inventory, not test counts.
 
-## Version recommendation — operator decision outstanding
+## Version conclusion — approved 4.0.0 identity
 
-Recommend **4.0.0**, rather than 3.2.0 or 3.1.4. SPEC §8 mandates a major increment for backward-incompatible schema or §4 rule changes. Existing schema bytes and fixture entries are preserved; however, source review confirms an incompatible externally observable machine protocol, stricter installed-environment admission, and a new validation rejection for tracked content at the reserved runtime path. The latter must be assessed explicitly against the previous repository contract. A major product release communicates these changes without pretending the record format has been wholesale replaced. Do not change any version file until the operator accepts the compatibility/version decision; 3.2.0 remains the provisional target recorded in Decision 0081 until then.
+Decision 0082 approves **4.0.0**, rather than 3.2.0 or 3.1.4, because the compatibility review found an incompatible externally observable engine protocol, stricter installed-environment admission, and a new validation rejection for tracked content at the reserved transaction-state path. Existing schema bytes and fixture entries are preserved; this major product release communicates the client/engine and operational migration boundary without claiming a wholesale record-format replacement. The [migration guide](../docs/migrations/3.1.3-to-4.0.0.md) requires a matched client/engine pair, quiesced old writers, preserved transaction state, exact dependency pins, and a complete backup. This source conclusion does not establish installed behavior or cross-platform release readiness.
 
 ## Release-blocking packaging consistency finding — correction prepared
 
@@ -45,10 +45,10 @@ Use a disposable copy of an actual stable 3.1.3 governed repo and a fresh adopte
 ## Current unresolved gates
 
 - G1 source integration is verified: PR #35's accepted head `770e6dce055ed320d14a83537e9d7c87126f2922` was merged to `main` at `cef2cd89b834e966045b72f3e748d54d24720f9c`, tree `3caf211054fa106bf02c35d8dfa47f7b370412c7`. The Windows local CI profile passed on `9a5cca2bacb6e792b9d0b1ff796ea3915066db65`, and the explicit legacy comparator passed on `5d02bd13480089ff3aed43fb26c553efdafc7857`. Diffs from both tested commits to `770e6d` contain only evidence, lifecycle, dashboard, documentation and audit-record changes; canonical validation was rerun after closeout. The linked records preserve their actual tested revisions.
-- Final version and migration-boundary approval remain pending. The source review recommends 4.0.0 for operator consideration; it does not authorize changing the current development identity.
+- Decision 0082 approves version 4.0.0 and its migration boundary. The synchronized source remains an unpublished qualification candidate; all release gates remain pending.
 - Complete release-profile qualification and reproducible stable artifacts are still required on Windows, Linux, and macOS against one frozen release candidate. Existing Windows CI and Linux focused tests do not establish that gate.
-- Stable-candidate clean install/upgrade/rollback evidence, canonical destination and secure publisher verification, and exact unused release tag/version remain pending.
-- The public PyPI index still reports 3.1.3 as latest and has no 3.1.4 release. No upload, tag, publication, or hosted execution was performed by this source audit. No broad Workbench closure is required for the independent Core release.
+- Stable-candidate clean install/upgrade/recovery/rollback evidence remains pending. PyPI returned 404 for `repopact` version 4.0.0 and `git ls-remote` returned no `v4.0.0` tag on 2026-12-02.
+- The existing frozen OIDC workflow uses the `pypi` environment, but Decision 0009 records the historical publisher repository as `ForgeWireLabs/repopact`; the current destination is `ForgeWireLabs/repopact-core`. This session has no PyPI token environment variables and cannot inspect the project's authenticated Trusted Publisher settings. Secure publisher readiness is therefore unverified. No upload, tag, publication, or hosted execution was performed. No broad Workbench closure is required for the independent Core release.
 
 ## 2026-12-02 post-G1 source reconciliation
 
@@ -56,4 +56,10 @@ PR #35's exact accepted source head `770e6dce055ed320d14a83537e9d7c87126f2922` (
 
 The bounded source delta from the original PR35 review candidate adds root-bound Git environment isolation for adoption, takeover and native repository probes, plus a child-test output-drain correction. It does not change the product version, `pyproject.toml` dependency metadata, engine wire protocol or public CLI parser inventory. The existing compatibility findings about protocol v2, exact runtime admission, and the reserved ordinary-mutation journal remain applicable. This reconciliation reuses the prior stable-vs-candidate review and does not substitute for actual packaged install, upgrade, rollback or cross-platform release evidence.
 
-The PR #36 packaging correction mirrors exact lock constraints in install metadata and adds conditional-extra/drift regressions; it leaves the runtime lock and admission unchanged. This is release preparation under WI074 and Decision 0081. A bounded post-G1 release work item is registered as WI086. Canonical semantic identity, documentation mappings and the dashboard have been reconciled for the integrated source. Focused package tests and actual wheel/sdist installation qualification are required before the metadata finding can close; no final version or release candidate has been approved or frozen.
+The PR #36 packaging correction mirrors exact lock constraints in install metadata and adds conditional-extra/drift regressions; it leaves the runtime lock and admission unchanged. This is release preparation under WI074 and Decision 0081. A bounded post-G1 release work item is registered as WI086. Canonical semantic identity, documentation mappings and the dashboard have been reconciled for the integrated source. Focused package tests and actual wheel/sdist installation qualification are required before the metadata finding can close; the approved 4.0.0 source identity is now being qualified and is not yet frozen or published.
+
+## Integrated baseline and qualification preparation (2026-12-02)
+
+PR #36 integrated the release preparation at `8028308446dd86377c14aa193172e86cb779256c`; WI085 is complete. The full Windows Python suite on 5bffe98 failed, and the two corrected cases passed focused tests on a8397b5. The actual archives originated at 5bffe98, not the corrected or eventual stable revision. Retain this distinction. A complete release profile on the approved frozen candidate, not another generic CI cycle on the current development identity, is the next comprehensive gate.
+
+Source inspection found that the actual archive attack regression hard-coded the Windows engine member and historical counts; the source-anchored archive verifier already verifies exact expected membership, so the regression should use its verified native member and inventory. Verified release build previously could run the host profile on the current checkout and export a different revision. Require a clean checked-out requested commit, matching profile start and post-profile identity, pinned export revision, and matching build report before readiness is emitted. This preparation is not native qualification. Regenerate semantic manifests and mapped documentation on the corrected candidate, validate and execute targeted regressions before freezing the approved stable version.

@@ -330,7 +330,13 @@ def _step_meta(step: dict[str, Any]) -> tuple[bool, str | None, tuple[str, ...]]
     )
 
 
-def _command_step(root: Path, step: dict[str, Any], platform: str) -> StepResult:
+def _command_step(
+    root: Path,
+    step: dict[str, Any],
+    platform: str,
+    *,
+    environment_overrides: dict[str, str] | None = None,
+) -> StepResult:
     step_id = str(step["id"])
     required, capability, platforms = _step_meta(step)
     if platforms and platform not in platforms:
@@ -383,6 +389,8 @@ def _command_step(root: Path, step: dict[str, Any], platform: str) -> StepResult
     env = dict(os.environ)
     env["GIT_TERMINAL_PROMPT"] = "0"
     env["GIT_OPTIONAL_LOCKS"] = "0"
+    if environment_overrides:
+        env.update(environment_overrides)
     started = time.monotonic()
     timeout = int(step.get("timeout_seconds", 900))
     try:
@@ -611,6 +619,7 @@ def run_profile(
     *,
     progress_callback=None,
     candidate_at_start: dict[str, Any] | None = None,
+    step_environment: dict[str, dict[str, str]] | None = None,
     _loaded_contract: _LoadedContract | None = None,
 ) -> VerificationReport:
     root = root.resolve()
@@ -688,7 +697,12 @@ def run_profile(
             )
     for step in profile["steps"]:
         if "argv" in step:
-            result = _command_step(root, step, platform)
+            result = _command_step(
+                root,
+                step,
+                platform,
+                environment_overrides=(step_environment or {}).get(str(step["id"])),
+            )
         else:
             result = _builtin_step(root, step, platform)
         results.append(result)

@@ -1,7 +1,7 @@
 ---
 id: 0081
 title: Prioritize the next independent RepoPact Core release
-status: accepted
+status: superseded
 date: 2026-11-30
 supersedes: []
 ---
@@ -44,6 +44,10 @@ Use the existing WI074 release-independence and reproducibility records as conte
 - Publish after Windows-only or focused Linux testing: fails the existing complete release contract.
 - Treat restored hosted runner access as automatic authorization to publish: confuses execution availability with release approval.
 
+## Superseded version decision
+
+[Decision 0082](0082-approve-repopact-core-4-0-0-release-identity-and-migration.md) supersedes the provisional version and approval boundary in this record. Its approval selects 4.0.0 and defines the migration boundary. The G1–G6 qualification and publication gates, scope limits, platform requirements, and publication controls above remain binding.
+
 ## Consequences
 
-Release preparation is the next priority after WI085 integration. The release is gate-driven, not calendar-driven. No stable release date, final version, platform pass or publication is claimed here. The release runbook is the operational companion; actual state belongs in canonical work items and linked evidence.
+Release preparation is the next priority after WI085 integration. The release is gate-driven, not calendar-driven. No stable release date, platform pass or publication is claimed here. The release runbook is the operational companion; actual state belongs in canonical work items and linked evidence.

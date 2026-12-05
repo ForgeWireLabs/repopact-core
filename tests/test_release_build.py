@@ -25,6 +25,19 @@ class ReleaseBuildTests(unittest.TestCase):
         first = semver_label_to_pep440("3.0.1-preview.1+windows")
         self.assertEqual(first, semver_label_to_pep440("3.0.1-preview.1+windows"))
         self.assertNotEqual("3.0.1", first)
+
+    def test_expected_template_count_matches_package_inventory(self) -> None:
+        templates = [
+            path
+            for path in (ROOT / "repopact" / "templates").iterdir()
+            if path.is_file()
+        ]
+        self.assertEqual(
+            release_build.EXPECTED_TEMPLATES,
+            len(templates),
+            f"release verifier template count differs from checked-in inventory: {templates!r}",
+        )
+
     def _wheel(self, root: Path, *, flat_module: bool = False) -> Path:
         path = root / "repopact-3.0.1-py3-none-win_amd64.whl"
         with zipfile.ZipFile(path, "w") as archive:

@@ -69,9 +69,12 @@ class LocalValidationStorageTests(unittest.TestCase):
         target = self.root / "rust" / "target"
         create_owned_target(self.root, target)
         report = inventory(self.root)
+        canonical_target = target.resolve()
         artifact = next(
-            row for row in report["registered_artifacts"] if row["path"] == str(target)
+            row for row in report["registered_artifacts"]
+            if Path(row["path"]).resolve() == canonical_target
         )
+        self.assertEqual(str(canonical_target), artifact["path"])
         self.assertEqual("active", artifact["state"])
         self.assertIsNone(artifact["snapshot_bytes"])
         self.assertEqual(0, artifact["snapshot_files"])

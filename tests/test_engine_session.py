@@ -7,7 +7,7 @@ from repopact.engine_session import AdmissionError, Phase, SessionAdmissionState
 
 
 PROTOCOL = "repopact-engine"
-PRODUCT_VERSION = "3.1.4.dev0"
+PRODUCT_VERSION = "4.0.0"
 SEMANTIC_ID = "repopact-semantic-v1:sha256:" + "a" * 64
 
 

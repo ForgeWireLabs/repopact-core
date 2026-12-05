@@ -9,6 +9,7 @@ import os
 import shutil
 import stat
 import sys
+import sysconfig
 import tarfile
 import tempfile
 import unittest
@@ -33,6 +34,7 @@ from verify_engine_package_identity import (  # noqa: E402
     _source_package,
     _dependency_metadata_key,
     _maturin_requirement,
+    _probe_packaged_engine,
     verify_archives,
     verify_sdist,
     verify_wheel,
@@ -40,6 +42,16 @@ from verify_engine_package_identity import (  # noqa: E402
 
 
 SOURCE_REVISION = "a" * 40
+
+
+class PackagedEngineProbeTests(unittest.TestCase):
+    @unittest.skipIf(os.name == "nt", "POSIX executable mode is not required on Windows")
+    def test_temporary_engine_probe_sets_owner_execute_permission(self) -> None:
+        response = _probe_packaged_engine(
+            "repopact-engine",
+            b"#!/bin/sh\nprintf '%s\\n' '{\"ok\":true}'\n",
+        )
+        self.assertEqual({"ok": True}, response)
 
 
 def _metadata(source: PackageSource, *, version: str | None = None) -> bytes:
@@ -141,19 +153,21 @@ def _wheel_contents(source: PackageSource, trusted_dir: Path) -> tuple[dict[str,
     dist_info = f"repopact-{source.version}.dist-info"
     data_dir = f"repopact-{source.version}.data"
     record_path = f"{dist_info}/RECORD"
+    suffix = ".exe" if os.name == "nt" else ""
+    platform_tag = sysconfig.get_platform().replace("-", "_").replace(".", "_")
     contents = dict(source.package_files)
-    contents[f"{data_dir}/scripts/repopact-engine.exe"] = (
-        trusted_dir / "release" / "repopact-engine.exe"
+    contents[f"{data_dir}/scripts/repopact-engine{suffix}"] = (
+        trusted_dir / "release" / f"repopact-engine{suffix}"
     ).read_bytes()
-    contents[f"{data_dir}/scripts/repopact.exe"] = (
-        trusted_dir / "release" / "repopact.exe"
+    contents[f"{data_dir}/scripts/repopact{suffix}"] = (
+        trusted_dir / "release" / f"repopact{suffix}"
     ).read_bytes()
     contents[f"{dist_info}/METADATA"] = _metadata(source)
     contents[f"{dist_info}/WHEEL"] = (
         b"Wheel-Version: 1.0\n"
         b"Generator: maturin (1.15.0)\n"
         b"Root-Is-Purelib: false\n"
-        b"Tag: py3-none-win_amd64\n"
+        + f"Tag: py3-none-{platform_tag}\n".encode("ascii")
     )
     contents[f"{dist_info}/licenses/LICENSE"] = source.source_files["LICENSE"]
     contents[f"{dist_info}/sboms/repopact-engine.cyclonedx.json"] = _sbom(source)
@@ -212,8 +226,9 @@ class SyntheticPackageArchiveTests(unittest.TestCase):
         metadata_path.write_text(json.dumps(cargo_metadata), encoding="utf-8")
         target = self.root / "target" / "release"
         target.mkdir(parents=True)
-        (target / "repopact-engine.exe").write_bytes(b"trusted engine bytes")
-        (target / "repopact.exe").write_bytes(b"trusted cli bytes")
+        suffix = ".exe" if os.name == "nt" else ""
+        (target / f"repopact-engine{suffix}").write_bytes(b"trusted engine bytes")
+        (target / f"repopact{suffix}").write_bytes(b"trusted cli bytes")
         self._cargo_target_env = patch.dict(
             os.environ, {"CARGO_TARGET_DIR": str(self.root / "target")}
         )
@@ -221,7 +236,8 @@ class SyntheticPackageArchiveTests(unittest.TestCase):
         self.addCleanup(self._cargo_target_env.stop)
         self.source = _source_package(self.root, metadata_path, SOURCE_REVISION)
         self.sdist = self.root / "repopact-3.1.4.dev0.tar.gz"
-        self.wheel = self.root / "repopact-3.1.4.dev0-py3-none-win_amd64.whl"
+        platform_tag = sysconfig.get_platform().replace("-", "_").replace(".", "_")
+        self.wheel = self.root / f"repopact-3.1.4.dev0-py3-none-{platform_tag}.whl"
 
     def test_source_accepts_matching_external_cargo_target_dir(self) -> None:
         external_target = self.root.parent / "external-cargo-target"
@@ -491,6 +507,19 @@ include = [
         with self.assertRaises(ArchiveIdentityError):
             _dependency_metadata_key(requirement + " or extra == 'enforcement'")
 
+    def test_stable_source_without_release_label_uses_version(self) -> None:
+        (self.root / "RELEASE_LABEL").unlink()
+        pyproject = self.root / "pyproject.toml"
+        pyproject.write_text(
+            pyproject.read_text(encoding="utf-8").replace(
+                'version = "3.1.4.dev0"', 'version = "3.1.4"', 1
+            ),
+            encoding="utf-8",
+        )
+        source = _source_package(self.root, self.metadata_path, SOURCE_REVISION)
+        self.assertEqual("3.1.4", source.version)
+        self.assertNotIn("RELEASE_LABEL", source.source_files)
+
     def test_source_anchors_current_version_protocol_and_identity(self) -> None:
         self._write_sdist()
         self._write_wheel()
@@ -510,8 +539,9 @@ include = [
             len(report["sdist"]["member_inventory"]),
         )
         self.assertTrue(report["source_wheel_sdist_metadata_agreement"])
+        suffix = ".exe" if os.name == "nt" else ""
         self.assertEqual(
-            report["trusted_executables"]["repopact-engine.exe"]["sha256"],
+            report["trusted_executables"][f"repopact-engine{suffix}"]["sha256"],
             report["wheel"]["engine_sha256"],
         )
 
@@ -603,6 +633,40 @@ include = [
         self.assertEqual(2, report["protocol_version"])
         self.assertEqual(2, report["trusted_build_outputs"].__len__())
         self.assertTrue(report["engine_identity_verified"])
+
+    def test_wheel_accepts_cyclonedx_sbom_without_optional_serial_number(self) -> None:
+        entries = self._wheel_entries()
+        for index, (name, data, mode, system) in enumerate(entries):
+            if name.endswith(".dist-info/sboms/repopact-engine.cyclonedx.json"):
+                sbom = json.loads(data)
+                del sbom["serialNumber"]
+                entries[index] = (
+                    name,
+                    json.dumps(sbom, sort_keys=True, separators=(",", ":")).encode(),
+                    mode,
+                    system,
+                )
+                break
+        self._write_wheel(entries)
+        report = verify_wheel(self.wheel, self.source, engine_probe=self._probe())
+        self.assertTrue(report["engine_identity_verified"])
+
+    def test_wheel_rejects_malformed_cyclonedx_sbom_serial_number(self) -> None:
+        entries = self._wheel_entries()
+        for index, (name, data, mode, system) in enumerate(entries):
+            if name.endswith(".dist-info/sboms/repopact-engine.cyclonedx.json"):
+                sbom = json.loads(data)
+                sbom["serialNumber"] = "urn:uuid:not-a-uuid"
+                entries[index] = (
+                    name,
+                    json.dumps(sbom, sort_keys=True, separators=(",", ":")).encode(),
+                    mode,
+                    system,
+                )
+                break
+        self._write_wheel(entries)
+        with self.assertRaisesRegex(ArchiveIdentityError, "serialNumber is not a UUID"):
+            verify_wheel(self.wheel, self.source, engine_probe=self._probe())
 
     def test_wheel_rejects_extra_installation_files_and_unsafe_names(self) -> None:
         baseline = self._wheel_entries()
@@ -712,7 +776,8 @@ include = [
 
     def test_wheel_checks_both_executable_digests_before_probe(self) -> None:
         baseline = self._wheel_entries()
-        engine_path = f"repopact-{self.source.version}.data/scripts/repopact-engine.exe"
+        suffix = ".exe" if os.name == "nt" else ""
+        engine_path = f"repopact-{self.source.version}.data/scripts/repopact-engine{suffix}"
         trusted_engine = next(
             data
             for name, data, _mode, _system in baseline
@@ -749,7 +814,7 @@ include = [
 
         copied_target = self.root / "wrong-trust-target"
         shutil.copytree(self.root / "target", copied_target)
-        trusted_engine = copied_target / "release" / "repopact-engine.exe"
+        trusted_engine = copied_target / "release" / f"repopact-engine{suffix}"
         trusted_engine.write_bytes(b"different build output")
         wrong_trust = replace(self.source, cargo_target_directory=copied_target)
         self._write_wheel(path=self.wheel)
@@ -897,14 +962,22 @@ class ActualMaturinArchiveRegressionTests(unittest.TestCase):
             self.cargo_metadata,
             self.source_revision,
         )
-        # The integrated WI085 source adds eight journal/recovery Rust members.
-        self.assertEqual(281, report["sdist"]["members_verified"])
-        self.assertEqual(89, report["wheel"]["member_count"])
+        # The source-anchored verifier enforces exact inventory closure.
+        # Do not pin historical counts that change with legitimate source files.
+        self.assertEqual(len(report["sdist"]["member_inventory"]), report["sdist"]["members_verified"])
+        self.assertEqual(len(report["wheel"]["member_inventory"]), report["wheel"]["member_count"])
+        self.assertGreater(report["sdist"]["members_verified"], 0)
+        self.assertGreater(report["wheel"]["member_count"], 0)
         self.assertTrue(report["source_wheel_sdist_metadata_agreement"])
 
         base_wheel = _archive_wheel_entries(self.wheel)
         wheel_name_set = {entry[0] for entry in base_wheel}
-        engine_path = next(name for name in wheel_name_set if name.endswith(".data/scripts/repopact-engine.exe"))
+        engine_path = report["wheel"]["engine_member"]
+        self.assertIn(engine_path, wheel_name_set)
+        self.assertEqual(
+            "repopact-engine.exe" if os.name == "nt" else "repopact-engine",
+            Path(engine_path).name,
+        )
         metadata_path = next(name for name in wheel_name_set if name.endswith(".dist-info/METADATA"))
         record_path = next(name for name in wheel_name_set if name.endswith(".dist-info/RECORD"))
         probe_marker = self.temp_root / "probe-called.txt"

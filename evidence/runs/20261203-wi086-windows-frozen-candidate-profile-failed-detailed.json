@@ -1,0 +1,72 @@
+{
+  "$schema": "../../repopact/schemas/evidence-run.schema.json",
+  "artifacts": [
+    "D:\\Projects\\repopact-core-release-artifacts-20261202\\WI086\\4.0.0\\7666a2487d2f6f29483d6dc4d20bf556431c393a\\windows\\dist\\release-verification-report.json (SHA-256 FD8ED84515CE5CB691890B04D1B8C264B9F2955F460716D05C222A847E2C0441)",
+    "evidence/runs/20261203T000521543866Z-wi076-ac6-engine-conformance.json (SHA-256 24AFF58E70130E9CA148AF0F6D757495E919D92C298509B799EA3BC1152276B5)",
+    "D:\\Projects\\repopact-core-release-artifacts-20261202\\WI086\\4.0.0\\7666a2487d2f6f29483d6dc4d20bf556431c393a\\windows\\cargo-metadata.json (SHA-256 953203AEFEE81FA150A93872FC9D53D35DC3EC69EBD5A05B40D09EF3D82C93B5)"
+  ],
+  "commands": [
+    {
+      "command": "python -m repopact.release_local build --root <clean exact-candidate worktree> --outdir <unique candidate/platform artifact root>\\windows\\dist --revision 7666a2487d2f6f29483d6dc4d20bf556431c393a --json",
+      "exit_code": 2,
+      "summary": "The declared Windows release profile ran for 3228.953 seconds (status=fail, host_ready=true); artifact construction did not start. The full step report identifies four failing Python tests and incomplete WI076 process-image provenance."
+    },
+    {
+      "command": "python -m unittest discover -s tests -v (release profile python-tests step)",
+      "exit_code": 1,
+      "summary": "550 tests ran, four failures, five skipped. Failing tests: test_exact_tagged_release_tree_is_accepted; test_readme_release_changelog_link_must_name_current_release; test_readme_release_changelog_link_must_resolve; test_readme_release_line_must_match_version. The first reports README 4.0.0 versus VERSION 9.9.9 and a stale release-4-0-0-migration snapshot; the README tests fail to receive their expected release and changelog diagnostics."
+    },
+    {
+      "command": "python -m repopact.run_conformance (release profile conformance step)",
+      "exit_code": 1,
+      "summary": "Canonical 43/43, WI050 8/8, and WI079 10/10 passed. Process-image provenance was incomplete because candidate revision 7666a2487d2f6f29483d6dc4d20bf556431c393a did not match engine build source revision 2eeaf84837822ec9bd48e5f94d3aaf0e07552a3a. The run wrote untracked WI076 evidence inside the candidate checkout."
+    },
+    {
+      "command": "Get-FileHash <release-verification-report.json>, <WI076-provenance.json> -Algorithm SHA256",
+      "exit_code": 0,
+      "summary": "Preserved both failure artifacts and recorded hashes."
+    }
+  ],
+  "environment": {
+    "artifact_build_started": false,
+    "candidate_clean_before": true,
+    "candidate_commit": "7666a2487d2f6f29483d6dc4d20bf556431c393a",
+    "candidate_dirty_after": true,
+    "candidate_tree": "bd6ccf317188c7723512f6cfd570fdc5688d50eb",
+    "conformance": {
+      "canonical": "43/43",
+      "checkout_revision": "7666a2487d2f6f29483d6dc4d20bf556431c393a",
+      "engine_source_revision": "2eeaf84837822ec9bd48e5f94d3aaf0e07552a3a",
+      "evidence_path": "evidence/runs/20261203T000521543866Z-wi076-ac6-engine-conformance.json",
+      "evidence_written_inside_candidate": true,
+      "result": "incomplete",
+      "wi050": "8/8",
+      "wi079": "10/10"
+    },
+    "host_ready": true,
+    "hosted_ci_cd": "not invoked",
+    "platform": "windows",
+    "publication": "not attempted",
+    "python": "3.12",
+    "python_tests": {
+      "duration_seconds": 2536.75,
+      "failing_tests": [
+        "test_exact_tagged_release_tree_is_accepted",
+        "test_readme_release_changelog_link_must_name_current_release",
+        "test_readme_release_changelog_link_must_resolve",
+        "test_readme_release_line_must_match_version"
+      ],
+      "failures": 4,
+      "ran": 550,
+      "skipped": 5
+    },
+    "semantic_identity": "repopact-semantic-v1:sha256:9759bbc5ac32357c41d3e47c67570f66eae829a3a5ff00520ee1e7aabe0a081f",
+    "verification_profile": "release",
+    "verification_status": "fail"
+  },
+  "id": "20261203-wi086-windows-frozen-candidate-profile-failed-detailed",
+  "provenance": "concrete",
+  "result": "failed",
+  "timestamp": "2026-12-03T00:30:00Z",
+  "work_item": "086"
+}

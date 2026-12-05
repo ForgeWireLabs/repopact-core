@@ -12,6 +12,11 @@ The [versioned opt-in AGENTS.md block](../../repopact/templates/agent-self-audit
 
 Use it after implementation and relevant tests, but before claiming a review of the final candidate. It covers a specific comparison base, HEAD, Git index, and the union of base-to-HEAD, HEAD-to-index, and index-to-working-tree changes plus nonignored untracked files. It hashes current working-tree content for that union. A committed or staged edit must still be reviewed if a later layer reverses its bytes; inspect all three layers, not just the net diff. It detects changes after the snapshot, including a newly added untracked file or a staged edit. It does **not** inspect ignored files, unrelated generated assets excluded by Git, or the quality of an agent's reasoning.
 
+Changed paths are resolved against the canonical repository root before their
+parent directories are checked. A symlink escape or parent cycle makes capture
+incomplete; an ordinary deleted file under a missing directory remains a
+recorded deletion.
+
 For an existing worktree, use an explicit reviewed base; do not silently assume `main` or `origin/main` points to the same commit on every host. Have Git available and capture the report **outside** the repository (for example, in a worktree-specific validation-log directory). This avoids a self-referential review file changing the candidate after capture.
 
 ## Example: capture, review, and recheck

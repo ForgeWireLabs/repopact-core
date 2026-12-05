@@ -222,6 +222,29 @@ def _file_snapshot(path: Path | None) -> dict[str, Any] | None:
 def _process_image_path(pid: int) -> Path | None:
     """Return the child process image path where the host exposes it reliably."""
     try:
+        if sys.platform == "darwin":
+            import ctypes
+
+            # XNU's public libproc API returns the byte length of the copied
+            # image path, or zero when it cannot expose one. Its documented
+            # maximum is four MAXPATHLEN values (4096 bytes on macOS).
+            capacity = 4096
+            libproc = ctypes.CDLL("/usr/lib/libproc.dylib", use_errno=True)
+            proc_pidpath = libproc.proc_pidpath
+            proc_pidpath.argtypes = [ctypes.c_int, ctypes.c_void_p, ctypes.c_uint32]
+            proc_pidpath.restype = ctypes.c_int
+            buffer = ctypes.create_string_buffer(capacity)
+            length = proc_pidpath(pid, buffer, capacity)
+            if not isinstance(length, int) or length <= 0 or length >= capacity - 1:
+                return None
+            raw = buffer.raw
+            if raw.find(b"\0") != length:
+                return None
+            image = os.fsdecode(raw[:length])
+            path = Path(image)
+            if not image or not path.is_absolute():
+                return None
+            return path.resolve(strict=True)
         if os.name == "nt":
             import ctypes
             from ctypes import wintypes
@@ -251,7 +274,7 @@ def _process_image_path(pid: int) -> Path | None:
                 kernel32.CloseHandle(handle)
         if sys.platform.startswith("linux"):
             return Path(f"/proc/{pid}/exe").resolve(strict=True)
-    except (OSError, ValueError):
+    except (OSError, ValueError, RuntimeError, AttributeError, TypeError, OverflowError):
         return None
     return None
 

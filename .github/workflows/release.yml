@@ -1,61 +1,83 @@
-name: Publish to PyPI
+name: Publish RepoPact Core 4.0.0 via Trusted Publishing
 
-# OPTIONAL HOSTED ADAPTER.
-# RepoPact CD is local-first. GitHub-hosted build/publish is opt-in and
-# disabled by default. Set repository variable REPOPACT_GITHUB_CD to exactly
-# "true" to allow this adapter to allocate hosted runners and publish.
-#
-# Release verification and artifact construction use the same local WI046
-# contract available on an operator workstation. GitHub OIDC is only the
-# optional credential transport for the final upload step.
+# Publish only the prequalified 4.0.0 files attached to its draft GitHub release.
+# This workflow does not rebuild candidate artifacts.
 on:
-  release:
-    types: [published]
   workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Draft release tag to publish
+        required: true
+        type: string
 
 permissions:
   contents: read
 
 jobs:
-  build:
-    if: ${{ vars.REPOPACT_GITHUB_CD == 'true' }}
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.13"
-      - name: Install RepoPact release environment
-        run: python -m pip install -e ".[dev]"
-      - name: Verify and build through the canonical local release path
-        run: python -m repopact.release_local build --root . --outdir release-out
-      - uses: actions/upload-artifact@v4
-        with:
-          name: dist
-          path: |
-            release-out/*.whl
-            release-out/*.tar.gz
-      - uses: actions/upload-artifact@v4
-        with:
-          name: release-evidence
-          path: |
-            release-out/release-manifest.json
-            release-out/release-build-report.json
-
   publish:
     if: ${{ vars.REPOPACT_GITHUB_CD == 'true' }}
-    needs: build
     runs-on: ubuntu-latest
     environment: pypi
     permissions:
+      contents: read
       id-token: write
     steps:
-      - uses: actions/download-artifact@v4
-        with:
-          name: dist
-          path: dist/
-      - uses: pypa/gh-action-pypi-publish@release/v1
+      - name: Download and verify the frozen candidate assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
+        run: |
+          set -euo pipefail
+          test "$RELEASE_TAG" = "v4.0.0"
+          mkdir release-assets dist
+          gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json isDraft,tagName,targetCommitish > release.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          metadata = json.loads(Path("release.json").read_text(encoding="utf-8"))
+          if metadata.get("isDraft") is not True:
+              raise SystemExit("refusing publication unless the GitHub release is still a draft")
+          if metadata.get("tagName") != "v4.0.0":
+              raise SystemExit("release tag is not v4.0.0")
+          if metadata.get("targetCommitish") != "fc7694d6722c79a8a085d6351b342e04b135b646":
+              raise SystemExit("release target is not the frozen candidate commit")
+          PY
+          gh release download "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --dir release-assets \
+            --pattern "repopact-4.0.0-py3-none-win_amd64.whl" \
+            --pattern "repopact-4.0.0-py3-none-manylinux_2_39_x86_64.whl" \
+            --pattern "repopact-4.0.0-py3-none-macosx_11_0_arm64.whl" \
+            --pattern "repopact-4.0.0.tar.gz" \
+            --pattern "SHA256SUMS.txt"
+          python - <<'PY'
+          import hashlib
+          from pathlib import Path
+
+          expected = {
+              "repopact-4.0.0-py3-none-win_amd64.whl": "197cccdb4a815ea2fdd8295d33a57afd42c70ab9451a4a79e603be2ba783e480",
+              "repopact-4.0.0-py3-none-manylinux_2_39_x86_64.whl": "656b4727f8b5b1d5e1ebcef16f686326faac01292ae6ba389015d19028996f29",
+              "repopact-4.0.0-py3-none-macosx_11_0_arm64.whl": "8afe35ed509b4b64d02ecb8072e12ddc5c15eada43afcd685ac7bdef3aac3015",
+              "repopact-4.0.0.tar.gz": "ea6a7dc66a183d4517b8e70667286005cdcfda8e1571afd7f6b679ded09f81ac",
+          }
+          root = Path("release-assets")
+          downloaded = {path.name: path for path in root.iterdir() if path.is_file()}
+          if set(downloaded) != set(expected) | {"SHA256SUMS.txt"}:
+              raise SystemExit(f"unexpected release asset set: {sorted(downloaded)}")
+          digest_lines = {}
+          for line in (root / "SHA256SUMS.txt").read_text(encoding="utf-8").splitlines():
+              digest, filename = line.split("  ", 1)
+              digest_lines[filename] = digest
+          if digest_lines != expected:
+              raise SystemExit("release checksum manifest differs from the frozen expected artifact set")
+          for filename, expected_digest in expected.items():
+              actual = hashlib.sha256(downloaded[filename].read_bytes()).hexdigest()
+              if actual != expected_digest:
+                  raise SystemExit(f"SHA-256 mismatch for {filename}: {actual}")
+              (Path("dist") / filename).write_bytes(downloaded[filename].read_bytes())
+          if {path.name for path in Path("dist").iterdir()} != set(expected):
+              raise SystemExit("PyPI staging directory does not contain exactly the four qualified files")
+          PY
+      - name: Publish the verified files to PyPI with GitHub OIDC
+        uses: pypa/gh-action-pypi-publish@release/v1
         with:
           packages-dir: dist/

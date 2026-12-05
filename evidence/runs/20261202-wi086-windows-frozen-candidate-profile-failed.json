@@ -1,0 +1,44 @@
+{
+  "$schema": "../../repopact/schemas/evidence-run.schema.json",
+  "id": "20261202-wi086-windows-frozen-candidate-profile-failed",
+  "timestamp": "2026-12-02T23:02:02Z",
+  "work_item": "086",
+  "result": "failed",
+  "provenance": "concrete",
+  "commands": [
+    {
+      "command": "python -m repopact.release_local build --root . --outdir D:\\Projects\\repopact-core-release-artifacts-20261202\\WI086\\4.0.0\\2eeaf84837822ec9bd48e5f94d3aaf0e07552a3a\\windows\\dist --revision 2eeaf84837822ec9bd48e5f94d3aaf0e07552a3a --json",
+      "exit_code": 2,
+      "summary": "The declared Windows release profile ran against the clean frozen candidate for about 40 minutes and returned status=fail, host_ready=true. The release builder correctly stopped before artifact construction. Its error path discarded the in-memory VerificationReport, leaving only the generic diagnostic; the failed step and its captured output are therefore unknown for this attempt and cannot be reconstructed."
+    },
+    {
+      "command": "Get-FileHash <candidate-artifact-root>\\windows\\cargo-metadata.json,<candidate-artifact-root>\\windows\\release-build.json,<candidate-artifact-root>\\windows\\release-build.stderr.log -Algorithm SHA256",
+      "exit_code": 0,
+      "summary": "Captured the fully resolved Cargo metadata and immutable release-builder failure outputs. release-build.json is empty because the verification gate failed before the artifact builder started."
+    }
+  ],
+  "artifacts": [
+    "D:\\Projects\\repopact-core-release-artifacts-20261202\\WI086\\4.0.0\\2eeaf84837822ec9bd48e5f94d3aaf0e07552a3a\\windows\\cargo-metadata.json (SHA-256 32853D87BCF0F1E890EAB58F7A65294FF22F371E1328AC346C541FB3DD02DDE1)",
+    "D:\\Projects\\repopact-core-release-artifacts-20261202\\WI086\\4.0.0\\2eeaf84837822ec9bd48e5f94d3aaf0e07552a3a\\windows\\release-build.json (empty; SHA-256 E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855)",
+    "D:\\Projects\\repopact-core-release-artifacts-20261202\\WI086\\4.0.0\\2eeaf84837822ec9bd48e5f94d3aaf0e07552a3a\\windows\\release-build.stderr.log (SHA-256 0AD0C433E363F33ED576C506289085907927D1FECF74CB744DB6AD9360C9C9F7)"
+  ],
+  "environment": {
+    "platform": "windows",
+    "python": "3.12",
+    "candidate_commit": "2eeaf84837822ec9bd48e5f94d3aaf0e07552a3a",
+    "candidate_tree": "2eb23da7dd6c51f748612140a4278eaf0bf6761a",
+    "semantic_identity": "repopact-semantic-v1:sha256:4dc2bbb7281b2b4b31ca74920f25ac4676457f5de46cb7cfc972825fadf27135",
+    "candidate_clean": true,
+    "candidate_matched_engine": {
+      "path": "rust/target/debug/repopact-engine.exe",
+      "sha256": "2311BB6CF8897E3E9E07BB66A6EFB471AC4D1F9AA0B642C1A8D678014041E7ED"
+    },
+    "verification_profile": "release",
+    "verification_status": "fail",
+    "host_ready": true,
+    "profile_step_diagnostic": "not preserved by release builder; failure cause unknown",
+    "artifact_build_started": false,
+    "hosted_ci_cd": "not invoked",
+    "publication": "not attempted"
+  }
+}

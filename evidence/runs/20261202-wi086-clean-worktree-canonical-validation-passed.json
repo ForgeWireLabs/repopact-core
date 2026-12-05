@@ -1,0 +1,45 @@
+{
+  "$schema": "../../repopact/schemas/evidence-run.schema.json",
+  "id": "20261202-wi086-clean-worktree-canonical-validation-passed",
+  "timestamp": "2026-12-02T23:20:45Z",
+  "work_item": "086",
+  "result": "passed",
+  "provenance": "concrete",
+  "commands": [
+    {
+      "command": "python -m repopact.cli dashboard --root .",
+      "exit_code": 0,
+      "summary": "Regenerated the dashboard in the clean candidate worktree; it now reflects only committed repository evidence."
+    },
+    {
+      "command": "python -m repopact.cli validate --root .",
+      "exit_code": 0,
+      "summary": "Repository governance validation passed after dashboard regeneration."
+    },
+    {
+      "command": "python scripts/generate_engine_semantic_identity.py --check --root .",
+      "exit_code": 0,
+      "summary": "The candidate semantic identity remained current."
+    },
+    {
+      "command": "python -m repopact.cli check-frozen --root . --base origin/main",
+      "exit_code": 0,
+      "summary": "No frozen-surface changes were detected."
+    }
+  ],
+  "artifacts": [
+    "audits/reports/dashboard.md",
+    "work/active/086-qualify-and-publish-the-next-independent-repopact-core-release/work-item.json"
+  ],
+  "environment": {
+    "platform": "windows",
+    "python": "3.12",
+    "base_candidate_commit": "60fb541de1329ba19c546eacb37e94677d4d33f9",
+    "base_candidate_tree": "7fc3ee7d0cd22e5afefcfd0c37c02b7c6fc9b5d7",
+    "checkout_clean_before_regeneration": true,
+    "working_tree_modified_after_evidence_capture": true,
+    "semantic_identity": "repopact-semantic-v1:sha256:9759bbc5ac32357c41d3e47c67570f66eae829a3a5ff00520ee1e7aabe0a081f",
+    "hosted_ci_cd": "not invoked",
+    "publication": "not attempted"
+  }
+}

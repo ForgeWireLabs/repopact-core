@@ -376,6 +376,18 @@ class CandidateAuditTests(unittest.TestCase):
         with self.assertRaisesRegex(self_audit.SelfAuditError, "parent inaccessible"):
             self_audit._file_state(self.root, "cycle/child.txt")
 
+    def test_deleted_file_under_missing_parent_is_recorded(self):
+        nested = self.root / "missing-parent"
+        nested.mkdir()
+        (nested / "deleted.txt").write_text("tracked before deletion\n", encoding="utf-8")
+        self.git("add", "missing-parent/deleted.txt")
+        self.git("commit", "-qm", "add nested file")
+        shutil.rmtree(nested)
+
+        candidate = self.candidate()
+        entry = next(item for item in candidate["content_states"] if item["path"] == "missing-parent/deleted.txt")
+        self.assertEqual("deleted", entry["kind"])
+
     def test_invalid_limitations_declared_incomplete(self):
         report = self_audit.report_template(self.root, self.base)
         report["review"].update(

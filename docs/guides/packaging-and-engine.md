@@ -24,23 +24,36 @@ Python validator when the engine is missing or incompatible.
 
 The engine reports separate protocol, product-version, and semantic-contract
 identities. Conformance evidence also records the exact executable image and
-SHA-256. These claims answer different questions; a semantic identity or file
-digest alone does not prove that executable bytes came from a trusted publisher.
+SHA-256. Image lookup uses the host-native API: Windows process-image queries,
+Linux `/proc/<pid>/exe`, and Darwin `libproc` `proc_pidpath`. A denied or
+unavailable lookup, a missing or truncated path, or an image that cannot be
+read leaves provenance incomplete. The configured executable is hashed before
+launch, the observed process image at launch, and the image again after the
+run; complete provenance requires matching paths, file identities, and
+digests. A wrapper or interpreter image therefore stays incomplete when it
+differs from the selected engine. These claims answer different questions; a
+semantic identity or file digest alone does not prove that executable bytes
+came from a trusted publisher.
 See [Decision 0077](../../decisions/0077-engine-semantic-compatibility-identity.md)
 for the input closure, versioning, and limits.
 
 The reference conformance run reports the WI079 Python self-audit corpus
 separately from the canonical Rust validator cases and WI050 admission vectors.
-The process-image provenance identifies the Rust engine, not an independent
+Release verification builds the engine from the candidate before conformance
+and stores process-image provenance outside the checkout, preserving a clean
+candidate while binding the evidence to the matching engine revision. The
+process-image provenance identifies the Rust engine, not an independent
 self-audit reviewer. WI079 reference-vector outcomes attest structural
 instruction-only behavior, not protected completion or release authorization.
 
-At the proposed strict boundary, `3.1.4.dev0`, the client starts one engine,
+At the 4.0.0 release boundary, the client starts one matched native engine,
 checks its identities and required capabilities, admits that same process,
 then sends operations to it. A missing, legacy, stale, malformed, or mismatched
 identity stops an operation before dispatch. Setting `REPOPACT_ENGINE` does
-not bypass this admission. The stable 3.1.3 package continues to use its
-matching engine under the previous compatibility behavior.
+not bypass this admission. The 4.0.0 source is currently an unpublished
+qualification candidate; 3.1.3 remains the latest public stable. Follow the
+[3.1.3 to 4.0.0 migration guide](../migrations/3.1.3-to-4.0.0.md) when
+coordinating clients and repository writers.
 
 Once an operation request write is attempted, a timeout, interruption,
 transport failure, malformed response, or mismatched response poisons the

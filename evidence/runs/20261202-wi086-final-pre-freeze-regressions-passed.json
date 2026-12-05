@@ -1,0 +1,52 @@
+{
+  "$schema": "../../repopact/schemas/evidence-run.schema.json",
+  "id": "20261202-wi086-final-pre-freeze-regressions-passed",
+  "timestamp": "2026-12-02T23:13:15Z",
+  "work_item": "086",
+  "result": "passed",
+  "provenance": "concrete",
+  "commands": [
+    {
+      "command": "python -m unittest discover -s tests -p test_release_local.py -v",
+      "exit_code": 0,
+      "summary": "All 25 local release tests passed, including report persistence on failure, immutable reports, and successful-build ordering with an empty artifact directory."
+    },
+    {
+      "command": "python -m unittest discover -s tests -p test_release_build.py -v",
+      "exit_code": 0,
+      "summary": "All 7 reproducible-build and archive inventory regressions passed."
+    },
+    {
+      "command": "python -m unittest discover -s tests -p test_engine_package_identity.py -v",
+      "exit_code": 0,
+      "summary": "All 13 runnable synthetic archive and package identity tests passed. One real Maturin archive test remains skipped until release artifacts exist."
+    },
+    {
+      "command": "python -m unittest discover -s tests -p test_semantic_identity.py -v",
+      "exit_code": 0,
+      "summary": "All 9 semantic identity generator contract tests passed."
+    },
+    {
+      "command": "python scripts/generate_engine_semantic_identity.py --check --root .",
+      "exit_code": 0,
+      "summary": "The final pre-freeze semantic input manifest is current."
+    }
+  ],
+  "artifacts": [
+    "tests/test_release_local.py",
+    "tests/test_release_build.py",
+    "tests/test_engine_package_identity.py",
+    "tests/test_semantic_identity.py",
+    "repopact/_semantic_identity.json"
+  ],
+  "environment": {
+    "platform": "windows",
+    "python": "3.12",
+    "base_candidate_commit": "2eeaf84837822ec9bd48e5f94d3aaf0e07552a3a",
+    "semantic_identity": "repopact-semantic-v1:sha256:9759bbc5ac32357c41d3e47c67570f66eae829a3a5ff00520ee1e7aabe0a081f",
+    "working_tree_modified": true,
+    "candidate_frozen": false,
+    "hosted_ci_cd": "not invoked",
+    "publication": "not attempted"
+  }
+}

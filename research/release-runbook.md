@@ -1,10 +1,12 @@
 # Release runbook
 
-## Next independent Core release — approved direction (2026-11-30)
+## Next independent Core release — approved 4.0.0 candidate (2026-12-02)
 
-[Decision 0081](../decisions/0081-prioritize-independent-core-release.md) establishes the next priority: finish and integrate WI085, then freeze scope for an independent Core release. The provisional target is **3.2.0**, subject to an explicit 3.1.3 compatibility audit and operator-approved final version (including a major-version decision if warranted). Keep the current development identity until that approval. Workbench and unrelated research/features do not share this release train.
+[Decision 0082](../decisions/0082-approve-repopact-core-4-0-0-release-identity-and-migration.md) approves the 4.0.0 release identity and migration boundary. Decision 0081 continues to govern independent Core scope and release gates. The synchronized source is an unpublished qualification candidate; 3.1.3 remains the latest public stable. Workbench and unrelated research/features do not share this release train.
 
-The [compatibility and preparation audit](core-next-release-compatibility-audit.md) records the source-backed recommendation to consider 4.0.0, the packaging/runtime-dependency mismatch, and the remaining release tests. Final version approval is still pending.
+The [compatibility and preparation audit](core-next-release-compatibility-audit.md) records the source-backed protocol, exact-dependency and transaction-state incompatibilities. Read [the 3.1.3 to 4.0.0 migration guide](../docs/migrations/3.1.3-to-4.0.0.md) before switching a repository or its writers.
+
+The stable identity check returned no `v4.0.0` remote tag, and PyPI returned 404 for `repopact==4.0.0` on 2026-12-02. Publisher readiness is not established: the frozen OIDC workflow targets the `pypi` environment, but the prior Trusted Publisher decision names `ForgeWireLabs/repopact`, not the current `ForgeWireLabs/repopact-core` repository. Verify or register the current project/repository/workflow/environment tuple in PyPI account settings before any separately authorized publication. Do not copy a publisher credential into repository records.
 
 The decision's G1–G6 gates are authoritative. Qualify the exact clean release candidate on Windows, Linux and macOS under the declared release profile; aggregate per-host readiness; verify reproducible artifacts, identities, inventories and clean installation/upgrade/rollback. No stable publication before all required gates pass and the operator authorizes release. Hosted execution and publisher configuration must be verified separately. December 1, 2026 is an availability reassessment boundary, not a release date. Historical releases below are immutable and must not be republished.
 

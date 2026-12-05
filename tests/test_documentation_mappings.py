@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import os
 import shutil
 import tempfile
 import unittest
@@ -83,6 +84,25 @@ class DocumentationMappingTests(unittest.TestCase):
         self.assertTrue(any(item.code == "documentation.mapping-stale" and item.severity == "warn" for item in findings))
         self.assertEqual(before, (root / "governance" / "documentation-mappings.json").read_bytes())
         shutil.rmtree(root)
+
+    @unittest.skipUnless(os.name == "posix", "POSIX root symlink alias required")
+    def test_doctor_surfaces_real_drift_through_symlinked_root_alias(self) -> None:
+        root = self.make_repository("doctor-alias")
+        alias = root.with_name(root.name + "-alias")
+        alias.symlink_to(root, target_is_directory=True)
+        try:
+            (root / "src" / "api.py").write_text("VERSION = 2\n", encoding="utf-8")
+            mapping_path = root / "governance" / "documentation-mappings.json"
+            before = mapping_path.read_bytes()
+            findings = diagnose(alias)
+            self.assertTrue(any(
+                item.code == "documentation.mapping-stale" and item.severity == "warn"
+                for item in findings
+            ))
+            self.assertEqual(before, mapping_path.read_bytes())
+        finally:
+            alias.unlink(missing_ok=True)
+            shutil.rmtree(root)
 
     def test_snapshot_cli_uses_the_canonical_read_only_engine_operation(self) -> None:
         root = self.make_repository("cli")

@@ -21,7 +21,7 @@
       ],
       "description": "The opt-in mapping diagnostics and snapshot command are explained by the adopter-facing freshness guide.",
       "snapshot": {
-        "source_digest": "ba947a5944750ac4553a97214f71d1cf63d91ce1b52c8654d9c6cc1dc4b92751",
+        "source_digest": "c4c79702736462af0113451f974f908a4010f25be02996cacf9defab5d6b3c6a",
         "documentation_digest": "6a7b56a721f7965e9cafedb5f980758d186016f15bb4be426b429c9c0d8b618b"
       }
     },
@@ -47,8 +47,8 @@
       ],
       "description": "The generated SPEC catalog, version statement, and invariant table are derived from the listed generator inputs.",
       "snapshot": {
-        "source_digest": "25133f38d9f1e7e98b1683e7843e8dd14c506ef695677702fd5d7da9676411b0",
-        "documentation_digest": "183f144e467dc8e2a6ec3fc0934dadf818b1cf5b4a8223497f765c972b5d7522"
+        "source_digest": "59bd04de108d10db555e9f9158807290b3c998c0bd6107bf70df3df802d79f00",
+        "documentation_digest": "d60d9147c51095891aeaa0ee3944f928f31f974d79bbf82ff0c636ce08f25cd3"
       }
     },
     {
@@ -80,8 +80,8 @@
       ],
       "description": "The installation and packaging guide explains semantic identity, same-process admission, exact runtime dependency checks, migration, no-replay handling for uncertain outcomes, wheel payload and packaged-engine verification, the separate WI079 self-audit reference corpus, and the limits of executable provenance.",
       "snapshot": {
-        "source_digest": "5faccb2466f5adf1d8bb2e44ef075a10f6dc5c2b91434a0d96d402980faea5f6",
-        "documentation_digest": "7978a3e89ca6eb9402d3a9dcd96a4acf2f50f0ea99798a4f3a066999d2a48cb2"
+        "source_digest": "4ccb5ba8f2c906a8500aad30b43e44d894d7f259d84563dfe9c41c7d1acb29c0",
+        "documentation_digest": "354cd288025b980711be3a23e18cef1daa3a899c07be6cad233507a3868d2639"
       }
     },
     {
@@ -117,8 +117,44 @@
       ],
       "description": "The experimental self-audit CLI and opt-in instruction template explain candidate snapshots and freshness checks across committed, staged, unstaged, and nonignored untracked paths, controlled finding-status failures, and instruction-only limits.",
       "snapshot": {
-        "source_digest": "28f68ccf933f85bb6f0f5eec2d6f62dc47b730369253208321e6f4d8bfe74bc3",
-        "documentation_digest": "f2c49508d18eecc791447758aa5022b6c61582b079e2e9aa4a698d6daefa88ca"
+        "source_digest": "c1df52d44d9ff450a7bfd3251d8e9e8d4f33aa62de100c05cac163ca561ea2b0",
+        "documentation_digest": "de45839a80461ce10a6e0f3069b06f7e1370edecaa84b59cd072fe903217ef49"
+      }
+    },
+    {
+      "id": "release-4-0-0-migration",
+      "kind": "manual",
+      "source_paths": [
+        "VERSION",
+        "pyproject.toml",
+        "conformance/manifest.json",
+        "decisions/0082-approve-repopact-core-4-0-0-release-identity-and-migration.md",
+        "repopact/runtime-dependency-groups.json",
+        "repopact/requirements-runtime.lock"
+      ],
+      "documentation_paths": [
+        "docs/migrations/3.1.3-to-4.0.0.md",
+        "docs/releases/4.0.0.md"
+      ],
+      "description": "The release decision and locked package identity are explained by the 3.1.3 migration guide and unpublished 4.0.0 candidate notes.",
+      "snapshot": {
+        "source_digest": "930db895a67d0bc48fbce1488089fded4b1911169898d8d8fb5adf0e8f7cf44b",
+        "documentation_digest": "1458bcf1341fcca67442f8316b395228d86a56a869d43d94b5352befbf1eee10"
+      }
+    },
+    {
+      "id": "release-verification-report",
+      "kind": "manual",
+      "source_paths": [
+        "repopact/release_local.py"
+      ],
+      "documentation_paths": [
+        "docs/guides/local-ci-cd.md"
+      ],
+      "description": "The local release guide documents candidate-bound verification reports, exclusive evidence creation, and the empty artifact output directory requirement.",
+      "snapshot": {
+        "source_digest": "3eaf00c1172252ae9aa3d3b568b8f0bc754b3752eb76f9852d79c11447d0c832",
+        "documentation_digest": "cd1994422f6dd62f057022d29170fbbc9fc6c23d67ceb1cdc210eb9b6b15f3a1"
       }
     }
   ]
