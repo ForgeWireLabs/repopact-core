@@ -2,6 +2,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from scripts import validate_docs
 from scripts.validate_docs import _markdown_documents, validate
 
 
@@ -54,6 +55,17 @@ class ValidateDocsTests(unittest.TestCase):
             errors, _ = validate(root, {})
             self.assertEqual(len(errors), 2)
 
+    def test_checks_fragment_only_link_against_current_document(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "README.md").write_text(
+                "# Home\n\n[Valid](#home) [Invalid](#missing-heading)\n",
+                encoding="utf-8",
+            )
+            errors, _ = validate(root, {})
+            self.assertEqual(len(errors), 1)
+            self.assertIn("missing heading #missing-heading", errors[0])
+
     def test_checks_mapped_cross_repository_link(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
@@ -64,11 +76,18 @@ class ValidateDocsTests(unittest.TestCase):
             (workbench / "docs").mkdir()
             (workbench / "docs" / "setup.md").write_text("# Setup\n", encoding="utf-8")
             (core / "README.md").write_text(
-                "[Setup](https://github.com/ForgeWireLabs/repopact-workbench/blob/main/docs/setup.md#setup)\n",
+                "[Setup](https://github.com/ForgeWireLabs/repopact-workbench/blob/not-the-checkout-ref/docs/setup.md#setup)\n",
                 encoding="utf-8",
             )
             errors, _ = validate(core, {"forgewirelabs/repopact-workbench": workbench})
             self.assertEqual(errors, [])
+
+    def test_checker_documents_owner_repo_equals_path_and_ref_limit(self):
+        usage = validate_docs.__doc__ or ""
+        guide = (Path(__file__).resolve().parents[1] / "docs/guides/validate-documentation.md").read_text(encoding="utf-8")
+        self.assertIn("--repo ForgeWireLabs/repopact-workbench=../repopact-workbench", usage)
+        self.assertIn("the ref in the URL is not validated", usage)
+        self.assertIn("the ref in the URL is not compared with", guide)
 
     def test_validates_asset_hash_size_and_dimensions(self):
         import hashlib

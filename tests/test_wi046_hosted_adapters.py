@@ -47,6 +47,20 @@ class HostedAdapterContractTests(unittest.TestCase):
         self.assertIn("id-token: write", text)
         self.assertIn("pypa/gh-action-pypi-publish@release/v1", text)
 
+    def test_hosted_release_docs_describe_the_frozen_asset_adapter(self):
+        text = (ROOT / "docs" / "guides" / "local-ci-cd.md").read_text(encoding="utf-8")
+        for claim in (
+            "release-specific adapter",
+            "manually dispatched workflow",
+            "REPOPACT_GITHUB_CD",
+            "469957668",
+            "SHA-256 values",
+            "does not run release verification",
+            "does not replace those steps",
+        ):
+            self.assertIn(claim, text)
+        self.assertNotIn("release verification and artifact construction use the same local release path", text)
+
     def test_workflow_presence_does_not_encode_an_always_on_job(self):
         for path, variable in (
             (GOVERNANCE, "REPOPACT_GITHUB_CI"),

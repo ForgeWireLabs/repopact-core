@@ -135,7 +135,9 @@
   "artifacts": [
     "C:\\Users\\jerem\\AppData\\Local\\Temp\\wi087-examples-e852316d\\fresh",
     "C:\\Users\\jerem\\AppData\\Local\\Temp\\wi087-examples-e852316d\\existing",
-    "C:/Users/jerem/AppData/Local/Temp/wi087-repopact-stable-4.0.0/Scripts/repopact-engine.exe"
+    "C:/Users/jerem/AppData/Local/Temp/wi087-repopact-stable-4.0.0/Scripts/repopact-engine.exe",
+    "evidence/runs/20261205-wi087-published-replay.json",
+    "evidence/runs/20261205-wi087-published-replay.jsonl"
   ],
   "environment": {
     "platform": "windows",
@@ -148,7 +150,10 @@
     "handoff": "Graph orientation resolved completed item 001 with linked evidence; final handoff includes exact outcomes and limits.",
     "limitations": [
       "No process-kill was injected during an in-flight ordinary mutation, so pending-cursor crash recovery is not claimed as exercised.",
-      "The handoff example used a disposable local repository; no shared branch or remote was involved."
-    ]
+      "The handoff example used a disposable local repository; no shared branch or remote was involved.",
+      "The original full-workflow command transcripts and disposable repositories were not retained. The linked published-replay transcript is a new bounded execution and does not reconstruct the original run.",
+      "The bounded replay captured exact outputs for version, init, validate, default verify, proposal plan, and proposal creation; it does not repeat graph, mutation recovery, mapping drift, or self-audit scenarios from the earlier full exercise."
+    ],
+    "original_temporary_artifacts_retained": false
   }
 }

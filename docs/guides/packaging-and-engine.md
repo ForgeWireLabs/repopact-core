@@ -101,9 +101,8 @@ separately locked enforcement dependencies before they write or sign records.
 When moving to the strict boundary, install the matching Core package and its
 colocated engine together. For development overrides, use an engine built from
 the same source revision and semantic inputs as the Python package. If a
-compatibility error appears, reinstall the matching pair; rollback means
-restoring the complete stable 3.1.3 package/engine pair, not copying an older
-engine into a newer Python environment.
+compatibility error appears, reinstall that same compatible package/engine
+pair to repair the environment; this does not roll back repository state.
 
 Cargo also embeds the checkout's Git source revision. Its build script removes
 inherited `GIT_*` overrides before discovery, then tracks the existing `HEAD`,
@@ -159,10 +158,20 @@ environment. These checks establish closed packaging and build-output
 agreement, not an external signature, publisher authenticity, or a sandbox
 for arbitrary downloaded executables.
 
-## Roll back an executable
+## Reinstall, switch revisions, and roll back repository state
 
-Rollback is package-level: reinstall a previously compatible RepoPact wheel or
-switch the development environment to the previous committed source revision.
-No repository record conversion, Git-history rewrite, or durable transaction
-state change is required. WI050 admission/guard operations remain on their
-existing protected Python/provider path.
+These are different operations:
+
+- **Repair the same release environment:** reinstall the same compatible
+  RepoPact package/engine pair. This repairs executable files only; it does not
+  reverse or convert repository records or transaction state.
+- **Switch a development revision:** use a matching Python package and engine
+  built from the same source revision and semantic inputs. Only switch between
+  revisions whose repository and transaction formats are compatible. Keep a
+  complete backup and inspect outstanding mutation status before switching.
+- **Roll back across 3.1.3 and 4.0.0:** reinstalling 3.1.3 alone is not a safe
+  repository rollback. Follow the [3.1.3 to 4.0.0 migration guide](../migrations/3.1.3-to-4.0.0.md): stop every writer, preserve the current 4.0.0 state for diagnosis, and restore the complete verified pre-upgrade backup with its transaction state and receipts, together with the matching 3.1.3 client/engine pair. Do not delete the transaction directory or let an older writer use 4.0.0 state.
+
+The migration guide is authoritative for that major-version boundary. WI050
+admission/guard operations remain on their existing protected Python/provider
+path.

@@ -148,7 +148,8 @@ The machine-readable [conformance suite](CONFORMANCE.md) provides version-scoped
 
 ## Documentation
 
-- [Adopt RepoPact](docs/adopt-repopact.md) — tutorial for new and existing repositories.
+- [Adopt RepoPact](docs/adopt-repopact.md) — tutorial for a new repository.
+- [Adopt an existing repository](docs/guides/adopt-existing-repository.md) — preserve history and tailor RepoPact to an existing project.
 - [Documentation map](docs/README.md) — guidance for use, concepts, integration, and development.
 - [Concepts](docs/concepts.md) — authority, lifecycle, provenance, evidence, and assurance boundaries.
 - [Repository Orientation Graph](docs/repository-orientation-graph.md) — optional derived index and queries.

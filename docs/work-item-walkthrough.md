@@ -48,16 +48,19 @@ operator approval before a change; an owner scope is not an OS security boundary
 ## 3. Implement and produce evidence
 
 The contributor implements the retry behavior, then runs the repository's
-declared verification profile. In a repository with a `quick` profile, `repopact verify quick` runs that profile. Otherwise use the actual configured profile; a freshly seeded repository uses `governance`. For example: To preserve that actual
-run as a concrete evidence record linked to the work item, use:
+declared default verification profile and records the run against the work
+item:
 
 ```console
-repopact verify quick --evidence-work-item NNN
+repopact verify --evidence-work-item NNN
 ```
 
-Replace `NNN` with the generated item ID. The command records what it ran under
-`evidence/runs/`; it does not decide that every acceptance criterion is met.
-Evidence supports only the claim it actually measures.
+Replace `NNN` with the generated item ID. A freshly initialized repository
+uses its configured `governance` profile; a repository with a different
+default uses that profile. To select a nondefault profile, name it explicitly,
+for example `repopact verify ci --evidence-work-item NNN`. The command records
+what it ran under `evidence/runs/`; it does not decide that every acceptance
+criterion is met. Evidence supports only the claim it actually measures.
 
 ## 4. Close the criterion with evidence
 

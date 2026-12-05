@@ -4,9 +4,11 @@
 
 Core includes a standard-library checker at `scripts/validate_docs.py`. It
 checks Markdown links, image targets, case-sensitive local paths, heading
-anchors, and GitHub blob/tree links for repositories supplied as local
-checkouts. It makes no network requests. GitHub links without a mapped checkout
-are reported as unchecked and still need a current source review.
+anchors, and GitHub blob/tree paths for repositories supplied as local
+checkouts. It makes no network requests. For a mapped GitHub URL, the path is
+checked against the supplied checkout; the ref in the URL is not compared with
+that checkout's Git revision. GitHub links without a mapped checkout are
+reported as unchecked and still need a current source review.
 
 ## Check Core
 

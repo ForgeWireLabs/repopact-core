@@ -44,12 +44,12 @@
     {
       "command": "python -m unittest discover -s tests -v",
       "exit_code": 1,
-      "summary": "One full pre-correction run executed 571 tests: 6 failures, 4 errors, 7 skipped. Reported defects were test-fixture drift (RELEASE_LABEL/mapped README snapshots), ACL fixture dependence on the runner path, and an outdated release-workflow assertion. The affected tests were corrected and rerun selectively; the complete suite was not rerun afterward."
+      "summary": "Initial full discovery: 571 discovered; 554 passed, 6 failed, 4 errors, 7 skipped. This historical failure was superseded by the later complete post-fix discovery recorded below; see the retained initial log."
     },
     {
       "command": "<dev-venv>\\Scripts\\python.exe -m unittest discover -s tests -v",
       "exit_code": 0,
-      "summary": "Complete post-fix discovery ran 571 tests in 2330.992 seconds and passed; 7 existing tests were skipped. Raw output is evidence/runs/20261205-wi087-unittest-final.log."
+      "summary": "Post-fix full discovery: 571 discovered; 564 passed, 7 skipped, 0 failures, 0 errors in 2330.992 seconds. See evidence/runs/20261205-wi087-unittest-final.log."
     },
     {
       "command": "python -m unittest discover -s tests -p test_documentation_contract.py -v",
@@ -114,15 +114,25 @@
     "dev_install": "isolated venv; canonical semantic input identity regenerated from current source",
     "frozen_base": "origin/main",
     "command_inventory": "69/69 entries matched the frozen 4.0.0 parser",
-    "full_suite_log": "evidence/runs/20261205-wi087-unittest-discovery.log",
     "negative_regressions": {
       "missing_command": "rejected",
-      "invalid_syntax": "rejected",
-      "stale_release_status": "rejected"
+      "invalid_syntax": "rejected by retained parser-backed negative test",
+      "stale_release_status": "rejected",
+      "stale_same_page_anchor": "rejected by retained Markdown validator regression test"
     },
     "remaining": [
-      "Independent review of the final committed candidate remains pending.",
-      "60 external GitHub links were not resolved by the local validator."
-    ]
+      "Independent review identified findings requiring corrective reconciliation; a second review of the corrective candidate is pending.",
+      "60 external GitHub links remain unchecked by the local Markdown validator.",
+      "The website portal source remains local and uncommitted, so AC-7 is not independently reviewable from this Core PR."
+    ],
+    "initial_failed_log": "evidence/runs/20261205-wi087-unittest-discovery.log",
+    "post_fix_full_suite_log": "evidence/runs/20261205-wi087-unittest-final.log",
+    "post_fix_full_suite_counts": {
+      "discovered": 571,
+      "passed": 564,
+      "skipped": 7,
+      "failures": 0,
+      "errors": 0
+    }
   }
 }

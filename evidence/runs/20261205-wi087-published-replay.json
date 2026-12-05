@@ -1,0 +1,35 @@
+{
+  "$schema": "../../repopact/schemas/evidence-run.schema.json",
+  "id": "20261205-wi087-published-replay",
+  "timestamp": "2026-12-05T23:34:41.760340+00:00",
+  "work_item": "087",
+  "result": "passed",
+  "provenance": "concrete",
+  "commands": [
+    {
+      "command": "repopact --version; repopact init --target <fresh>; repopact validate --root <fresh>; repopact verify --root <fresh> --json; repopact work plan/propose ... --confirm-preflight",
+      "exit_code": 0,
+      "summary": "Captured 6 exact command invocations against the installed stable runtime; see the line-preserving structured transcript. CLI, engine handshake, initialization, validation, default verification, and proposal planning/creation were exercised."
+    }
+  ],
+  "artifacts": [
+    "evidence/runs/20261205-wi087-published-replay.jsonl"
+  ],
+  "environment": {
+    "platform": "windows",
+    "python": "3.12.4",
+    "package_version": "4.0.0",
+    "distribution_location": "C:\\Users\\jerem\\AppData\\Local\\Temp\\wi087-repopact-stable-4.0.0\\Lib\\site-packages",
+    "native_engine_sha256": "96aeba5d077625a5b979584830c390ccbf68e5dcb3275052f670d50af9fde5f9",
+    "native_engine_bytes": 14490624,
+    "execution_root": "<temporary disposable repository>",
+    "captured_commands": 6,
+    "generated_record_count": 2,
+    "scope": "bounded fresh-install and lifecycle replay; does not replace or reconstruct the earlier broader workflow run"
+  },
+  "limitations": [
+    "The transcript is a new bounded replay; the original full-workflow transcripts and temporary repositories were not retained.",
+    "No process interruption was injected; this does not demonstrate recovery from an interrupted in-flight mutation.",
+    "The installed engine hash is recorded, but this replay does not independently compare it to bytes re-downloaded from the published wheel."
+  ]
+}
