@@ -26,11 +26,13 @@ opt-in; repositories without it remain compatible.
 
 ## Review and refresh a mapping
 
-Run `repopact validate` to make drift a blocking diagnostic, or `repopact doctor`
-to see a non-destructive warning. A source-only change is reported as stale. If
-source and documentation both changed, RepoPact still asks for review because
-matching edits do not prove that the documentation explains the implementation.
-For `generated` mappings, regenerate the output first, then review the pair.
+Run `repopact validate` to make drift a blocking diagnostic. `repopact doctor`
+also reports mapping drift without changing the mapping, but it can exit
+nonzero when blocking diagnostics are present; do not treat its output as a
+pass signal. A source-only change is reported as stale. If source and
+documentation both changed, RepoPact still asks for review because matching
+edits do not prove that the documentation explains the implementation. For
+`generated` mappings, regenerate the output first, then review the pair.
 
 After reviewing the relevant changes, request current digests:
 

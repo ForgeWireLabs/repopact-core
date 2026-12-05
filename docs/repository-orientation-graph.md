@@ -1,5 +1,7 @@
 # The Repository Orientation Graph (ROG)
 
+*Diataxis mode: explanation (graph model) and how-to (queries and recovery).*
+
 This is the canonical human + agent guide to RepoPact's durable Repository
 Orientation Graph (WI063). It covers what ROG is, what it is not, how to
 enable/use/troubleshoot it, and how it relates to RepoPact's governance

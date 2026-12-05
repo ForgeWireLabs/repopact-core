@@ -25,40 +25,69 @@
     {
       "id": "AC-1",
       "text": "Inventory the current documentation set and reconcile supported behavior against the frozen 4.0.0 implementation and publication records; distinguish stable, experimental, historical and development-only claims.",
-      "state": "pending",
-      "evidence": []
+      "state": "satisfied",
+      "evidence": [
+        "20261205-wi087-documentation-assurance",
+        "20261205-wi087-published-workflows"
+      ]
     },
     {
       "id": "AC-2",
       "text": "Provide an accurate complete CLI command inventory including delegated command groups, recovery, documentation and self-review; exercise reference accuracy against the actual CLI help/parser.",
-      "state": "pending",
-      "evidence": []
+      "state": "satisfied",
+      "evidence": [
+        "20261205-wi087-documentation-assurance"
+      ]
     },
     {
       "id": "AC-3",
       "text": "Provide practical, version-pinned installation, new and existing repository adoption, daily lifecycle, agent handoff and multi-agent coordination, migration and recovery workflows; exercise representative safe examples on disposable repositories.",
-      "state": "pending",
-      "evidence": []
+      "state": "satisfied",
+      "evidence": [
+        "20261205-wi087-published-workflows"
+      ]
     },
     {
       "id": "AC-4",
       "text": "Reorganize navigation around user tasks while preserving authoritative sources, existing safety limitations and links; verify relative links and documentation mappings.",
-      "state": "pending",
-      "evidence": []
+      "state": "satisfied",
+      "evidence": [
+        "20261205-wi087-documentation-assurance"
+      ]
     },
     {
       "id": "AC-5",
       "text": "Add narrowly scoped automated checks that reject stale command inventories and release-status contradictions; test positive and negative cases without changing runtime semantics.",
-      "state": "pending",
-      "evidence": []
+      "state": "satisfied",
+      "evidence": [
+        "20261205-wi087-documentation-assurance"
+      ]
     },
     {
       "id": "AC-6",
       "text": "Complete canonical validation, required local verification, frozen-surface review, documentation-impact evidence and independent review on the actual candidate; record unresolved limitations. Deliver a versioned documentation portal readiness plan without deploying.",
       "state": "pending",
-      "evidence": []
+      "evidence": [
+        "20261205-wi087-documentation-assurance",
+        "20261205-183644-966263-7e3ab1ea-verify-quick"
+      ]
     }
   ],
   "created": "2026-12-05",
-  "updated": "2026-12-05"
+  "updated": "2026-12-05",
+  "documentation_impact": {
+    "state": "affected",
+    "surfaces": [
+      "api_cli",
+      "contributor_workflow",
+      "maturity_status",
+      "examples",
+      "operations",
+      "generated"
+    ],
+    "evidence": [
+      "20261205-wi087-published-workflows",
+      "20261205-wi087-documentation-assurance"
+    ]
+  }
 }

@@ -1,5 +1,7 @@
 # Docs Agent Contract
 
+*Diataxis mode: reference (documentation subtree contract).*
+
 ## Scope
 
 This subtree owns the Diataxis documentation set: tutorial (`adopt-repopact.md`),

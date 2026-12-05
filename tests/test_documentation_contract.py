@@ -51,6 +51,18 @@ def _documented_commands(text):
 
 
 class DocumentationContractTests(unittest.TestCase):
+    def test_each_documentation_page_declares_its_diataxis_mode(self):
+        mode_note = re.compile(
+            r"^\*Diataxis mode:[^\n]*\*|^>\s+\*\*Diataxis mode:\*\*.+$",
+            re.M,
+        )
+        missing = []
+        for path in sorted((ROOT / "docs").rglob("*.md")):
+            opening = "\n".join(path.read_text(encoding="utf-8").splitlines()[:5])
+            if not mode_note.search(opening):
+                missing.append(path.relative_to(ROOT).as_posix())
+        self.assertEqual([], missing, "documentation pages missing a top-of-page Diataxis mode note")
+
     def test_inventory_matches_real_command_parsers(self):
         top = _children(_capture(cli.main))
         expected = set(top)
