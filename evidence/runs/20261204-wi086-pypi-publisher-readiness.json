@@ -1,0 +1,61 @@
+{
+  "$schema": "../../repopact/schemas/evidence-run.schema.json",
+  "id": "20261204-wi086-pypi-publisher-readiness",
+  "timestamp": "2026-12-05T01:07:13Z",
+  "work_item": "086",
+  "result": "blocked",
+  "provenance": "concrete",
+  "commands": [
+    {
+      "command": "gh api repos/ForgeWireLabs/repopact-core/actions/permissions",
+      "exit_code": 0,
+      "summary": "GitHub Actions is disabled (enabled=false); it was already disabled and remains so."
+    },
+    {
+      "command": "gh api repos/ForgeWireLabs/repopact-core/environments; gh api repos/ForgeWireLabs/repopact-core/actions/variables",
+      "exit_code": 0,
+      "summary": "No GitHub environments and no repository Actions variables are configured; the OIDC workflow's pypi environment and REPOPACT_GITHUB_CD gate are not currently provisioned."
+    },
+    {
+      "command": "Read .github/workflows/release.yml, decision 0009, and decision 0082",
+      "exit_code": 0,
+      "summary": "Workflow is OIDC-only with id-token:write and environment pypi, and is gated by REPOPACT_GITHUB_CD=true. Decision 0009 records the PyPI Trusted Publisher tuple owner ForgeWireLabs / repo repopact / workflow release.yml / environment pypi, while the active candidate repository is ForgeWireLabs/repopact-core. Decision 0082 authorizes identity only and expressly withholds tag, upload, merge, and public release."
+    },
+    {
+      "command": "Read public PyPI project and release metadata at https://pypi.org/pypi/repopact/json",
+      "exit_code": 0,
+      "summary": "The published stable version is 3.1.3; no 4.0.0 release is public."
+    },
+    {
+      "command": "Read PyPI account-side Trusted Publisher settings",
+      "exit_code": 1,
+      "summary": "The settings page requires account login; no account-side publisher binding could be verified without credentials."
+    }
+  ],
+  "artifacts": [
+    "GitHub Actions permissions API: enabled=false",
+    "GitHub repository environments API: total_count=0",
+    "GitHub Actions variables API: total_count=0",
+    "https://pypi.org/pypi/repopact/json",
+    "https://pypi.org/manage/project/repopact/settings/publishing/",
+    "decisions/0009-pypi-distribution-via-trusted-publishing.md",
+    "decisions/0082-approve-repopact-core-4-0-0-release-identity-and-migration.md",
+    ".github/workflows/release.yml",
+    "C:/Projects/repopact-core-artifacts-final/WI086/4.0.0/fc7694d6722c79a8a085d6351b342e04b135b646/publication-set/github-release-metadata.json (prepared_only; not submitted)"
+  ],
+  "environment": {
+    "package": "repopact",
+    "public_stable": "3.1.3",
+    "current_repository": "ForgeWireLabs/repopact-core",
+    "decision_0009_publisher_repository": "ForgeWireLabs/repopact",
+    "publisher_tuple_matches_candidate_repository": false,
+    "github_actions_enabled": false,
+    "github_environment_pypi_present": false,
+    "github_repo_variable_REPOPACT_GITHUB_CD_present": false,
+    "account_side_trusted_publisher_verified": false,
+    "credentials_exposed": false,
+    "publication_authorized": false,
+    "release_metadata": "prepared only; draft=true; no tag, GitHub release, upload, or hosted workflow created or run",
+    "required_next_gate": "Coordinator must verify/correct the PyPI Trusted Publisher owner/repository/workflow/environment binding and authorize the exact publication path. Decision 0082's publication authorization is still absent."
+  }
+}

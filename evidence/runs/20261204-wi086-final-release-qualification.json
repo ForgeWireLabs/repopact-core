@@ -1,0 +1,601 @@
+{
+  "$schema": "../../repopact/schemas/evidence-run.schema.json",
+  "id": "20261204-wi086-final-release-qualification",
+  "timestamp": "2026-12-05T01:07:13Z",
+  "work_item": "086",
+  "result": "passed",
+  "provenance": "concrete",
+  "commands": [
+    {
+      "command": "python -m repopact.release_local build --root . --outdir <candidate-artifacts>/<platform>/dist --revision fc7694d6722c79a8a085d6351b342e04b135b646 --json (Windows, Linux, native macOS)",
+      "exit_code": 2,
+      "summary": "Each immutable per-platform report records host_ready=true and all 7/7 required release-profile steps passed. The one-host invocations exited 2 and reported incomplete only because the other two platforms were not included; this is expected and is resolved by the canonical aggregate command below."
+    },
+    {
+      "command": "python -m repopact.release_local readiness --evidence <Windows dist> <Linux attested-final dist> <accepted macOS dist> --json",
+      "exit_code": 0,
+      "summary": "Canonical aggregation returned aggregate_ready=true; Windows, Linux, and macOS all passed; no missing, failed, or wrong-candidate platforms; source commit fc7694d6722c79a8a085d6351b342e04b135b646, version 4.0.0, clean candidate."
+    },
+    {
+      "command": "python -m repopact.release_local inspect --dist <Windows dist>; repeat for Linux attested-final and coordinator-accepted macOS dist",
+      "exit_code": 0,
+      "summary": "All three release manifests verified; each is reproducible=true and names the same frozen commit/version. The shared sdist hash is identical across all platforms."
+    },
+    {
+      "command": "python -m repopact.run_conformance --legacy-python --provenance-out <Windows legacy comparator provenance>",
+      "exit_code": 0,
+      "summary": "Canonical Rust conformance 43/43, explicit legacy Python comparator 43/43, WI050 8/8, WI079 reference corpus 10/10; provenance binds clean exact candidate and semantic identity."
+    },
+    {
+      "command": "cargo metadata --format-version 1 --locked --manifest-path rust/Cargo.toml; repeat with --all-features (Windows, Linux, macOS)",
+      "exit_code": 0,
+      "summary": "Default and all-features metadata on all three hosts resolve 123 packages with non-null resolve graphs."
+    },
+    {
+      "command": "python -m unittest tests.test_engine_package_identity.ActualMaturinArchiveRegressionTests -v (Windows, Linux, accepted macOS artifacts)",
+      "exit_code": 0,
+      "summary": "Actual wheel/sdist inventory, dependency metadata, trusted executable identity, packaged-engine behavior, and fail-closed archive attack-copy regression passed on each platform; Twine checked each wheel and sdist."
+    },
+    {
+      "command": "cargo test --locked --manifest-path rust/Cargo.toml -p repopact-mutation child_kill -- --nocapture (Windows and Debian 13 WSL)",
+      "exit_code": 0,
+      "summary": "Both actual child-process termination recovery tests passed 2/2 on Windows and 2/2 on Linux. macOS ran the complete declared Rust workspace tests and passed the accepted install/migration/backup-restore checks; the explicit child-kill focus command was not run on macOS."
+    },
+    {
+      "command": "Install exact 4.0.0 wheel in clean environment; install 3.1.3; upgrade, mutate, validate, capture complete pre/post state, restore the full pre-upgrade backup, reinstall matched 3.1.3 client/engine (each available host)",
+      "exit_code": 0,
+      "summary": "Clean installation passed on Windows, Linux, and macOS. Windows and Linux upgrades from 3.1.3 passed; candidate mutations left mutation-status clear; complete backups including .git restored with inventory match and clean Git state; matched 3.1.3 client rollback validated. Accepted macOS migration/backup rollback passed and mutation status was clear. Linux's first migration harness attempt failed because it resolved the venv interpreter to system Python and lacked puccinialin; that failed log is preserved. The corrected run kept the venv interpreter, installed puccinialin 0.1.14 into the local qualification venv, built the 3.1.3 baseline from its hash-verified public sdist, and passed the full upgrade/restore/rollback sequence."
+    },
+    {
+      "command": "twine check for all three exact 4.0.0 wheels and the shared sdist",
+      "exit_code": 0,
+      "summary": "Twine metadata validation passed on Windows, Linux, and macOS."
+    }
+  ],
+  "artifacts": [
+    "C:/Projects/repopact-core-artifacts-final/WI086/4.0.0/fc7694d6722c79a8a085d6351b342e04b135b646/publication-set/artifact-inventory.json (size 1849 bytes; SHA-256 269a6631bd704190f927f4aebc5a08c640ee386a6319862301ea21ca20ea797a)",
+    "C:/Projects/repopact-core-artifacts-final/WI086/4.0.0/fc7694d6722c79a8a085d6351b342e04b135b646/publication-set/SHA256SUMS.txt (size 424 bytes; SHA-256 04097c8fe37b4a298f1515754384ce79b4e567cdeb8d3078cf67a1ff68ed92c4)",
+    "C:/Projects/repopact-core-artifacts-final/WI086/4.0.0/fc7694d6722c79a8a085d6351b342e04b135b646/publication-set/RELEASE_NOTES.md (size 2238 bytes; SHA-256 23815db65eac72cb8c8367e57ca121f2dbd13c00f0c349d7edce74fbbf853970)",
+    "C:/Projects/repopact-core-artifacts-final/WI086/4.0.0/fc7694d6722c79a8a085d6351b342e04b135b646/publication-set/github-release-metadata.json (size 3313 bytes; SHA-256 598df0f08262fa58e8817fdddc9707c24c58f40e7b3171eed97a0df3b8103c6b)",
+    "C:/Projects/repopact-core-artifacts-final/WI086/4.0.0/fc7694d6722c79a8a085d6351b342e04b135b646/publication-set/aggregate-readiness.json (size 1687 bytes; SHA-256 022acdccadc3d364b78ee9020a582175f8495d634ce534c00da24cbfab0a825f)",
+    "C:/Projects/repopact-core-artifacts-final/WI086/4.0.0/fc7694d6722c79a8a085d6351b342e04b135b646/macos/wi086-macos-fc7694d-qualification.zip (size 10005135 bytes; SHA-256 c82308b2dd91d4df742476c25c8253401cb53301d7026ce552bc8bd86eec9617)",
+    "C:/Projects/repopact-core-artifacts-final/WI086/4.0.0/fc7694d6722c79a8a085d6351b342e04b135b646/windows/legacy-conformance-provenance.json (size 13903 bytes; SHA-256 cd3a75bc66dbe6daec871c87fa1c3432867fecf040d4142df4330c7144b4c215)",
+    "C:/Projects/repopact-core-artifacts-final/WI086/4.0.0/fc7694d6722c79a8a085d6351b342e04b135b646/windows/clean-install.log (size 2352 bytes; SHA-256 4fa2babdf02e1d23b3613628737b056f584cc59dca9bd9bae8029b864445c898)",
+    "C:/Projects/repopact-core-artifacts-final/WI086/4.0.0/fc7694d6722c79a8a085d6351b342e04b135b646/windows/migration-summary.json (size 1438 bytes; SHA-256 be5e9ad89fdb4a60ffff496f3cdee499ad2fa7d40a7d2f90b1e186b98671a525)",
+    "C:/Projects/repopact-core-artifacts-final/WI086/4.0.0/fc7694d6722c79a8a085d6351b342e04b135b646/windows/transaction-recovery-tests.log (size 1386 bytes; SHA-256 3a3a3f0d5badefda621e53358e62335e64299d62e247a4559b150f5ad4a90f4f)",
+    "C:/Projects/repopact-core-artifacts-final/WI086/4.0.0/fc7694d6722c79a8a085d6351b342e04b135b646/windows/archive-regression.log (size 485 bytes; SHA-256 65c09f259fdd464239197015bc9875cc5009d10cebd7162190f9449c5f7da772)",
+    "C:/Projects/repopact-core-artifacts-final/WI086/4.0.0/fc7694d6722c79a8a085d6351b342e04b135b646/windows/twine-check.log (size 122 bytes; SHA-256 ead820ea717aa4c0ef09ad853b82cc7ab307e442657b1a7181b60a676635974a)",
+    "C:/Projects/repopact-core-artifacts-final/WI086/4.0.0/fc7694d6722c79a8a085d6351b342e04b135b646/linux/attested-final/conformance-provenance.json (size 13664 bytes; SHA-256 9e21dbec8ea7d63bb7809849db492ce47ebacb6b369394c878fb484941f0cbb6)",
+    "C:/Projects/repopact-core-artifacts-final/WI086/4.0.0/fc7694d6722c79a8a085d6351b342e04b135b646/linux/attested-final/clean-install-isolated-validated.log (size 1326 bytes; SHA-256 3868613c87650ed6610c08e22d771e763f3d6f6d777b258c858e9f9a524cd44a)",
+    "C:/Projects/repopact-core-artifacts-final/WI086/4.0.0/fc7694d6722c79a8a085d6351b342e04b135b646/linux/attested-final/migration-summary.json (size 1649 bytes; SHA-256 c87eb10580e81a5bdfdde1fe80447b46186dfe06ff5aca4aeaedaad42befacae)",
+    "C:/Projects/repopact-core-artifacts-final/WI086/4.0.0/fc7694d6722c79a8a085d6351b342e04b135b646/linux/attested-final/migration-check-retry.log (size 11209 bytes; SHA-256 3e8fec1d582eedc9e775eeb12504143c6a35e31de78b7cb5ef58ceffcade3ada)",
+    "C:/Projects/repopact-core-artifacts-final/WI086/4.0.0/fc7694d6722c79a8a085d6351b342e04b135b646/linux/attested-final/migration-check.log (size 3847 bytes; SHA-256 37469fff287d8b9f622c2f707d0725a3bd52faa6acf184909afad83a13464817)",
+    "C:/Projects/repopact-core-artifacts-final/WI086/4.0.0/fc7694d6722c79a8a085d6351b342e04b135b646/linux/attested-final/transaction-recovery-tests.log (size 1216 bytes; SHA-256 1da858660ef0909baec8586a0c83bce0e91bfc05e0ab3d5c1db34306613725b5)",
+    "C:/Projects/repopact-core-artifacts-final/WI086/4.0.0/fc7694d6722c79a8a085d6351b342e04b135b646/linux/attested-final/archive-regression.log (size 466 bytes; SHA-256 f0a10620b23862a62b0c13c1306d031f05f2c5beb178431374ce2063d50103b0)",
+    "C:/Projects/repopact-core-artifacts-final/WI086/4.0.0/fc7694d6722c79a8a085d6351b342e04b135b646/linux/attested-final/twine-check.log (size 379 bytes; SHA-256 ee02691073fc231e840924a76175643488439dfd4e282c6ec5b6ab55c253cd30)",
+    "C:/Projects/repopact-core-artifacts-final/WI086/4.0.0/fc7694d6722c79a8a085d6351b342e04b135b646/macos/payload/conformance-provenance.json (size 13611 bytes; SHA-256 2584dca5dfaac1ddfe3e2c7b282f6dd7fac19bcee3fbaee903634741eeba60d4)",
+    "C:/Projects/repopact-core-artifacts-final/WI086/4.0.0/fc7694d6722c79a8a085d6351b342e04b135b646/macos/payload/installed-smoke.log (size 3875 bytes; SHA-256 14c7c9ef555766487026728222404fbaa596eb4d7d806f03e69b660f33a8084b)",
+    "C:/Projects/repopact-core-artifacts-final/WI086/4.0.0/fc7694d6722c79a8a085d6351b342e04b135b646/macos/payload/migration-rollback.log (size 7786 bytes; SHA-256 acb044f50fbcfdb574a9861ab50f38627fe86ef0b19b135fb2077e2cc574b1a2)",
+    "C:/Projects/repopact-core-artifacts-final/WI086/4.0.0/fc7694d6722c79a8a085d6351b342e04b135b646/macos/payload/archive-regression.log (size 505 bytes; SHA-256 112a2b67eb5b6c5ee21612d51dd48e9c6d16501c8759b0f876a0c250bd7f0a1d)",
+    "C:/Projects/repopact-core-artifacts-final/WI086/4.0.0/fc7694d6722c79a8a085d6351b342e04b135b646/macos/payload/twine-check.log (size 225 bytes; SHA-256 4dd979ead4022ce6bd8a7eac5f3aa897ada60b264ec5fef4cb2192168a74aad9)"
+  ],
+  "environment": {
+    "release_identity": {
+      "version": "4.0.0",
+      "protocol_version": 2,
+      "semantic_identity": "repopact-semantic-v1:sha256:30f4e90c4aee7e725558545c897ed4229df45044d4b50636c7982e7ee2b9c2e5"
+    },
+    "frozen_candidate": {
+      "commit": "fc7694d6722c79a8a085d6351b342e04b135b646",
+      "tree": "62d13e899c98ab3514a926c9f8b15d7f28e36c71",
+      "dirty": false
+    },
+    "aggregate_readiness": {
+      "aggregate_ready": true,
+      "artifacts": {
+        "linux": [
+          {
+            "kind": "wheel",
+            "path": "repopact-4.0.0-py3-none-manylinux_2_39_x86_64.whl",
+            "sha256": "656b4727f8b5b1d5e1ebcef16f686326faac01292ae6ba389015d19028996f29"
+          },
+          {
+            "kind": "sdist",
+            "path": "repopact-4.0.0.tar.gz",
+            "sha256": "ea6a7dc66a183d4517b8e70667286005cdcfda8e1571afd7f6b679ded09f81ac"
+          }
+        ],
+        "macos": [
+          {
+            "kind": "wheel",
+            "path": "repopact-4.0.0-py3-none-macosx_11_0_arm64.whl",
+            "sha256": "8afe35ed509b4b64d02ecb8072e12ddc5c15eada43afcd685ac7bdef3aac3015"
+          },
+          {
+            "kind": "sdist",
+            "path": "repopact-4.0.0.tar.gz",
+            "sha256": "ea6a7dc66a183d4517b8e70667286005cdcfda8e1571afd7f6b679ded09f81ac"
+          }
+        ],
+        "windows": [
+          {
+            "kind": "wheel",
+            "path": "repopact-4.0.0-py3-none-win_amd64.whl",
+            "sha256": "197cccdb4a815ea2fdd8295d33a57afd42c70ab9451a4a79e603be2ba783e480"
+          },
+          {
+            "kind": "sdist",
+            "path": "repopact-4.0.0.tar.gz",
+            "sha256": "ea6a7dc66a183d4517b8e70667286005cdcfda8e1571afd7f6b679ded09f81ac"
+          }
+        ]
+      },
+      "candidate": {
+        "commit": "fc7694d6722c79a8a085d6351b342e04b135b646",
+        "dirty": false,
+        "version": "4.0.0"
+      },
+      "failed_platforms": [],
+      "format": "repopact-release-aggregate-readiness-v1",
+      "missing_platforms": [],
+      "platform_states": {
+        "linux": "passed",
+        "macos": "passed",
+        "windows": "passed"
+      },
+      "required_platforms": [
+        "linux",
+        "macos",
+        "windows"
+      ],
+      "wrong_candidate_platforms": []
+    },
+    "platforms": {
+      "windows": {
+        "host": "Windows 10 x64; CPython 3.12.4",
+        "candidate": {
+          "commit": "fc7694d6722c79a8a085d6351b342e04b135b646",
+          "tree": "62d13e899c98ab3514a926c9f8b15d7f28e36c71",
+          "dirty": false,
+          "version": "4.0.0",
+          "semantic_identity": "repopact-semantic-v1:sha256:30f4e90c4aee7e725558545c897ed4229df45044d4b50636c7982e7ee2b9c2e5"
+        },
+        "release_profile": {
+          "required_passed": 7,
+          "required_total": 7,
+          "host_ready": true,
+          "single_host_report_status": "incomplete",
+          "single_host_exit_code": 2,
+          "missing_platforms_before_aggregation": [
+            "linux",
+            "macos"
+          ],
+          "steps": [
+            {
+              "id": "engine-build",
+              "status": "passed",
+              "exit_code": 0
+            },
+            {
+              "id": "validate",
+              "status": "passed",
+              "exit_code": 0
+            },
+            {
+              "id": "python-tests",
+              "status": "passed",
+              "exit_code": 0
+            },
+            {
+              "id": "conformance",
+              "status": "passed",
+              "exit_code": 0
+            },
+            {
+              "id": "rust-workspace",
+              "status": "passed",
+              "exit_code": 0
+            },
+            {
+              "id": "cargo-metadata",
+              "status": "passed",
+              "exit_code": 0
+            },
+            {
+              "id": "spec-freshness",
+              "status": "passed",
+              "exit_code": 0
+            }
+          ],
+          "report": {
+            "path": "C:/Projects/repopact-core-artifacts-final/WI086/4.0.0/fc7694d6722c79a8a085d6351b342e04b135b646/windows/dist/release-verification-report.json",
+            "size_bytes": 46230,
+            "sha256": "8bbef86953f98db34ce2f1e0861d308880c46b09e00a880e4a210f665d526dd9"
+          }
+        },
+        "aggregate_state": "passed",
+        "host_preparation": "passed",
+        "cargo_metadata": [
+          {
+            "path": "C:/Projects/repopact-core-artifacts-final/WI086/4.0.0/fc7694d6722c79a8a085d6351b342e04b135b646/windows/cargo-metadata-default.json",
+            "packages": 123,
+            "resolve_nonnull": true
+          },
+          {
+            "path": "C:/Projects/repopact-core-artifacts-final/WI086/4.0.0/fc7694d6722c79a8a085d6351b342e04b135b646/windows/cargo-metadata-all-features.json",
+            "packages": 123,
+            "resolve_nonnull": true
+          }
+        ],
+        "release_manifest": {
+          "reproducible": true,
+          "commit": "fc7694d6722c79a8a085d6351b342e04b135b646",
+          "version": "4.0.0",
+          "sha256": "821fb2d4e3d47eee4bda15963c1fc18253947d511687b4bcad0a52f86abbe967",
+          "path": "C:/Projects/repopact-core-artifacts-final/WI086/4.0.0/fc7694d6722c79a8a085d6351b342e04b135b646/windows/dist/release-manifest.json",
+          "artifacts": [
+            {
+              "kind": "wheel",
+              "path": "repopact-4.0.0-py3-none-win_amd64.whl",
+              "sha256": "197cccdb4a815ea2fdd8295d33a57afd42c70ab9451a4a79e603be2ba783e480"
+            },
+            {
+              "kind": "sdist",
+              "path": "repopact-4.0.0.tar.gz",
+              "sha256": "ea6a7dc66a183d4517b8e70667286005cdcfda8e1571afd7f6b679ded09f81ac"
+            }
+          ]
+        },
+        "build_report": {
+          "path": "C:/Projects/repopact-core-artifacts-final/WI086/4.0.0/fc7694d6722c79a8a085d6351b342e04b135b646/windows/dist/release-build-report.json",
+          "size_bytes": 31954,
+          "sha256": "b150382b59e9fe644d34cf9706b555a4c08b294d9bf318306687303da688fc4d"
+        }
+      },
+      "linux": {
+        "host": "WSL2 Debian 13 x86_64; CPython 3.13.5; rustc/cargo 1.97.1",
+        "candidate": {
+          "commit": "fc7694d6722c79a8a085d6351b342e04b135b646",
+          "tree": "62d13e899c98ab3514a926c9f8b15d7f28e36c71",
+          "dirty": false,
+          "version": "4.0.0",
+          "semantic_identity": "repopact-semantic-v1:sha256:30f4e90c4aee7e725558545c897ed4229df45044d4b50636c7982e7ee2b9c2e5"
+        },
+        "release_profile": {
+          "required_passed": 7,
+          "required_total": 7,
+          "host_ready": true,
+          "single_host_report_status": "incomplete",
+          "single_host_exit_code": 2,
+          "missing_platforms_before_aggregation": [
+            "macos",
+            "windows"
+          ],
+          "steps": [
+            {
+              "id": "engine-build",
+              "status": "passed",
+              "exit_code": 0
+            },
+            {
+              "id": "validate",
+              "status": "passed",
+              "exit_code": 0
+            },
+            {
+              "id": "python-tests",
+              "status": "passed",
+              "exit_code": 0
+            },
+            {
+              "id": "conformance",
+              "status": "passed",
+              "exit_code": 0
+            },
+            {
+              "id": "rust-workspace",
+              "status": "passed",
+              "exit_code": 0
+            },
+            {
+              "id": "cargo-metadata",
+              "status": "passed",
+              "exit_code": 0
+            },
+            {
+              "id": "spec-freshness",
+              "status": "passed",
+              "exit_code": 0
+            }
+          ],
+          "report": {
+            "path": "C:/Projects/repopact-core-artifacts-final/WI086/4.0.0/fc7694d6722c79a8a085d6351b342e04b135b646/linux/attested-final/dist/release-verification-report.json",
+            "size_bytes": 43253,
+            "sha256": "f4714da14cb6d5d0a6834c390c3ce341fad67964eb056cced8398434f5887c80"
+          }
+        },
+        "aggregate_state": "passed",
+        "host_preparation": "passed",
+        "cargo_metadata": [
+          {
+            "path": "C:/Projects/repopact-core-artifacts-final/WI086/4.0.0/fc7694d6722c79a8a085d6351b342e04b135b646/linux/attested-final/cargo-metadata-default.json",
+            "packages": 123,
+            "resolve_nonnull": true
+          },
+          {
+            "path": "C:/Projects/repopact-core-artifacts-final/WI086/4.0.0/fc7694d6722c79a8a085d6351b342e04b135b646/linux/attested-final/cargo-metadata-all-features.json",
+            "packages": 123,
+            "resolve_nonnull": true
+          }
+        ],
+        "release_manifest": {
+          "reproducible": true,
+          "commit": "fc7694d6722c79a8a085d6351b342e04b135b646",
+          "version": "4.0.0",
+          "sha256": "9dafb07738ee23efb595eb9a7810e810ad76f572c158532f183952577338ffb3",
+          "path": "C:/Projects/repopact-core-artifacts-final/WI086/4.0.0/fc7694d6722c79a8a085d6351b342e04b135b646/linux/attested-final/dist/release-manifest.json",
+          "artifacts": [
+            {
+              "kind": "wheel",
+              "path": "repopact-4.0.0-py3-none-manylinux_2_39_x86_64.whl",
+              "sha256": "656b4727f8b5b1d5e1ebcef16f686326faac01292ae6ba389015d19028996f29"
+            },
+            {
+              "kind": "sdist",
+              "path": "repopact-4.0.0.tar.gz",
+              "sha256": "ea6a7dc66a183d4517b8e70667286005cdcfda8e1571afd7f6b679ded09f81ac"
+            }
+          ]
+        },
+        "build_report": {
+          "path": "C:/Projects/repopact-core-artifacts-final/WI086/4.0.0/fc7694d6722c79a8a085d6351b342e04b135b646/linux/attested-final/dist/release-build-report.json",
+          "size_bytes": 31172,
+          "sha256": "6159a35694297615ffbe86caecb6ccc7384ab6b9e22c8badb91dd3032245cebc"
+        }
+      },
+      "macos": {
+        "host": "Native macOS 15.8.2 arm64; CPython 3.13.17; rustc/cargo 1.97.1",
+        "candidate": {
+          "commit": "fc7694d6722c79a8a085d6351b342e04b135b646",
+          "tree": "62d13e899c98ab3514a926c9f8b15d7f28e36c71",
+          "dirty": false,
+          "version": "4.0.0",
+          "semantic_identity": "repopact-semantic-v1:sha256:30f4e90c4aee7e725558545c897ed4229df45044d4b50636c7982e7ee2b9c2e5"
+        },
+        "release_profile": {
+          "required_passed": 7,
+          "required_total": 7,
+          "host_ready": true,
+          "single_host_report_status": "incomplete",
+          "single_host_exit_code": 2,
+          "missing_platforms_before_aggregation": [
+            "linux",
+            "windows"
+          ],
+          "steps": [
+            {
+              "id": "engine-build",
+              "status": "passed",
+              "exit_code": 0
+            },
+            {
+              "id": "validate",
+              "status": "passed",
+              "exit_code": 0
+            },
+            {
+              "id": "python-tests",
+              "status": "passed",
+              "exit_code": 0
+            },
+            {
+              "id": "conformance",
+              "status": "passed",
+              "exit_code": 0
+            },
+            {
+              "id": "rust-workspace",
+              "status": "passed",
+              "exit_code": 0
+            },
+            {
+              "id": "cargo-metadata",
+              "status": "passed",
+              "exit_code": 0
+            },
+            {
+              "id": "spec-freshness",
+              "status": "passed",
+              "exit_code": 0
+            }
+          ],
+          "report": {
+            "path": "C:/Projects/repopact-core-artifacts-final/WI086/4.0.0/fc7694d6722c79a8a085d6351b342e04b135b646/macos/payload/dist/release-verification-report.json",
+            "size_bytes": 48273,
+            "sha256": "890a5a23a79b03b6b6324043685fb8b006a458a5e996cf4ecb5b53a43e41c732"
+          }
+        },
+        "aggregate_state": "passed",
+        "host_preparation": "passed",
+        "cargo_metadata": [
+          {
+            "path": "C:/Projects/repopact-core-artifacts-final/WI086/4.0.0/fc7694d6722c79a8a085d6351b342e04b135b646/macos/payload/cargo-metadata.json",
+            "packages": 123,
+            "resolve_nonnull": true
+          },
+          {
+            "path": "C:/Projects/repopact-core-artifacts-final/WI086/4.0.0/fc7694d6722c79a8a085d6351b342e04b135b646/macos/payload/cargo-metadata-all-features.json",
+            "packages": 123,
+            "resolve_nonnull": true
+          }
+        ],
+        "release_manifest": {
+          "reproducible": true,
+          "commit": "fc7694d6722c79a8a085d6351b342e04b135b646",
+          "version": "4.0.0",
+          "sha256": "248a26c2edcddd2a3987a61612f2be3dab5502eeeebd062c7ebde805c3ddc4ab",
+          "path": "C:/Projects/repopact-core-artifacts-final/WI086/4.0.0/fc7694d6722c79a8a085d6351b342e04b135b646/macos/payload/dist/release-manifest.json",
+          "artifacts": [
+            {
+              "kind": "wheel",
+              "path": "repopact-4.0.0-py3-none-macosx_11_0_arm64.whl",
+              "sha256": "8afe35ed509b4b64d02ecb8072e12ddc5c15eada43afcd685ac7bdef3aac3015"
+            },
+            {
+              "kind": "sdist",
+              "path": "repopact-4.0.0.tar.gz",
+              "sha256": "ea6a7dc66a183d4517b8e70667286005cdcfda8e1571afd7f6b679ded09f81ac"
+            }
+          ]
+        },
+        "build_report": {
+          "path": "C:/Projects/repopact-core-artifacts-final/WI086/4.0.0/fc7694d6722c79a8a085d6351b342e04b135b646/macos/payload/dist/release-build-report.json",
+          "size_bytes": 31017,
+          "sha256": "f1067afbbf84009607d7aa5e482e4427b039b6347a959104d176a10cff850883"
+        }
+      }
+    },
+    "installation_migration_recovery_rollback": {
+      "windows": {
+        "platform": "windows",
+        "stable_version": "3.1.3",
+        "stable_wheel": "repopact-3.1.3-py3-none-win_amd64.whl",
+        "stable_wheel_sha256": "fd4d407bc529786e51df2970a7e3aab128b2c239a42c53878d966a3bee6969eb",
+        "candidate_version": "4.0.0",
+        "candidate_wheel": "repopact-4.0.0-py3-none-win_amd64.whl",
+        "candidate_wheel_sha256": "197cccdb4a815ea2fdd8295d33a57afd42c70ab9451a4a79e603be2ba783e480",
+        "baseline_git_head": "e26ba83bde250fb540b6d56a7893fffdf4ab6436",
+        "pre_upgrade_backup": {
+          "path": "pre-upgrade.zip",
+          "sha256": "b334bea2d2c2bf67b9579d975c5100252fb15bbfe44aa4959955537bc8390877"
+        },
+        "post_upgrade_backup": {
+          "path": "post-upgrade.zip",
+          "sha256": "3cabf26d011fefeee81b491de75c4e549867252f82b9902576b9f0e630df72e5"
+        },
+        "restore_inventory_match": true,
+        "restored_git_clean": true,
+        "candidate_mutation_status": {
+          "receipts": [
+            {
+              "outcome": "committed",
+              "plan_token": "a63986ae48d18d3e72773e6c301429f604c0a72af1a14d0d1c59b6bb9874270c",
+              "request_key": "997d1a887b7e4f6c9bc9ca46ecd61f58",
+              "rolled_back": false,
+              "success": true
+            }
+          ],
+          "state": "clear",
+          "unknown_artifacts": []
+        },
+        "candidate_mutation_output": "Mutation key: 997d1a887b7e4f6c9bc9ca46ecd61f58\nCreated work/active/001-wi086-exact-candidate-migration-smoke/work-item.json",
+        "rollback_client_version": "3.1.3",
+        "result": "passed"
+      },
+      "linux": {
+        "platform": "linux",
+        "stable_version": "3.1.3",
+        "stable_source": {
+          "filename": "repopact-3.1.3.tar.gz",
+          "sha256": "560a3447a012195398a87ca1a2afc173ce4dcd0b7705a30cb1923a9a4b569a7f"
+        },
+        "stable_wheel": {
+          "filename": "repopact-3.1.3-py3-none-linux_x86_64.whl",
+          "sha256": "8463354669a095feb979c47678e4de9a5ee1c4c0a0606a3fafbc87a37449a71e"
+        },
+        "candidate_version": "4.0.0",
+        "candidate_wheel": {
+          "filename": "repopact-4.0.0-py3-none-manylinux_2_39_x86_64.whl",
+          "sha256": "656b4727f8b5b1d5e1ebcef16f686326faac01292ae6ba389015d19028996f29"
+        },
+        "baseline_git_head": "091f4450c4e843af223237dc76e44d14d821a92d",
+        "pre_upgrade_backup": {
+          "path": "migration-pre-upgrade.tar.gz",
+          "sha256": "aedeef327c2f2d0a57a84397bcc67a055855dee473bd2ece15e5f7e3edf36940"
+        },
+        "post_upgrade_backup": {
+          "path": "migration-post-upgrade.tar.gz",
+          "sha256": "28c234acff34b4ad136a2b7c43edbaf94abb5eb2566398b8d7e18359b6568cc3"
+        },
+        "restore_inventory_match": true,
+        "restored_git_clean": true,
+        "candidate_mutation_status": {
+          "receipts": [
+            {
+              "outcome": "committed",
+              "plan_token": "a32a6f5d5c850923c28176352eb3339a78e6c229bdd6575e730800f1380370e4",
+              "request_key": "363cc71d2a0246b2bb5a71309e5c8edb",
+              "rolled_back": false,
+              "success": true
+            }
+          ],
+          "state": "clear",
+          "unknown_artifacts": []
+        },
+        "candidate_mutation_output": "Mutation key: 363cc71d2a0246b2bb5a71309e5c8edb\nCreated work/active/002-wi086-exact-candidate-linux-migration-smoke/work-item.json",
+        "rollback_client_version": "3.1.3",
+        "rollback_validation": "passed",
+        "result": "passed"
+      },
+      "macos": {
+        "accepted_run_id": "47431807332",
+        "job_id": "145386730171",
+        "artifact_id": "15893817411",
+        "qualification_archive_sha256": "c82308b2dd91d4df742476c25c8253401cb53301d7026ce552bc8bd86eec9617",
+        "migration_record": {
+          "path": "C:/Projects/repopact-core-artifacts-final/WI086/4.0.0/fc7694d6722c79a8a085d6351b342e04b135b646/macos/payload/migration-rollback.log",
+          "size_bytes": 7786,
+          "sha256": "acb044f50fbcfdb574a9861ab50f38627fe86ef0b19b135fb2077e2cc574b1a2"
+        },
+        "installation_record": {
+          "path": "C:/Projects/repopact-core-artifacts-final/WI086/4.0.0/fc7694d6722c79a8a085d6351b342e04b135b646/macos/payload/installed-smoke.log",
+          "size_bytes": 3875,
+          "sha256": "14c7c9ef555766487026728222404fbaa596eb4d7d806f03e69b660f33a8084b"
+        },
+        "result": "passed",
+        "scope_note": "The accepted macOS profile ran the complete Rust workspace and migration/backup rollback. Explicit child-kill recovery regressions were run on Windows and Linux only."
+      }
+    },
+    "explicit_legacy_python_comparator": {
+      "result": "passed",
+      "canonical": "43/43",
+      "legacy_python": "43/43",
+      "WI050": "8/8",
+      "WI079": "10/10",
+      "provenance": {
+        "path": "C:/Projects/repopact-core-artifacts-final/WI086/4.0.0/fc7694d6722c79a8a085d6351b342e04b135b646/windows/legacy-conformance-provenance.json",
+        "size_bytes": 13903,
+        "sha256": "cd3a75bc66dbe6daec871c87fa1c3432867fecf040d4142df4330c7144b4c215"
+      }
+    },
+    "publication_preparation": {
+      "status": "prepared_only",
+      "submitted": false,
+      "tag_created": false,
+      "release_created": false,
+      "package_uploaded": false,
+      "staging_directory": "C:/Projects/repopact-core-artifacts-final/WI086/4.0.0/fc7694d6722c79a8a085d6351b342e04b135b646/publication-set/assets",
+      "inventory": {
+        "path": "C:/Projects/repopact-core-artifacts-final/WI086/4.0.0/fc7694d6722c79a8a085d6351b342e04b135b646/publication-set/artifact-inventory.json",
+        "size_bytes": 1849,
+        "sha256": "269a6631bd704190f927f4aebc5a08c640ee386a6319862301ea21ca20ea797a"
+      },
+      "checksums": {
+        "path": "C:/Projects/repopact-core-artifacts-final/WI086/4.0.0/fc7694d6722c79a8a085d6351b342e04b135b646/publication-set/SHA256SUMS.txt",
+        "size_bytes": 424,
+        "sha256": "04097c8fe37b4a298f1515754384ce79b4e567cdeb8d3078cf67a1ff68ed92c4"
+      },
+      "release_notes": {
+        "path": "C:/Projects/repopact-core-artifacts-final/WI086/4.0.0/fc7694d6722c79a8a085d6351b342e04b135b646/publication-set/RELEASE_NOTES.md",
+        "size_bytes": 2238,
+        "sha256": "23815db65eac72cb8c8367e57ca121f2dbd13c00f0c349d7edce74fbbf853970"
+      },
+      "github_release_metadata": {
+        "path": "C:/Projects/repopact-core-artifacts-final/WI086/4.0.0/fc7694d6722c79a8a085d6351b342e04b135b646/publication-set/github-release-metadata.json",
+        "size_bytes": 3313,
+        "sha256": "598df0f08262fa58e8817fdddc9707c24c58f40e7b3171eed97a0df3b8103c6b"
+      }
+    },
+    "hosted_ci_cd": "not invoked; repository Actions remains disabled"
+  }
+}

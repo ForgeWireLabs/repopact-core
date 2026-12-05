@@ -50,7 +50,7 @@
     {
       "id": "AC-3",
       "text": "Freeze one clean release candidate and pass the declared release profile on Windows, Linux, and macOS against that exact candidate; aggregate actual host evidence and retain failed or unavailable results without substituting focused checks.",
-      "state": "pending",
+      "state": "satisfied",
       "evidence": [
         "20261202-wi086-stale-engine-handshake-timeout",
         "20261202-wi086-platform-and-publisher-readiness",
@@ -68,13 +68,14 @@
         "20261203-wi086-linux-packaged-engine-probe-permission-failed",
         "20261203-wi086-packaged-engine-probe-mode-focused-passed",
         "20261203-wi086-final-platform-qualification",
-        "20261204-wi086-main-reconciliation-focused-regressions"
+        "20261204-wi086-main-reconciliation-focused-regressions",
+        "20261204-wi086-final-release-qualification"
       ]
     },
     {
       "id": "AC-4",
       "text": "Build and verify reproducible wheel and sdist artifacts, exact identities and inventories, packaged engine handshake, clean installs, stable-version upgrade, mutation/recovery behavior, and safe rollback with transaction state resolved and data preserved.",
-      "state": "pending",
+      "state": "satisfied",
       "evidence": [
         "20261202-wi086-pre-freeze-regression-suite-passed",
         "20261202-wi086-final-pre-freeze-regressions-passed",
@@ -84,7 +85,8 @@
         "20261203-wi086-packaged-engine-probe-mode-focused-passed",
         "20261203-wi086-final-platform-qualification",
         "20261203-wi086-install-migration-recovery-rollback",
-        "20261204-wi086-main-reconciliation-focused-regressions"
+        "20261204-wi086-main-reconciliation-focused-regressions",
+        "20261204-wi086-final-release-qualification"
       ]
     },
     {
@@ -92,7 +94,8 @@
       "text": "After all release gates pass and operator authorization is recorded, publish only the exact validated artifacts through the verified canonical destination and secure publisher path, using an unused immutable version and tag without enabling hosted CI/CD.",
       "state": "pending",
       "evidence": [
-        "20261202-wi086-platform-and-publisher-readiness"
+        "20261202-wi086-platform-and-publisher-readiness",
+        "20261204-wi086-pypi-publisher-readiness"
       ]
     },
     {
