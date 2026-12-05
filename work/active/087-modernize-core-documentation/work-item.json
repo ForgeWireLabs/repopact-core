@@ -28,7 +28,8 @@
       "state": "satisfied",
       "evidence": [
         "20261205-wi087-documentation-assurance",
-        "20261205-wi087-published-workflows"
+        "20261205-wi087-published-workflows",
+        "20261205-wi087-corrective-candidate"
       ]
     },
     {
@@ -36,7 +37,8 @@
       "text": "Provide an accurate complete CLI command inventory including delegated command groups, recovery, documentation and self-review; exercise reference accuracy against the actual CLI help/parser.",
       "state": "satisfied",
       "evidence": [
-        "20261205-wi087-documentation-assurance"
+        "20261205-wi087-documentation-assurance",
+        "20261205-wi087-corrective-candidate"
       ]
     },
     {
@@ -44,7 +46,8 @@
       "text": "Provide practical, version-pinned installation, new and existing repository adoption, daily lifecycle, agent handoff and multi-agent coordination, migration and recovery workflows; exercise representative safe examples on disposable repositories.",
       "state": "satisfied",
       "evidence": [
-        "20261205-wi087-published-workflows"
+        "20261205-wi087-published-workflows",
+        "20261205-wi087-published-replay"
       ]
     },
     {
@@ -52,7 +55,8 @@
       "text": "Reorganize navigation around user tasks while preserving authoritative sources, existing safety limitations and links; verify relative links and documentation mappings.",
       "state": "satisfied",
       "evidence": [
-        "20261205-wi087-documentation-assurance"
+        "20261205-wi087-documentation-assurance",
+        "20261205-wi087-corrective-candidate"
       ]
     },
     {
@@ -60,7 +64,8 @@
       "text": "Add narrowly scoped automated checks that reject stale command inventories and release-status contradictions; test positive and negative cases without changing runtime semantics.",
       "state": "satisfied",
       "evidence": [
-        "20261205-wi087-documentation-assurance"
+        "20261205-wi087-documentation-assurance",
+        "20261205-wi087-corrective-candidate"
       ]
     },
     {
@@ -70,7 +75,8 @@
       "evidence": [
         "20261205-wi087-documentation-assurance",
         "20261205-183644-966263-7e3ab1ea-verify-quick",
-        "20261205-212950-205207-034b4c04-verify-quick"
+        "20261205-212950-205207-034b4c04-verify-quick",
+        "20261205-wi087-corrective-candidate"
       ]
     },
     {
@@ -96,7 +102,9 @@
     ],
     "evidence": [
       "20261205-wi087-published-workflows",
-      "20261205-wi087-documentation-assurance"
+      "20261205-wi087-documentation-assurance",
+      "20261205-wi087-corrective-candidate",
+      "20261205-wi087-published-replay"
     ]
   }
 }
