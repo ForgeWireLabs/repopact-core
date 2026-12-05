@@ -10,9 +10,13 @@ an sdist build is a source build that requires Rust and Maturin.
 
 ```powershell
 python -m venv .venv
-.venv\Scripts\python -m pip install repopact
+.venv\Scripts\python -m pip install repopact==4.0.0
+.venv\Scripts\python -m pip check
+.venv\Scripts\repopact --version
 .venv\Scripts\repopact --help
 ```
+
+Use Python 3.11 or newer. Published 4.0.0 wheels cover Windows x64, Linux x86_64 (manylinux 2.39), and macOS arm64; other platforms may require a source build and separate validation. See [release notes](../releases/4.0.0.md).
 
 The compatibility client only trusts `repopact-engine` beside the active
 Python environment's scripts directory. `REPOPACT_ENGINE` is an explicit

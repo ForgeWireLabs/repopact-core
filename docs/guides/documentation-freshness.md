@@ -45,6 +45,10 @@ snapshot refresh as a human review assertion. The hashes prove only that the
 mapped bytes match the reviewed baseline; they do not prove semantic accuracy,
 generator provenance, or completeness of the mapping.
 
+## Check accuracy as well as byte freshness
+
+Matching digests show that registered bytes have not changed, not that the prose is true. Review commands against the released parser and exercise representative examples before refreshing a snapshot. See [documentation accuracy](documentation-accuracy.md).
+
 ## Keep the boundary narrow
 
 Map the source files whose change creates a real documentation freshness risk

@@ -11,7 +11,8 @@ The installed `repopact` CLI is the canonical user-facing path. Historical sourc
 From an environment with the stable package installed:
 
 ```powershell
-pip install repopact
+python -m pip install repopact==4.0.0
+repopact --version
 repopact init --target ./repopact-demo
 cd ./repopact-demo
 repopact validate
@@ -28,27 +29,21 @@ repopact validate
 
 An active work item with a pending acceptance criterion is valid. Pending means the work is not complete yet, not that the repository is broken.
 
-## 3. Run the repository-defined check
+## 3. Run and preserve the configured verification
 
-```powershell
-repopact verify quick
-```
-
-This proves only the verification profile that actually ran on this host. It does not automatically complete the work item.
-
-## 4. Preserve a real run as evidence
+Edit the starter criterion to describe the actual check being demonstrated. Run the profile once with evidence recording.
 
 Use the id of the generated work item:
 
 ```powershell
-repopact verify quick --evidence-work-item NNN
+repopact verify --evidence-work-item NNN
 ```
 
 RepoPact writes an immutable concrete evidence record under `evidence/runs/` and refreshes derived state as part of the write.
 
 Open the generated evidence record, link its id from the acceptance criterion **only if it actually proves that criterion**, and then mark the criterion satisfied.
 
-## 5. Show the evidence gate
+## 4. Show the evidence gate
 
 The important behavior is not "validation always passes." The important behavior is that lifecycle and evidence claims are checked against the repository contract.
 
@@ -61,7 +56,7 @@ For a recording, show both sides:
 
 A deliberately malformed fixture can also demonstrate a rejection such as a satisfied criterion with no evidence, but do not mutate a real work item merely to stage the failure. RepoPact's conformance fixtures already exist for repeatable negative cases.
 
-## 6. Close the loop
+## 5. Close the loop
 
 After the criterion is truly satisfied, move the work item to `work/completed/`, set its machine-readable status to `completed`, and run:
 

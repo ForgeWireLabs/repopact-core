@@ -20,7 +20,9 @@ key until the command returns; if the response is interrupted, use the same
 [`mutation recovery`](mutation-recovery.md). Never replace the key with a new
 one while the original result is uncertain.
 
-Creates `work/active/NNN-slug/` with `work-item.json` and a README. Set at least
+Use `repopact work propose "Short imperative title" --confirm-preflight` when the work is not yet authorized; proposals grant no implementation authority.
+
+The `new work-item` command creates `work/active/NNN-slug/` with `work-item.json` and a README. Set at least
 one acceptance criterion stating an observable outcome. As work proceeds, keep the
 README current — show the evolution, do not overwrite it.
 

@@ -1,4 +1,4 @@
-# RepoPact CLI reference
+# RepoPact Core 4.0.0 CLI reference
 
 *Diataxis mode: reference (searchable command summary).*
 
@@ -19,12 +19,11 @@ repopact --help
 repopact COMMAND --help
 ```
 
-The table below is the stable 3.1.3 top-level surface, checked against an
-isolated Python 3.12.4 environment installed from the published `repopact`
-package: `repopact --version` reported `3.1.3`, and `repopact --help` listed
-the commands shown here. Grouped commands may have their own subcommands; use
-their group help and the linked guide for the installed version rather than
-copying development-only commands from `main`.
+The table describes the published stable 4.0.0 parser at the frozen release
+source, not development-only commands from main. See the [release notes](releases/4.0.0.md)
+and [publication decision](../decisions/0083-authorize-and-record-repopact-core-4-0-0-publication.md).
+Use leaf help (for example `repopact graph status --help`) for delegated groups.
+Representative options are shown; help is authoritative for full argument syntax.
 
 | Command | Purpose | Main options or next step |
 | --- | --- | --- |
@@ -42,17 +41,77 @@ copying development-only commands from `main`.
 | `release-closeout` | Check release publication and adopter rollout evidence | `--root PATH`, `--manifest PATH`, `--discover-root PATH`, `--package-evidence PATH`, `--json` |
 | `release-build` | Build and structurally verify local release artifacts | Required `--outdir PATH`; optional `--root PATH`, `--revision REF` |
 | `verify` | Run a repository-defined local profile | `PROFILE` from `governance/verification.json` (new repos default to `governance`); see [verification and release](guides/local-ci-cd.md) |
+| `self-audit` | Experimental, opt-in candidate-bound self-review freshness | [Guide](guides/pre-completion-assurance.md) |
+| `documentation` | Inspect source/documentation mapping digests | `snapshot MAPPING_ID` |
 | `release` | Verify, build, inspect, publish, and aggregate readiness | See [verification and release](guides/local-ci-cd.md); publishing is a separate explicit operation |
 | `graph` | Inspect/build/verify the optional Repository Orientation Graph | See [the graph guide](repository-orientation-graph.md) |
 | `admission` | Set up and inspect opt-in pre-execution admission | See [pre-execution admission](guides/pre-execution-admission.md) |
 | `guard` | Install or inspect a protected host guard | Requires the platform-specific operator prerequisites and approval described in the admission guide |
-| `work` | Create or amend a proposed work record | `propose`, `amend-proposal`; proposals do not grant implementation authority |
+| `work` | Proposal and ordinary mutation operations | See grouped reference below; proposals do not grant implementation authority |
 | `assurance` | Print a read-only assurance mapping snapshot | `snapshot`; see the assurance and governance records |
 | `approval` | Create, inspect, approve, or deny operator requests | Interactive signing is an explicit operator action; see the admission guide |
 
-## Experimental development-only command (WI079)
+## Grouped command reference
 
-The **unreleased** WI079 branch adds `repopact self-audit capture --root PATH --base REF` and `repopact self-audit check --root PATH --report FILE`. These commands are not part of the published 3.1.3 command table above. They only compare a self-reported review to a Git candidate and never approve, validate, or complete a work item. See [pre-completion self-audit](guides/pre-completion-assurance.md).
+Every named subcommand in the stable parser is listed below. Use leaf help for
+the complete argument contract. A command being available does not grant
+authority to run it or establish that a host supports a particular capability.
+
+| Command | Purpose / key arguments |
+| --- | --- |
+| `work propose` | `TITLE --confirm-preflight`; optional `--idempotency-key KEY --json`; no implementation authority |
+| `work plan` | `TITLE --confirm-preflight`; optional `--idempotency-key KEY`; read-only |
+| `work proposal-status` | `KEY`; read-only receipt lookup |
+| `work amend-proposal` | `WORK_ITEM TITLE`; amend proposal title only |
+| `work mutation-status` | Optional `--request-key KEY`; read-only recovery state |
+| `work mutation-recover` | `--request-key KEY`; explicit recovery, see [guide](guides/mutation-recovery.md) |
+| `documentation snapshot` | `MAPPING_ID`; current byte digests, not a semantic correctness verdict |
+| `assurance snapshot` | `MAPPING_ID`; read-only assurance snapshot |
+| `verify status` | `--root PATH --json`; optional `--release-evidence PATH...`; local status |
+| `self-audit capture` | `--base REF --root PATH`; incomplete report template |
+| `self-audit check` | `--report FILE --root PATH`; structural freshness only |
+| `release verify` | `--root PATH --json`; release profile |
+| `release build` | `--outdir PATH --revision REF`; verified local build |
+| `release inspect` | `--dist PATH`; inspect manifest and hashes |
+| `release publish` | `--dist PATH`; `--dry-run`; actual publication requires explicit authorization |
+| `release readiness` | `--evidence PATH...`; aggregate host readiness |
+| `graph status` | Capability and freshness |
+| `graph build` | Build or rebuild graph |
+| `graph verify` | Read-only structural verification |
+| `graph update` | Incremental update with safe rebuild fallback |
+| `graph disable` | Disable and remove derived graph |
+| `graph reconcile-merge` | Regenerate derived graph after authoritative conflicts are resolved |
+| `graph resolve` | Resolve typed target |
+| `graph search` | Bounded indexed search |
+| `graph context` | Bounded facts around target |
+| `graph neighbors` | Adjacent facts |
+| `graph path` | Bounded path between targets |
+| `graph dependencies` | Direct/transitive dependencies |
+| `graph dependents` | Reverse dependencies |
+| `graph impact` | Structural impact, not behavioral proof |
+| `graph tests` | Known test targets |
+| `graph governance` | Informational governance facts |
+| `graph orient` | Compact orientation and inspect-first list |
+| `admission setup` | Explicit registration and operator trust |
+| `admission status` | Safe admission health |
+| `admission begin` | Create canonical authorization request |
+| `admission revoke` | Operator-controlled revocation |
+| `guard install` | Protected guard installation; `--preflight` for diagnostics |
+| `guard status` | Backend attestation |
+| `guard register` | Register repository with installed guard |
+| `guard uninstall` | Operator-controlled removal |
+| `approval request` | Create authorization request |
+| `approval approve` | Interactive operator signing |
+| `approval pending` | Safe pending metadata |
+| `approval show` | Inspect request or receipt |
+| `approval deny` | Decline without receipt |
+
+The experimental self-audit helper ships in stable 4.0.0, but remains opt-in
+and instruction-only. It does not independently approve or complete work.
+Verification exit codes are 0 pass, 1 required-step failure, 2 incomplete/error;
+self-audit uses 0 structurally current, 1 unresolved blocking finding, 2 invalid,
+stale or incomplete. See the [self-audit guide](guides/pre-completion-assurance.md)
+and [verification guide](guides/local-ci-cd.md) for limitations.
 
 ## Common options
 
@@ -72,7 +131,7 @@ The **unreleased** WI079 branch adds `repopact self-audit capture --root PATH --
 For a new repository:
 
 ```console
-python -m pip install repopact
+python -m pip install repopact==4.0.0
 repopact init --target ./my-project
 cd ./my-project
 repopact validate

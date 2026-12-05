@@ -8,7 +8,7 @@ RepoPact gives people and coding agents a shared, inspectable record of what a p
 
 ![A compact visual of loose context becoming linked repository records that let the next human, agent, or tool resume from shared state.](docs/assets/readme/repopact-hero.svg)
 
-[Install the CLI](#choose-your-path) · [Follow the adoption tutorial](docs/adopt-repopact.md) · [Read the specification](SPEC.md) · [Explore the research](#research) · [Open RepoPact Workbench](https://github.com/ForgeWireLabs/repopact-workbench)
+[Install the CLI](#choose-your-path) · [Read the documentation](docs/README.md) · [Follow the adoption tutorial](docs/adopt-repopact.md) · [Read the specification](SPEC.md) · [Explore the research](#research) · [Open RepoPact Workbench](https://github.com/ForgeWireLabs/repopact-workbench)
 
 RepoPact Core contains the `repopact` CLI, canonical semantic engine, schemas, conformance suite, and reference records. It is open source under [Apache-2.0](LICENSE); the stable CLI package is available on [PyPI](https://pypi.org/project/repopact/). [RepoPact Workbench](https://github.com/ForgeWireLabs/repopact-workbench) is a separate native interface that consumes Core and is not included in the PyPI package.
 
