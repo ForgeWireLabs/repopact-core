@@ -1,6 +1,6 @@
 name: Publish RepoPact Core 4.0.0 via Trusted Publishing
 
-# Publish only the prequalified 4.0.0 files attached to its draft GitHub release.
+# Publish only the prequalified 4.0.0 files attached to its published GitHub release.
 # This workflow does not rebuild candidate artifacts.
 on:
   workflow_dispatch:
@@ -47,8 +47,8 @@ jobs:
           }
           manifest_digest = "04097c8fe37b4a298f1515754384ce79b4e567cdeb8d3078cf67a1ff68ed92c4"
           metadata = json.loads(Path("release.json").read_text(encoding="utf-8"))
-          if metadata.get("draft") is not True:
-              raise SystemExit("refusing publication unless the GitHub release is still a draft")
+          if metadata.get("draft") is not False:
+              raise SystemExit("refusing publication unless the GitHub release is published")
           if metadata.get("tag_name") != "v4.0.0":
               raise SystemExit("release tag is not v4.0.0")
           if metadata.get("target_commitish") != "fc7694d6722c79a8a085d6351b342e04b135b646":
