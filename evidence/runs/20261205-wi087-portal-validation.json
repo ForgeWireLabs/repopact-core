@@ -1,0 +1,79 @@
+{
+  "$schema": "../../repopact/schemas/evidence-run.schema.json",
+  "id": "20261205-wi087-portal-validation",
+  "timestamp": "2026-12-05T21:27:51Z",
+  "work_item": "087",
+  "result": "partial",
+  "provenance": "concrete",
+  "commands": [
+    {
+      "command": "npm run build (ZENSICAL_BIN set; REPOPACT_STABLE_SOURCE and REPOPACT_DEV_SOURCE set to C:\\Projects\\repopact-core)",
+      "exit_code": 0,
+      "summary": "Eleventy and strict Zensical builds passed. Stable 4.0.0 used Core commit 0b7e0057c05223d9ada0088ceb188f62c153bacd; development used main commit e85b13e84dd03fc2b983864ca1f99f173b7598ac."
+    },
+    {
+      "command": "npm run verify",
+      "exit_code": 0,
+      "summary": "Verified six website routes and 51 generated portal pages, source commit and generator pins, stable/development separation, local links, search indexes, noindex metadata, image alternatives, no remote fonts/assets, and accessible-copy feature configuration."
+    },
+    {
+      "command": "npm run test:carousel",
+      "exit_code": 0,
+      "summary": "All 12 existing carousel tests passed."
+    },
+    {
+      "command": "npm run build:preview (ZENSICAL_BIN set; REPOPACT_STABLE_SOURCE and REPOPACT_DEV_SOURCE set to C:\\Projects\\repopact-core)",
+      "exit_code": 0,
+      "summary": "Eleventy and strict Zensical preview builds passed at /website/repopact/; both version routes and the version index carry noindex metadata."
+    },
+    {
+      "command": "npm run verify:preview",
+      "exit_code": 0,
+      "summary": "Verified six preview website routes and 51 generated portal pages, including the /website base path and same-version local-link resolution."
+    }
+  ],
+  "artifacts": [
+    "C:\\Projects\\ForgeWireLabs-website\\scripts\\build-repopact-portal.mjs",
+    "C:\\Projects\\ForgeWireLabs-website\\scripts\\repopact-portal-versions.json",
+    "C:\\Projects\\ForgeWireLabs-website\\scripts\\requirements-repopact-portal.txt",
+    "C:\\Projects\\ForgeWireLabs-website\\_site\\repopact\\versions.json (SHA-256 FF0BBB5A76F6338CE8367F8653BFA6A23D351DC68554D6F8D06CFD06F4CB9CBE)",
+    "C:\\Projects\\ForgeWireLabs-website\\_preview\\website\\repopact\\versions.json (SHA-256 FD0A12940F8A942515CF783ADFD0B9040E9ABFFD9B1DD520BC0967A9C444310B)"
+  ],
+  "environment": {
+    "operating_system": "Windows",
+    "website_repository": "ForgeWireLabs/website",
+    "website_branch": "main",
+    "website_base_commit": "624930a90650fcfe19b84ce2b38c99625e3b2ef9",
+    "website_base_tree": "b5ce4afe000bf4412f3cdf972d4c7fe91b297bda",
+    "website_source_state": "Portal source changes are uncommitted in the existing main checkout; no website commit or push was made.",
+    "core_stable_source_commit": "0b7e0057c05223d9ada0088ceb188f62c153bacd",
+    "core_development_source_ref": "main",
+    "core_development_source_commit": "e85b13e84dd03fc2b983864ca1f99f173b7598ac",
+    "core_sources_were_checked_out_from_local_git_objects": true,
+    "zensical": "0.1.5",
+    "zensical_environment": "C:\\Users\\jerem\\AppData\\Local\\Temp\\forgewire-portal-zensical-venv",
+    "node": "24.15.0",
+    "npm": "11.12.1",
+    "browser_observations": {
+      "stable_tutorial_copy_buttons": 4,
+      "stable_copy_button_accessible_name": "Copy to clipboard",
+      "stable_freshness_search_results": 16,
+      "development_freshness_search_results": 5,
+      "development_search_links_stayed_under": "/repopact/dev/",
+      "development_robots": "noindex, nofollow",
+      "remote_font_requests": 0
+    },
+    "preserved_untracked_website_user_artifacts": [
+      "_edge-capture/",
+      "_edge-capture2/",
+      "_review-home-desktop.png"
+    ],
+    "nondeployment": "No deployment, publication, DNS, hosting, hosted CI/CD, or service purchase occurred."
+  },
+  "limitations": [
+    "The default remote Git fetch path did not complete in this environment; final production and preview builds used local shared clones checked out to the exact manifest commits. The builder now applies a 120-second subprocess timeout, but a successful remote-fetch build remains unverified.",
+    "The browser review confirmed rendered, accessibly named copy buttons and versioned search results, but did not click a button or inspect clipboard contents.",
+    "No keyboard-only, screen-reader, or formal accessibility conformance audit was performed.",
+    "The website source remains local and uncommitted pending website-side review and integration."
+  ]
+}
