@@ -120,7 +120,7 @@ intent -> scoped authority -> work item -> implementation -> evidence -> audit/h
 
 You also crossed several boundaries that RepoPact keeps deliberately separate:
 
-- the work item granted represented implementation authority;
+- the work item represented implementation authority within the actual authorization and configured governance;
 - the verification run produced evidence;
 - the evidence did not complete the work item by itself;
 - the lifecycle transition happened only after the acceptance criterion was evidence-closed.

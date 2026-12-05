@@ -22,6 +22,8 @@ changed since. Documentation can be a test input, so a docs-only change does not
 by itself make prior test evidence reusable. Revalidate after governed ledger or
 evidence changes because they change the current repository state.
 
+For user-facing CLI or release guidance, run `python -m unittest discover -s tests -p test_documentation_contract.py -v` and `python scripts/validate_docs.py --root .` when affected. The inventory test is also included in the existing Python suite. Exercise changed executable examples with a matching released package in disposable repositories. Record actual results; a refreshed digest is not proof of correctness.
+
 ## Traceability
 
 This scope is registered in `audits/registry.json`. Update that row's review dates

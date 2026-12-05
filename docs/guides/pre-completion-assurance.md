@@ -21,11 +21,11 @@ For an existing worktree, use an explicit reviewed base; do not silently assume 
 
 ## Example: capture, review, and recheck
 
-Run with published RepoPact Core 4.0.0 and Git. Replace `origin/main` with the exact reviewed base SHA before capturing:
+Run with published RepoPact Core 4.0.0 and Git. Replace the placeholder with the exact reviewed base SHA before capturing:
 
 ```powershell
 $root = (Resolve-Path .).Path
-$base = 'origin/main'
+$base = '<exact-reviewed-base-SHA>'
 $report = Join-Path (Split-Path $root -Parent) 'wi079-self-review.json'
 repopact self-audit capture --root $root --base $base | Set-Content -LiteralPath $report -Encoding utf8
 ```
