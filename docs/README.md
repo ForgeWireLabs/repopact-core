@@ -4,15 +4,22 @@
 
 RepoPact is repository-native governance for durable human-agent software engineering. The repository carries the project state that must survive a session change: intent, authority, work state, decisions, invariants, provenance, evidence, and known drift.
 
-This page is the entry point for the documentation set. Choose the path that matches what you are trying to do.
+**Stable release: [RepoPact Core 4.0.0](releases/4.0.0.md).** Upgrading from 3.1.3? Read the [migration guide](migrations/3.1.3-to-4.0.0.md). The frozen tag contains historical pre-publication prose; [Decision 0083](../decisions/0083-authorize-and-record-repopact-core-4-0-0-publication.md) records the actual stable publication. Install the published package rather than the development checkout.
+
+Choose the path that matches what you are trying to do.
 
 ## Use RepoPact
 
 Start here if you want to govern a repository rather than develop RepoPact itself.
 
 - [Adopt RepoPact](adopt-repopact.md) — end-to-end first use on the stable package.
+- [Adopt an existing repository](guides/adopt-existing-repository.md) — preserve history and tailor the pact.
+- [Everyday workflows](guides/daily-workflow.md) — work, evidence, completion and resumption.
+- [Work-item walkthrough](work-item-walkthrough.md) — proposal to completed change.
+- [Coding agents](guides/coding-agents.md) — bounded scope, handoffs, coordination and review.
 - [CLI reference](cli-reference.md) — supported top-level commands, common arguments, and command groups.
 - [Troubleshooting](troubleshooting.md) — diagnose installation, validation, evidence, and drift failures.
+- [Ordinary mutation recovery](guides/mutation-recovery.md) — preserve keys, inspect interrupted work and recover safely.
 - [Governance recovery](guides/governance-recovery.md) — classify a rejection, invalid state, runtime failure, timeout, or derived-state inconsistency and recover safely.
 - [Check documentation links locally](guides/validate-documentation.md) — repeatable relative-link, heading, asset, and cross-repository checks.
 - [Define your governance](guides/define-your-governance.md) — roles, scopes, invariants, and frozen surfaces.
@@ -42,6 +49,10 @@ Start here if another tool, agent host, IDE, execution system, or repository ser
 - [Extend the validator](guides/extend-the-validator.md) — boundaries for retained Python surfaces and canonical Rust semantics.
 
 RepoPact does not require a particular model provider, coding agent, editor, CI vendor, or runtime. Those systems integrate with RepoPact; they do not become RepoPact's source of truth.
+
+## Maintain documentation
+
+- [Documentation accuracy and versioning](guides/documentation-accuracy.md) — inventory checks, executable examples, release status and portal readiness.
 
 ## Develop RepoPact
 

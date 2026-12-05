@@ -1,5 +1,7 @@
 # Docs Agent Contract
 
+*Diataxis mode: reference (documentation subtree contract).*
+
 ## Scope
 
 This subtree owns the Diataxis documentation set: tutorial (`adopt-repopact.md`),
@@ -21,6 +23,8 @@ canonical validation on the same relevant candidate and no relevant inputs have
 changed since. Documentation can be a test input, so a docs-only change does not
 by itself make prior test evidence reusable. Revalidate after governed ledger or
 evidence changes because they change the current repository state.
+
+For user-facing CLI or release guidance, run `python -m unittest discover -s tests -p test_documentation_contract.py -v` and `python scripts/validate_docs.py --root .` when affected. The inventory test is also included in the existing Python suite. Exercise changed executable examples with a matching released package in disposable repositories. Record actual results; a refreshed digest is not proof of correctness.
 
 ## Traceability
 

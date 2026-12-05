@@ -1,5 +1,7 @@
 # The Repository Orientation Graph (ROG)
 
+*Diataxis mode: explanation (graph model) and how-to (queries and recovery).*
+
 This is the canonical human + agent guide to RepoPact's durable Repository
 Orientation Graph (WI063). It covers what ROG is, what it is not, how to
 enable/use/troubleshoot it, and how it relates to RepoPact's governance
@@ -56,11 +58,10 @@ record, and a navigation hint is never presented as if it were a fact.
 ## Enable / disable / adopt / backfill
 
 ```bash
-# New repository, adopting RepoPact governance and opting into the graph
-# in one pass:
-repopact adopt <path> --graph
-
-# Already-governed repository, opting the graph in later (backfill):
+# Existing repository: preview, review and apply adoption:
+repopact adopt --target <path> --dry-run
+repopact adopt --target <path>
+# After validation and explicit opt-in, build the graph:
 repopact graph build --root <path>
 
 # Explicitly turn the graph off (removes rog/, persists capability=disabled):
@@ -90,7 +91,7 @@ repopact graph verify --root <path>   # read-only: structural verification
 
 `status`/`verify` never write anything — pressing "Verify" in the Workbench
 cannot enable, disable, build, or repair the graph as a side effect. `build`
-is the only write path, and it persists the `enabled` capability **only
+is the initial enablement path, and it persists the `enabled` capability **only
 after** the build has already succeeded and been verified (Decision 0051)
 — a failed build never leaves capability falsely claiming success.
 

@@ -22,7 +22,7 @@
       "description": "The opt-in mapping diagnostics and snapshot command are explained by the adopter-facing freshness guide.",
       "snapshot": {
         "source_digest": "c4c79702736462af0113451f974f908a4010f25be02996cacf9defab5d6b3c6a",
-        "documentation_digest": "6a7b56a721f7965e9cafedb5f980758d186016f15bb4be426b429c9c0d8b618b"
+        "documentation_digest": "c7c0ce65912110e0d277d772b85fa29a63402c6a3a3e350ce751db076f288053"
       }
     },
     {
@@ -80,8 +80,8 @@
       ],
       "description": "The installation and packaging guide explains semantic identity, same-process admission, exact runtime dependency checks, migration, no-replay handling for uncertain outcomes, wheel payload and packaged-engine verification, the separate WI079 self-audit reference corpus, and the limits of executable provenance.",
       "snapshot": {
-        "documentation_digest": "8e25fbbd191b9232effafef72a05bed9806bde86425af1726e8f5256a0e8f8d2",
-        "source_digest": "51370e9539b2c8575dcf5472729b26a07a6c6771aa6713dafbf19edee544bf1e"
+        "source_digest": "6d30144764e771226790fd863d601e091f515dbef85214b53c0285bfc1e4451d",
+        "documentation_digest": "89c0abe69c3a3e7ccc4042a29da112e41b40543cf2ab8ca8ad61a712a9257dd9"
       }
     },
     {
@@ -118,7 +118,7 @@
       "description": "The experimental self-audit CLI and opt-in instruction template explain candidate snapshots and freshness checks across committed, staged, unstaged, and nonignored untracked paths, controlled finding-status failures, and instruction-only limits.",
       "snapshot": {
         "source_digest": "c1df52d44d9ff450a7bfd3251d8e9e8d4f33aa62de100c05cac163ca561ea2b0",
-        "documentation_digest": "de45839a80461ce10a6e0f3069b06f7e1370edecaa84b59cd072fe903217ef49"
+        "documentation_digest": "5014a0ff7db7e21469d4aef944c8db6ab54b6b1d672c2554a298deb60b7d6db4"
       }
     },
     {
@@ -146,8 +146,8 @@
       ],
       "description": "The release decision, locked package identity, exact published-candidate evidence, and current development label are explained by the release summary, migration guide, README, conformance contract, and packaging guide.",
       "snapshot": {
-        "documentation_digest": "8562b8db5cd8580f313fea51c589a8492846735baf01a25b0bc553dbca488f8a",
-        "source_digest": "8312786b98f48202678748fff3b5ab562570391be68988202d9b3e61c532403e"
+        "source_digest": "8312786b98f48202678748fff3b5ab562570391be68988202d9b3e61c532403e",
+        "documentation_digest": "b9d0a0c5c34b1aee2c5d45ff08dcd112608f5733792be795d4427cd8fc2097dc"
       }
     },
     {

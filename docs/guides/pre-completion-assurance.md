@@ -1,6 +1,6 @@
 # Pre-completion self-audit (WI079 experimental helper)
 
-*Diataxis mode: how-to (prototype; not part of the released 3.1.3 contract).*
+*Diataxis mode: how-to (experimental, opt-in helper shipped in stable 4.0.0).*
 
 RepoPact can store evidence about actual local verification commands, but it cannot determine whether a coding agent thought critically about a diff. The WI079 helper adds a **read-only structural freshness check for a self-reported review**. It is opt-in, Git-based, provider-neutral, and does not alter canonical work-item completion semantics. It is not equivalent to a protected merge gate or a sandbox.
 
@@ -21,11 +21,11 @@ For an existing worktree, use an explicit reviewed base; do not silently assume 
 
 ## Example: capture, review, and recheck
 
-Run from a local RepoPact Core development install containing WI079:
+Run with published RepoPact Core 4.0.0 and Git. Replace the placeholder with the exact reviewed base SHA before capturing:
 
 ```powershell
 $root = (Resolve-Path .).Path
-$base = 'origin/main'
+$base = '<exact-reviewed-base-SHA>'
 $report = Join-Path (Split-Path $root -Parent) 'wi079-self-review.json'
 repopact self-audit capture --root $root --base $base | Set-Content -LiteralPath $report -Encoding utf8
 ```
@@ -69,7 +69,7 @@ Configure a distinct report filename per worktree for the executing host and avo
 
 ## Status and exclusions
 
-The experimental helper and opt-in profile have been integrated into the development source, with exact-source Windows local validation and a separate WI079 reference corpus. It is not in the published 3.1.3 package. New candidate changes require their own validation. A missing or unavailable required step cannot pass the opted-in profile; ordinary Git commits do not automatically invoke it.
+The experimental helper ships in stable 4.0.0; the profile example is not enabled by default. WI079 has exact-source Windows local validation and a separate reference corpus. Availability in the stable package does not promote its assurance class or establish comparative effectiveness. New candidate changes require their own validation. A missing or unavailable required step cannot pass the opted-in profile; ordinary Git commits do not automatically invoke it.
 
 The prototype deliberately rejects unsupported changed directory/submodule types, missing Git dependencies, oversized changed files, and unreadable inputs instead of silently skipping them. Ignored files are outside its coverage. A same-principal agent can fabricate its own report or avoid invocation; therefore even a profile-level PASS does not establish H14 admission closure or independent review. Treat release, signing, protected surfaces, experiments, and destructive actions as separately authorized.
 

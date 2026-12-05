@@ -10,7 +10,7 @@ A contributor wants to add retry behavior to a network client. They record the
 intent before implementation:
 
 ```console
-repopact work propose "Add bounded retry policy"
+repopact work propose "Add bounded retry policy" --confirm-preflight
 ```
 
 Core creates a proposed work-item directory and JSON manifest without
@@ -48,8 +48,7 @@ operator approval before a change; an owner scope is not an OS security boundary
 ## 3. Implement and produce evidence
 
 The contributor implements the retry behavior, then runs the repository's
-declared verification profile. In this repository, `repopact verify quick` runs
-the `quick` profile from `governance/verification.json`. To preserve that actual
+declared verification profile. In a repository with a `quick` profile, `repopact verify quick` runs that profile. Otherwise use the actual configured profile; a freshly seeded repository uses `governance`. For example: To preserve that actual
 run as a concrete evidence record linked to the work item, use:
 
 ```console
@@ -68,7 +67,7 @@ criterion. Core rejects a completed item with pending criteria and a satisfied
 criterion without linked evidence. A generic green test run does not establish
 an unrelated behavior.
 
-When all criteria are properly evidence-closed, move the full item directory to
+When all criteria are properly evidence-closed, documentation impact is resolved where required, and applicable approval is recorded, move the full item directory to
 `work/completed/` and set its JSON `status` to `completed` in the same repository
 change. This explicit file edit and move are the current Core CLI workflow;
 `repopact` has no general-purpose lifecycle-transition command. Then reconcile

@@ -26,11 +26,13 @@ opt-in; repositories without it remain compatible.
 
 ## Review and refresh a mapping
 
-Run `repopact validate` to make drift a blocking diagnostic, or `repopact doctor`
-to see a non-destructive warning. A source-only change is reported as stale. If
-source and documentation both changed, RepoPact still asks for review because
-matching edits do not prove that the documentation explains the implementation.
-For `generated` mappings, regenerate the output first, then review the pair.
+Run `repopact validate` to make drift a blocking diagnostic. `repopact doctor`
+also reports mapping drift without changing the mapping, but it can exit
+nonzero when blocking diagnostics are present; do not treat its output as a
+pass signal. A source-only change is reported as stale. If source and
+documentation both changed, RepoPact still asks for review because matching
+edits do not prove that the documentation explains the implementation. For
+`generated` mappings, regenerate the output first, then review the pair.
 
 After reviewing the relevant changes, request current digests:
 
@@ -44,6 +46,10 @@ rerun validation. `doctor --fix` never refreshes this baseline. Treat every
 snapshot refresh as a human review assertion. The hashes prove only that the
 mapped bytes match the reviewed baseline; they do not prove semantic accuracy,
 generator provenance, or completeness of the mapping.
+
+## Check accuracy as well as byte freshness
+
+Matching digests show that registered bytes have not changed, not that the prose is true. Review commands against the released parser and exercise representative examples before refreshing a snapshot. See [documentation accuracy](documentation-accuracy.md).
 
 ## Keep the boundary narrow
 

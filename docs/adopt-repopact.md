@@ -4,17 +4,19 @@
 
 By the end you will have a RepoPact-governed repository with one work item, one concrete verification evidence record, and a passing validator.
 
-This tutorial assumes the stable RepoPact package is installed from PyPI. You do **not** need to clone the RepoPact source repository into the project you are governing.
+This tutorial targets published stable RepoPact Core 4.0.0. For an existing repository see [adoption](guides/adopt-existing-repository.md); for an upgrade see [migration](migrations/3.1.3-to-4.0.0.md). You do **not** need to clone the RepoPact source repository into the project you are governing.
 
 ## 1. Install RepoPact
 
 ```powershell
-python -m venv .venv
-.venv\Scripts\python -m pip install repopact
-.venv\Scripts\repopact --help
+python -m venv .repopact-venv
+.\.repopact-venv\Scripts\Activate.ps1
+python -m pip install repopact==4.0.0
+repopact --version
+python -m pip check
 ```
 
-On macOS or Linux, use the corresponding `.venv/bin/` executables.
+Create the environment outside the target repository. On macOS or Linux, activate it with `source .repopact-venv/bin/activate`, then run the same install and checks. If activation is unavailable, use the environment's explicit executable paths throughout, including after changing directories. Expect `repopact 4.0.0`; initialization and validation exercise the matched native engine. Python 3.11+ is required.
 
 ## 2. Bootstrap a governed repository
 
@@ -94,7 +96,7 @@ repopact validate
 
 ## 7. Complete the work
 
-When every acceptance criterion is satisfied with appropriate linked evidence:
+When every acceptance criterion is satisfied with appropriate linked evidence, resolve any enabled documentation-impact requirement and obtain the applicable review/approval. Then:
 
 1. move the work-item directory from `work/active/` to `work/completed/`;
 2. set its machine-readable `status` to `completed`;
@@ -118,7 +120,7 @@ intent -> scoped authority -> work item -> implementation -> evidence -> audit/h
 
 You also crossed several boundaries that RepoPact keeps deliberately separate:
 
-- the work item granted represented implementation authority;
+- the work item represented implementation authority within the actual authorization and configured governance;
 - the verification run produced evidence;
 - the evidence did not complete the work item by itself;
 - the lifecycle transition happened only after the acceptance criterion was evidence-closed.
