@@ -71,7 +71,7 @@
     {
       "id": "AC-6",
       "text": "Complete canonical validation, required local verification, frozen-surface review, documentation-impact evidence and independent review on the actual candidate; record unresolved limitations. Deliver a versioned documentation portal readiness plan without deploying.",
-      "state": "pending",
+      "state": "satisfied",
       "evidence": [
         "20261205-wi087-documentation-assurance",
         "20261205-183644-966263-7e3ab1ea-verify-quick",
