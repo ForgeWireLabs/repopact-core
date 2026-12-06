@@ -2,7 +2,7 @@
   "$schema": "../../../repopact/schemas/work-item.schema.json",
   "id": "087",
   "title": "Modernize Core documentation and executable documentation assurance",
-  "status": "active",
+  "status": "completed",
   "owner_scope": "docs",
   "affected_scopes": [
     "docs",
@@ -82,9 +82,10 @@
     {
       "id": "AC-7",
       "text": "Build a reproducible, single-source static portal from RepoPact Core Markdown with separate 4.0.0 and development routes, navigation, per-version search, accessible command-copy controls and checked relative links. Integrate generated output into the existing ForgeWire Labs Eleventy production and preview builds without publishing or changing hosting. Record exact Core refs, generator pin, and actual build and validation outcomes.",
-      "state": "pending",
+      "state": "satisfied",
       "evidence": [
-        "20261205-wi087-portal-validation"
+        "20261205-wi087-portal-validation",
+        "20261205-wi087-portal-final"
       ]
     }
   ],

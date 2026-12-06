@@ -1,0 +1,131 @@
+{
+  "$schema": "../../repopact/schemas/evidence-run.schema.json",
+  "id": "20261205-wi087-portal-final",
+  "timestamp": "2026-12-06T03:56:23Z",
+  "work_item": "087",
+  "result": "passed",
+  "provenance": "concrete",
+  "commands": [
+    {
+      "command": "npm run build (default remote Core source acquisition; ZENSICAL_BIN set)",
+      "exit_code": 1,
+      "summary": "The stable Core git fetch timed out (spawnSync git ETIMEDOUT after the configured 120-second limit). Temporary cleanup also reported EBUSY; the builder preserved the original fetch error."
+    },
+    {
+      "command": "npm run build (ZENSICAL_BIN set; REPOPACT_STABLE_SOURCE and REPOPACT_DEV_SOURCE set to C:\\Projects\\repopact-core)",
+      "exit_code": 0,
+      "summary": "Eleventy and strict Zensical builds passed. Stable 4.0.0 used Core commit 9aa8587ffe2dd4beb3b37dd51edd21e2a6863c8f; development used main commit e85b13e84dd03fc2b983864ca1f99f173b7598ac."
+    },
+    {
+      "command": "npm run verify",
+      "exit_code": 0,
+      "summary": "Verified six website pages and 51 production portal pages, exact source/generator pins, version-scoped navigation and search, generated local links/assets, indexability, landmarks, image alternatives, and copy-feature configuration."
+    },
+    {
+      "command": "npm run test:carousel",
+      "exit_code": 0,
+      "summary": "All 12 existing carousel tests passed."
+    },
+    {
+      "command": "npm run build:preview (ZENSICAL_BIN set; REPOPACT_STABLE_SOURCE and REPOPACT_DEV_SOURCE set to C:\\Projects\\repopact-core)",
+      "exit_code": 0,
+      "summary": "Eleventy and strict Zensical builds passed. The portal was written under _preview/repopact/ so the existing /website/ preview base-path handler resolves it correctly; both routes and the version index carry noindex metadata."
+    },
+    {
+      "command": "npm run verify:preview",
+      "exit_code": 0,
+      "summary": "Verified six preview website pages and 51 portal pages, /website/ route handling, version-scoped local links, source/generator pins, and noindex metadata."
+    },
+    {
+      "command": "node --check scripts/build-repopact-portal.mjs; git diff --check",
+      "exit_code": 0,
+      "summary": "Portal builder syntax and whitespace checks passed."
+    },
+    {
+      "command": "C:\\Users\\jerem\\AppData\\Local\\Temp\\wi087-repopact-core-dev\\Scripts\\repopact.exe dashboard --root .",
+      "exit_code": 1,
+      "summary": "An initial stale development venv was rejected at the Rust engine semantic-identity handshake and did not write the dashboard."
+    },
+    {
+      "command": "C:\\Users\\jerem\\AppData\\Local\\Temp\\wi087-review-candidate-3786fb1-venv\\Scripts\\repopact.exe dashboard --root .",
+      "exit_code": 0,
+      "summary": "Canonical dashboard regenerated after the completed work item and final evidence were registered."
+    },
+    {
+      "command": "C:\\Users\\jerem\\AppData\\Local\\Temp\\wi087-review-candidate-3786fb1-venv\\Scripts\\repopact.exe validate --root .",
+      "exit_code": 0,
+      "summary": "Canonical Core repository governance validation passed."
+    },
+    {
+      "command": "C:\\Users\\jerem\\AppData\\Local\\Temp\\wi087-review-candidate-3786fb1-venv\\Scripts\\repopact.exe verify quick --root .",
+      "exit_code": 0,
+      "summary": "Required local quick profile passed: 1/1 required validation step executed and passed."
+    },
+    {
+      "command": "C:\\Users\\jerem\\AppData\\Local\\Temp\\wi087-review-candidate-3786fb1-venv\\Scripts\\repopact.exe check-frozen --root . --base e85b13e84dd03fc2b983864ca1f99f173b7598ac",
+      "exit_code": 0,
+      "summary": "No frozen-surface changes detected."
+    },
+    {
+      "command": "git diff --check",
+      "exit_code": 0,
+      "summary": "No whitespace errors in the Core closeout diff."
+    }
+  ],
+  "artifacts": [
+    "C:\\Projects\\ForgeWireLabs-website\\scripts\\build-repopact-portal.mjs",
+    "C:\\Projects\\ForgeWireLabs-website\\scripts\\repopact-portal-versions.json",
+    "C:\\Projects\\ForgeWireLabs-website\\scripts\\requirements-repopact-portal.txt",
+    "C:\\Projects\\ForgeWireLabs-website\\_site\\repopact\\versions.json (SHA-256 CAAE90C17638E369413180948D0F1F696A4EDADDB15DFCBDF5FB00F6FD53701B)",
+    "C:\\Projects\\ForgeWireLabs-website\\_preview\\repopact\\versions.json (SHA-256 129702EB35DB7327597E20E3C67F84B4BE7BEDD8BDE1BFA68139B3A7C950BAE7)",
+    "C:\\Projects\\repopact-core\\audits\\reports\\dashboard.md"
+  ],
+  "environment": {
+    "operating_system": "Windows",
+    "website_repository": "ForgeWireLabs/website",
+    "website_branch": "main",
+    "website_base_commit": "624930a90650fcfe19b84ce2b38c99625e3b2ef9",
+    "website_base_tree": "b5ce4afe000bf4412f3cdf972d4c7fe91b297bda",
+    "website_candidate_commit": "376d817f9222c02e98f86bcd7b5321e9118f7c5f",
+    "website_candidate_tree": "33e7b3c8e3c3105ce3058a17abccf3cf067cb5fa",
+    "website_candidate_state": "Committed locally on the existing main checkout; not pushed or deployed.",
+    "core_stable_source_commit": "9aa8587ffe2dd4beb3b37dd51edd21e2a6863c8f",
+    "core_development_source_ref": "main",
+    "core_development_source_commit": "e85b13e84dd03fc2b983864ca1f99f173b7598ac",
+    "core_sources_were_checked_out_from_local_git_objects": true,
+    "core_validation_client": "C:\\Users\\jerem\\AppData\\Local\\Temp\\wi087-review-candidate-3786fb1-venv\\Scripts\\repopact.exe",
+    "core_validation_client_version": "4.0.0dev1",
+    "core_validation_engine_sha256": "9ddc3317cd9279fc0a4d9dd2dc8c13060f514b7f7e150e570620b8cf2a0d056c",
+    "core_work_item_status": "completed",
+    "core_work_item_path": "work/completed/087-modernize-core-documentation",
+    "core_verification": "Canonical dashboard, validation, quick profile (1/1), frozen-surface check, and diff hygiene passed.",
+    "generator": "zensical==0.1.5",
+    "generator_environment": "C:\\Users\\jerem\\AppData\\Local\\Temp\\forgewire-portal-zensical-venv",
+    "node": "24.15.0",
+    "npm": "11.12.1",
+    "browser_observations": {
+      "stable_tutorial_copy_buttons": 7,
+      "stable_copy_button_accessible_name": "Copy to clipboard",
+      "stable_copy_keyboard_activation": "Enter showed the live status Copied to clipboard",
+      "stable_copy_focus": "Visible focus outline observed on the copy control at the browser viewport size",
+      "clipboard_text_readback": "The browser tool returned an empty clipboard string; copied text was not independently verified.",
+      "stable_freshness_search_results": 16,
+      "development_freshness_search_results": 13,
+      "development_search_result_target": "./guides/documentation-freshness/ resolved within /website/repopact/dev/",
+      "development_robots": "noindex, nofollow",
+      "preview_version_index_and_routes": "noindex, nofollow"
+    },
+    "preserved_untracked_website_user_artifacts": [
+      "_edge-capture/",
+      "_edge-capture2/",
+      "_review-home-desktop.png"
+    ],
+    "nondeployment": "No website push, deployment, publication, DNS/hosting change, hosted CI/CD, service purchase, or separate documentation repository was made."
+  },
+  "limitations": [
+    "Default remote Git object fetch did not complete on this host; production and preview builds passed using the documented local-source override and exact immutable commits. Remote-source build execution on the future site build host remains unverified.",
+    "The rendered copy control exposed an accessible name, visible focus, keyboard activation, and a success live-region message, but the browser tool returned an empty clipboard read, so the copied text contents were not verified.",
+    "A bounded browser keyboard spot check was performed. No full keyboard-only session, screen-reader review, or formal accessibility conformance audit was performed.",
+    "The development route intentionally reflects the pinned Core main commit e85b13e84dd03fc2b983864ca1f99f173b7598ac; documentation at that ref differs from the corrected stable route."
+  ]
+}

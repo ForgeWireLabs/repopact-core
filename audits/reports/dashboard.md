@@ -15,17 +15,17 @@
 | Audit findings | 3 |
 | Decision records | 83 |
 | Policy records | 2 |
-| Evidence runs | 452 |
+| Evidence runs | 453 |
 
 ## Work
 
 | Status | Count |
 | --- | ---: |
 | proposed | 5 |
-| active | 11 |
+| active | 10 |
 | blocked | 2 |
 | deferred | 1 |
-| completed | 69 |
+| completed | 70 |
 
 ## Audit freshness
 
@@ -43,6 +43,5 @@ All audit scopes are within their review cadence.
 - 074: Extract RepoPact Core and Independent Workbench (active)
 - 077: Verify RepoPact proposal reliability on the ForgeWire proving ground (active)
 - 083: Reduce governance debt and restore small-team throughput (active)
-- 087: Modernize Core documentation and executable documentation assurance (active)
 - 032: Restore remote cross-platform governance enforcement (blocked)
 - 080: Remediate Pre-Existing Validation Failures and Restore Green Local Baseline (blocked)
