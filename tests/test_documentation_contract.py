@@ -9,6 +9,7 @@ import argparse
 import contextlib
 import io
 import re
+import shlex
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -75,6 +76,33 @@ def _example_parser(root_parser, command_path):
     return _parser_at(root_parser, command_path)
 
 
+def _documented_example_line(text, documented_line):
+    expected_command, separator, expected_shell_tail = documented_line.partition(" | ")
+    for line in text.splitlines():
+        candidate = line.strip()
+        if candidate.startswith("`") and candidate.endswith("`"):
+            candidate = candidate[1:-1]
+        command, has_shell_tail, shell_tail = candidate.partition(" | ")
+        if separator:
+            if not has_shell_tail or shell_tail != expected_shell_tail:
+                continue
+        elif has_shell_tail:
+            continue
+        if command == expected_command or command.startswith(expected_command + " "):
+            return command
+    raise AssertionError(f"registered command is not a complete documentation line: {documented_line}")
+
+
+def _parse_documented_example(root_parser, text, documented_line, command_path, substitutions):
+    command_line = _documented_example_line(text, documented_line)
+    tokens = shlex.split(command_line)
+    command_prefix = ["repopact", *command_path]
+    if tokens[:len(command_prefix)] != command_prefix:
+        raise AssertionError(f"registered command path does not match line: {command_line}")
+    arguments = [substitutions.get(token, token) for token in tokens[len(command_prefix):]]
+    return _example_parser(root_parser, command_path), arguments
+
+
 def _stale_release_status_claims(text):
     return [
         phrase for phrase in ("unpublished qualification candidate",)
@@ -84,37 +112,37 @@ def _stale_release_status_claims(text):
 
 PRIMARY_EXAMPLES = (
     ("docs/adopt-repopact.md", "repopact init --target ./my-project",
-     ("init",), ["--target", "./my-project"]),
+     ("init",), {}),
     ("docs/guides/adopt-existing-repository.md",
      "repopact adopt --target ./existing-project --dry-run",
-     ("adopt",), ["--target", "./existing-project", "--dry-run"]),
+     ("adopt",), {}),
     ("docs/work-item-walkthrough.md",
      'repopact work propose "Add bounded retry policy" --confirm-preflight',
-     ("work", "propose"), ["Add bounded retry policy", "--confirm-preflight"]),
+     ("work", "propose"), {}),
     ("docs/guides/daily-workflow.md",
      'repopact work plan "Add input validation" --confirm-preflight',
-     ("work", "plan"), ["Add input validation", "--confirm-preflight"]),
+     ("work", "plan"), {}),
     ("docs/guides/daily-workflow.md",
      'repopact work propose "Add input validation" --confirm-preflight',
-     ("work", "propose"), ["Add input validation", "--confirm-preflight"]),
+     ("work", "propose"), {}),
     ("docs/demo.md", "repopact verify --evidence-work-item NNN",
-     ("verify",), ["--evidence-work-item", "001"]),
+     ("verify",), {"NNN": "001"}),
     ("docs/guides/daily-workflow.md", "repopact verify --evidence-work-item NNN",
-     ("verify",), ["--evidence-work-item", "001"]),
+     ("verify",), {"NNN": "001"}),
     ("docs/guides/mutation-recovery.md",
      "repopact work mutation-recover --request-key <printed-key>",
-     ("work", "mutation-recover"), ["--request-key", "sample-request-key"]),
+     ("work", "mutation-recover"), {"<printed-key>": "sample-request-key"}),
     ("docs/repository-orientation-graph.md",
      "repopact graph orient --root . --work-item 063",
-     ("graph", "orient"), ["--root", ".", "--work-item", "063"]),
+     ("graph", "orient"), {}),
     ("docs/guides/documentation-freshness.md",
      "repopact documentation snapshot <mapping-id>",
-     ("documentation", "snapshot"), ["sample-mapping"]),
+     ("documentation", "snapshot"), {"<mapping-id>": "sample-mapping"}),
     ("docs/guides/pre-completion-assurance.md",
-     "repopact self-audit capture --root $root --base $base",
-     ("self-audit", "capture"), ["--root", ".", "--base", "HEAD"]),
+     "repopact self-audit capture --root $root --base $base | Set-Content -LiteralPath $report -Encoding utf8",
+     ("self-audit", "capture"), {"$root": ".", "$base": "HEAD"}),
     ("docs/guides/local-ci-cd.md", "repopact release inspect --dist ./release-out",
-     ("release", "inspect"), ["--dist", "./release-out"]),
+     ("release", "inspect"), {}),
 )
 
 
@@ -151,11 +179,30 @@ class DocumentationContractTests(unittest.TestCase):
 
     def test_primary_executable_examples_parse_without_dispatch(self):
         root_parser = _capture(cli.main)
-        for relative_path, documented, command_path, arguments in PRIMARY_EXAMPLES:
+        for relative_path, documented, command_path, substitutions in PRIMARY_EXAMPLES:
             with self.subTest(document=relative_path, example=documented):
                 text = (ROOT / relative_path).read_text(encoding="utf-8")
-                self.assertIn(documented, text)
-                _example_parser(root_parser, command_path).parse_args(arguments)
+                parser, arguments = _parse_documented_example(
+                    root_parser, text, documented, command_path, substitutions,
+                )
+                parser.parse_args(arguments)
+
+    def test_negative_invalid_option_appended_to_documented_example_is_rejected(self):
+        root_parser = _capture(cli.main)
+        relative_path, documented, command_path, substitutions = PRIMARY_EXAMPLES[2]
+        text = (ROOT / relative_path).read_text(encoding="utf-8")
+        expected_command, separator, shell_tail = documented.partition(" | ")
+        mutated_line = expected_command + " --confirm-prefligt"
+        if separator:
+            mutated_line += " | " + shell_tail
+        mutated = text.replace(documented, mutated_line, 1)
+        self.assertNotEqual(text, mutated, "registered command line was not found for mutation")
+        parser, arguments = _parse_documented_example(
+            root_parser, mutated, documented, command_path, substitutions,
+        )
+        with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as caught:
+            parser.parse_args(arguments)
+        self.assertEqual(caught.exception.code, 2)
 
     def test_negative_missing_documented_command_is_rejected(self):
         root_parser = _capture(cli.main)
@@ -207,6 +254,9 @@ class DocumentationContractTests(unittest.TestCase):
         self.assertIn("complete verified pre-upgrade backup", migration)
         self.assertIn("/work/.repopact-transactions/", recovery)
         self.assertNotIn("Rollback is package-level", packaging)
+        self.assertIn("a `terminal` receipt remains", packaging)
+        self.assertIn("`unknown` is not proof the request never ran", packaging)
+        self.assertNotIn("only when status reports a recoverable pending transaction", packaging)
 
     def test_existing_repository_entry_point_and_walkthrough_default_are_explicit(self):
         readme = (ROOT / "README.md").read_text(encoding="utf-8")

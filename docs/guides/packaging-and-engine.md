@@ -70,9 +70,12 @@ the uncertain-outcome detail; it is not converted into a success or retried.
 
 For ordinary typed work-item mutations, keep the printed `--mutation-key`,
 inspect it with `repopact work mutation-status --request-key <key>`, and use
-`repopact work mutation-recover --request-key <key>` only when status reports a
-recoverable pending transaction. Proposal requests continue to use their
-separate `--idempotency-key` and proposal-status receipt.
+the keyed steps in [ordinary mutation recovery](mutation-recovery.md): explicitly
+recover a `pending` transaction, or use the same request key to finish journal
+cleanup when a `terminal` receipt remains. Preserve `recovery_required` state
+for inspection; `unknown` is not proof the request never ran. Do not blindly
+retry or switch to a new key. Proposal requests continue to use their separate
+`--idempotency-key` and proposal-status receipt.
 
 The `dashboard` command also checks the canonical result, not only the engine
 transport envelope. If a pending transaction blocks the write, it reports the
