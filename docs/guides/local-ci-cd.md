@@ -191,7 +191,17 @@ REPOPACT_GITHUB_CD=true
 
 Enabling CI does not enable CD. A GitHub release event, configured environment, secret, or trusted publisher does not turn hosted CD on by itself.
 
-When hosted CD is enabled, release verification and artifact construction use the same local release path. GitHub OIDC is only a venue-specific credential mechanism for the final optional upload.
+The checked-in `release.yml` is a release-specific adapter for the already
+published, frozen 4.0.0 artifacts; it is not the general local release path.
+It runs only for a manually dispatched workflow with `release_tag` exactly
+`v4.0.0` and the repository variable `REPOPACT_GITHUB_CD` exactly `true`.
+Its single `publish` job reads the fixed GitHub release ID `469957668`, verifies that the
+release is published, checks its tag and qualified source commit, downloads
+the four frozen distributions plus `SHA256SUMS.txt`, and verifies their fixed
+SHA-256 values. It stages those existing files and publishes them to PyPI using
+GitHub OIDC. It does not run release verification, build artifacts, or qualify
+a new candidate. Run the local release verification and build workflow above
+for a new candidate; the hosted adapter does not replace those steps.
 
 ## Cross-platform evidence
 

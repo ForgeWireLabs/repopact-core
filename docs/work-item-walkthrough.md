@@ -10,7 +10,7 @@ A contributor wants to add retry behavior to a network client. They record the
 intent before implementation:
 
 ```console
-repopact work propose "Add bounded retry policy"
+repopact work propose "Add bounded retry policy" --confirm-preflight
 ```
 
 Core creates a proposed work-item directory and JSON manifest without
@@ -48,17 +48,19 @@ operator approval before a change; an owner scope is not an OS security boundary
 ## 3. Implement and produce evidence
 
 The contributor implements the retry behavior, then runs the repository's
-declared verification profile. In this repository, `repopact verify quick` runs
-the `quick` profile from `governance/verification.json`. To preserve that actual
-run as a concrete evidence record linked to the work item, use:
+declared default verification profile and records the run against the work
+item:
 
 ```console
-repopact verify quick --evidence-work-item NNN
+repopact verify --evidence-work-item NNN
 ```
 
-Replace `NNN` with the generated item ID. The command records what it ran under
-`evidence/runs/`; it does not decide that every acceptance criterion is met.
-Evidence supports only the claim it actually measures.
+Replace `NNN` with the generated item ID. A freshly initialized repository
+uses its configured `governance` profile; a repository with a different
+default uses that profile. To select a nondefault profile, name it explicitly,
+for example `repopact verify ci --evidence-work-item NNN`. The command records
+what it ran under `evidence/runs/`; it does not decide that every acceptance
+criterion is met. Evidence supports only the claim it actually measures.
 
 ## 4. Close the criterion with evidence
 
@@ -68,7 +70,7 @@ criterion. Core rejects a completed item with pending criteria and a satisfied
 criterion without linked evidence. A generic green test run does not establish
 an unrelated behavior.
 
-When all criteria are properly evidence-closed, move the full item directory to
+When all criteria are properly evidence-closed, documentation impact is resolved where required, and applicable approval is recorded, move the full item directory to
 `work/completed/` and set its JSON `status` to `completed` in the same repository
 change. This explicit file edit and move are the current Core CLI workflow;
 `repopact` has no general-purpose lifecycle-transition command. Then reconcile

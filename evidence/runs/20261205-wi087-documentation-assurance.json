@@ -1,0 +1,138 @@
+{
+  "$schema": "../../repopact/schemas/evidence-run.schema.json",
+  "id": "20261205-wi087-documentation-assurance",
+  "timestamp": "2026-12-05T19:27:09Z",
+  "work_item": "087",
+  "result": "partial",
+  "provenance": "concrete",
+  "commands": [
+    {
+      "command": "python -m unittest discover -s tests -p test_documentation_contract.py -v",
+      "exit_code": 0,
+      "summary": "Four documentation contract tests passed, including inventory/parser equality, required arguments, publication status, and Diataxis notes."
+    },
+    {
+      "command": "python scripts/validate_docs.py --root .",
+      "exit_code": 0,
+      "summary": "390 Markdown source files passed link/anchor/local asset validation; 60 external GitHub links were listed as unchecked."
+    },
+    {
+      "command": "python scripts/validate_docs.py --root . --repo ForgeWireLabs/repopact-core=.",
+      "exit_code": 0,
+      "summary": "Mapped local GitHub blob/tree links passed; 60 external GitHub links remained unchecked."
+    },
+    {
+      "command": "python %TEMP%\\wi087-negative-doc-regressions.py",
+      "exit_code": 0,
+      "summary": "Three isolated mutations were rejected: one missing CLI command, one invalid documented proposal argument, and one stale release-status claim."
+    },
+    {
+      "command": "python -m unittest discover -s tests -p test_validate_repo.py -k tagged_release -k later_package_source -k readme_release -k readme_without_release -v",
+      "exit_code": 0,
+      "summary": "All 11 affected stable-tag and README release-fixture tests passed after correcting fixture snapshot ordering and mapped development-label setup."
+    },
+    {
+      "command": "python -m unittest discover -s tests -p test_guard_authority.py -k existing_protected_descendant -v",
+      "exit_code": 0,
+      "summary": "The ACL path-chain test passed with user-writable-root detection isolated from the test runner venv path."
+    },
+    {
+      "command": "python -m unittest discover -s tests -p test_wi046_hosted_adapters.py -v",
+      "exit_code": 0,
+      "summary": "Three hosted-adapter tests passed; the release test now checks the single gated 4.0.0 frozen-asset publication job without changing the workflow."
+    },
+    {
+      "command": "python -m unittest discover -s tests -v",
+      "exit_code": 1,
+      "summary": "Initial full discovery: 571 discovered; 554 passed, 6 failed, 4 errors, 7 skipped. This historical failure was superseded by the later complete post-fix discovery recorded below; see the retained initial log."
+    },
+    {
+      "command": "<dev-venv>\\Scripts\\python.exe -m unittest discover -s tests -v",
+      "exit_code": 0,
+      "summary": "Post-fix full discovery: 571 discovered; 564 passed, 7 skipped, 0 failures, 0 errors in 2330.992 seconds. See evidence/runs/20261205-wi087-unittest-final.log."
+    },
+    {
+      "command": "python -m unittest discover -s tests -p test_documentation_contract.py -v",
+      "exit_code": 0,
+      "summary": "Final rerun passed all 4 documentation contract tests."
+    },
+    {
+      "command": "python scripts/validate_docs.py --root .",
+      "exit_code": 0,
+      "summary": "Final rerun passed for 390 Markdown source files; 60 external GitHub links remained unchecked."
+    },
+    {
+      "command": "repopact validate --root .",
+      "exit_code": 0,
+      "summary": "Final Core governance validation passed after updating the work record and test evidence."
+    },
+    {
+      "command": "repopact check-frozen --root . --base origin/main",
+      "exit_code": 0,
+      "summary": "No frozen-surface changes detected against current main."
+    },
+    {
+      "command": "python scripts/generate_engine_semantic_identity.py --check",
+      "exit_code": 0,
+      "summary": "Canonical semantic-input manifest is current."
+    },
+    {
+      "command": "git diff --check",
+      "exit_code": 0,
+      "summary": "No diff whitespace errors; Git emitted only expected Windows autocrlf notices."
+    },
+    {
+      "command": "python -m pip install -e \".[dev]\"; python -m pip check; repopact validate; repopact --version; python scripts/generate_engine_semantic_identity.py --check",
+      "exit_code": 0,
+      "summary": "After canonical semantic identity regeneration, the development install built with its matching engine; dependency check and Core validation passed, version was 4.0.0dev1, and the generated manifest was current."
+    },
+    {
+      "command": "repopact verify --root . --evidence-work-item 087 --json",
+      "exit_code": 0,
+      "summary": "Required local quick profile passed on Windows; evidence recorded at evidence/runs/20261205-183644-966263-7e3ab1ea-verify-quick.json."
+    },
+    {
+      "command": "repopact check-frozen --root . --base origin/main",
+      "exit_code": 0,
+      "summary": "No frozen-surface changes detected."
+    },
+    {
+      "command": "repopact documentation snapshot <mapping-id>; repopact dashboard --root .; repopact validate --root .",
+      "exit_code": 0,
+      "summary": "Canonical snapshots refreshed four affected mappings; dashboard regenerated and current Core governance validation passed."
+    }
+  ],
+  "artifacts": [
+    "evidence/runs/20261205-183644-966263-7e3ab1ea-verify-quick.json",
+    "evidence/runs/20261205-wi087-unittest-discovery.log",
+    "evidence/runs/20261205-wi087-unittest-final.log"
+  ],
+  "environment": {
+    "platform": "windows",
+    "dev_package_version": "4.0.0.dev1",
+    "dev_python": "3.12",
+    "dev_install": "isolated venv; canonical semantic input identity regenerated from current source",
+    "frozen_base": "origin/main",
+    "command_inventory": "69/69 entries matched the frozen 4.0.0 parser",
+    "negative_regressions": {
+      "missing_command": "rejected",
+      "invalid_syntax": "rejected by retained parser-backed negative test",
+      "stale_release_status": "rejected",
+      "stale_same_page_anchor": "rejected by retained Markdown validator regression test"
+    },
+    "remaining": [
+      "Independent review identified findings requiring corrective reconciliation; a second review of the corrective candidate is pending.",
+      "60 external GitHub links remain unchecked by the local Markdown validator.",
+      "The website portal source remains local and uncommitted, so AC-7 is not independently reviewable from this Core PR."
+    ],
+    "initial_failed_log": "evidence/runs/20261205-wi087-unittest-discovery.log",
+    "post_fix_full_suite_log": "evidence/runs/20261205-wi087-unittest-final.log",
+    "post_fix_full_suite_counts": {
+      "discovered": 571,
+      "passed": 564,
+      "skipped": 7,
+      "failures": 0,
+      "errors": 0
+    }
+  }
+}

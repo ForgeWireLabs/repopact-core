@@ -1073,7 +1073,7 @@ class RepositoryValidationTests(unittest.TestCase):
         label = self.root / "RELEASE_LABEL"
         if label.exists():
             label.unlink()
-        self.set_readme_release("current release **9.9.9**.")
+        self.set_readme_release("current release **9.9.9**.", refresh_mappings=False)
         spec = self.root / "SPEC.md"
         spec.write_text(
             generate_spec.render(spec.read_text(encoding="utf-8"), self.root),
@@ -1081,6 +1081,17 @@ class RepositoryValidationTests(unittest.TestCase):
         )
         mappings_path = self.root / "governance" / "documentation-mappings.json"
         mappings = json.loads(mappings_path.read_text(encoding="utf-8"))
+        # This fixture models a stable release tree, where RELEASE_LABEL is
+        # absent. The current-branch mapping includes that development-only
+        # path, so omit it from the synthetic stable mapping before snapshotting.
+        release_mapping = next(
+            mapping for mapping in mappings["mappings"]
+            if mapping["id"] == "release-4-0-0-migration"
+        )
+        release_mapping["source_paths"] = [
+            path for path in release_mapping["source_paths"] if path != "RELEASE_LABEL"
+        ]
+        mappings_path.write_text(json.dumps(mappings, indent=2) + "\n", encoding="utf-8")
         for mapping in mappings["mappings"]:
             mapping["snapshot"] = documentation_mappings.compute_snapshot(
                 self.root, mapping["id"]
@@ -1119,7 +1130,7 @@ class RepositoryValidationTests(unittest.TestCase):
 
     # --- release surface (decision 0028) ------------------------------------
 
-    def set_readme_release(self, line: str) -> None:
+    def set_readme_release(self, line: str, *, refresh_mappings: bool = True) -> None:
         readme = self.root / "README.md"
         lines = readme.read_text(encoding="utf-8").splitlines(keepends=True)
         matches = [index for index, value in enumerate(lines) if value.startswith("The current release **")]
@@ -1129,6 +1140,20 @@ class RepositoryValidationTests(unittest.TestCase):
         newline = "\n" if lines[index].endswith("\n") else ""
         lines[index] = f"The {line}{newline}"
         readme.write_text("".join(lines), encoding="utf-8")
+        if refresh_mappings:
+            self.refresh_release_documentation_mapping()
+
+    def refresh_release_documentation_mapping(self) -> None:
+        mappings_path = self.root / "governance" / "documentation-mappings.json"
+        mappings = json.loads(mappings_path.read_text(encoding="utf-8"))
+        mapping = next(
+            item for item in mappings["mappings"]
+            if item["id"] == "release-4-0-0-migration"
+        )
+        mapping["snapshot"] = documentation_mappings.compute_snapshot(
+            self.root, mapping["id"]
+        )
+        mappings_path.write_text(json.dumps(mappings, indent=2) + "\n", encoding="utf-8")
 
     def test_readme_release_diagnostics_are_not_masked_by_migration_mapping_drift(self) -> None:
         self._tag_identity_fixture()

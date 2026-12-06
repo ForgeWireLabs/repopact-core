@@ -20,6 +20,10 @@ On Windows, invoke `.venv\Scripts\repopact.exe`; on macOS/Linux use
 `.venv/bin/repopact`. A package installed in one environment is not available
 to another environment just because both use the same checkout.
 
+## Stable package versus development source
+
+The stable public release is 4.0.0. The continuing Core source may report `4.0.0.dev1`; it needs its own matched native engine. Confirm `repopact --version` and `python -m pip show repopact` in the same environment. The frozen tag's pre-publication prose is historical; [release notes](releases/4.0.0.md) and [Decision 0083](../decisions/0083-authorize-and-record-repopact-core-4-0-0-publication.md) establish publication.
+
 ## Core reports an engine compatibility error
 
 Check the installed package version and ensure its matching native
@@ -84,6 +88,10 @@ publication have separate trust and authorization boundaries. Read the
 [release workflow](guides/local-ci-cd.md), inspect the current repository
 records, and resolve the reported prerequisite. Do not bypass the guard by
 switching to a Python-only validation path.
+
+## Mutation was interrupted or its outcome is unknown
+
+Preserve the printed request key. Stop overlapping writers. Start with `repopact work mutation-status` or `repopact work proposal-status KEY` as applicable. Do not delete `work/.repopact-transactions/`, retry with a new key, or manually overwrite captured data. Read [ordinary mutation recovery](guides/mutation-recovery.md) and [governance recovery](guides/governance-recovery.md).
 
 ## Need to resume later
 

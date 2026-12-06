@@ -1,0 +1,159 @@
+{
+  "$schema": "../../repopact/schemas/evidence-run.schema.json",
+  "id": "20261205-wi087-published-workflows",
+  "timestamp": "2026-12-05T18:38:47Z",
+  "work_item": "087",
+  "result": "partial",
+  "provenance": "concrete",
+  "commands": [
+    {
+      "command": "py -3.12 -m venv %TEMP%\\wi087-repopact-stable-4.0.0; python -m pip install repopact==4.0.0",
+      "exit_code": 0,
+      "summary": "Fresh isolated Windows Python 3.12.4 environment installed the exact published package; import path resolved to that venv."
+    },
+    {
+      "command": "python -m pip check; repopact --version",
+      "exit_code": 0,
+      "summary": "No broken requirements; CLI reported repopact 4.0.0 when run from the disposable repository context."
+    },
+    {
+      "command": "repopact init --target <fresh>; repopact validate --root <fresh>; repopact verify --root <fresh> --json",
+      "exit_code": 0,
+      "summary": "New repository initialized, validation passed, and default governance verification passed with the packaged native engine."
+    },
+    {
+      "command": "repopact adopt --target <existing> --dry-run",
+      "exit_code": 0,
+      "summary": "Dry run reported no writes; recursive pre/post tree hashes matched exactly."
+    },
+    {
+      "command": "repopact adopt --target <existing>; repopact validate --root <existing>",
+      "exit_code": 0,
+      "summary": "Existing Git repository adopted with 41 records; validation passed and existing ignore content was preserved."
+    },
+    {
+      "command": "repopact import-plan --root <existing> --dry-run",
+      "exit_code": 0,
+      "summary": "Dry run reported zero work items to import and wrote nothing."
+    },
+    {
+      "command": "repopact work plan \"Documented lifecycle demo\" --root <fresh> --confirm-preflight",
+      "exit_code": 0,
+      "summary": "Read-only proposal planning completed; a nonblocking stale-dashboard notice was surfaced."
+    },
+    {
+      "command": "repopact work propose \"Documented lifecycle demo\" --root <fresh> --confirm-preflight --json",
+      "exit_code": 0,
+      "summary": "Proposal committed with key 372ca38710b4492fa15d2e5721e7f891 and work item 001."
+    },
+    {
+      "command": "repopact work proposal-status 372ca38710b4492fa15d2e5721e7f891 --root <fresh>",
+      "exit_code": 0,
+      "summary": "Proposal status was committed before activation."
+    },
+    {
+      "command": "Activate item 001 in the disposable repository; run repopact dashboard --root <fresh>, then repopact validate --root <fresh>",
+      "exit_code": 0,
+      "summary": "The canonical dashboard was regenerated after activation; active item validation passed."
+    },
+    {
+      "command": "repopact verify --root <fresh> --evidence-work-item 001 --json",
+      "exit_code": 0,
+      "summary": "Actual default governance evidence 20261205-165344-108761-0055fce5-verify-governance was written and linked to AC-1."
+    },
+    {
+      "command": "Complete item 001 with its linked evidence; run repopact dashboard --root <fresh> and repopact validate --root <fresh>",
+      "exit_code": 0,
+      "summary": "Completed work item validated after canonical dashboard generation; proposal receipt remained discoverable after the move."
+    },
+    {
+      "command": "repopact graph status --root <fresh>; repopact graph build --root <fresh>",
+      "exit_code": 0,
+      "summary": "Graph began absent and was explicitly initialized; graph build produced the optional derived index."
+    },
+    {
+      "command": "repopact graph update --root <fresh>; repopact graph status --root <fresh>; repopact graph verify --root <fresh>",
+      "exit_code": 0,
+      "summary": "Incremental update refreshed the index after governed changes; status was fresh and structural verification passed."
+    },
+    {
+      "command": "repopact graph search --root <fresh> \"orientation graph\"; repopact graph orient --root <fresh> --work-item 001",
+      "exit_code": 0,
+      "summary": "Search executed with no text matches; bounded orientation resolved completed work item 001 and its evidence."
+    },
+    {
+      "command": "repopact graph orient --root <fresh> --work-item 999",
+      "exit_code": 0,
+      "summary": "Negative selector returned outcome not_found without a crash."
+    },
+    {
+      "command": "repopact documentation snapshot demo-api-docs --root <fresh>; merge returned digests; repopact validate --root <fresh>",
+      "exit_code": 0,
+      "summary": "Canonical snapshot returned source/documentation hashes; after recording the review baseline, validation passed."
+    },
+    {
+      "command": "Change only mapped source; repopact validate --root <fresh>; repopact doctor --root <fresh>",
+      "exit_code": 1,
+      "summary": "Both read-only commands reported blocking documentation.mapping-stale diagnostics and returned nonzero; neither rewrote the mapping."
+    },
+    {
+      "command": "Refresh the mapping snapshot after reviewing the source/documentation pair; repopact validate --root <fresh>",
+      "exit_code": 0,
+      "summary": "Updated mapping snapshot restored a passing validation."
+    },
+    {
+      "command": "repopact new work-item \"Ordinary mutation recovery demo\" --root <fresh>",
+      "exit_code": 0,
+      "summary": "Created ordinary mutation item with request key 215e477454ee4469a3a9faf98dc37463."
+    },
+    {
+      "command": "repopact work mutation-status --request-key 215e477454ee4469a3a9faf98dc37463 --root <fresh>; repopact work mutation-recover --request-key 215e477454ee4469a3a9faf98dc37463 --root <fresh>",
+      "exit_code": 0,
+      "summary": "Status was clear; explicit recovery replayed the committed receipt; subsequent status remained clear."
+    },
+    {
+      "command": "repopact work mutation-status --request-key wi087-unknown-key --root <fresh>",
+      "exit_code": 0,
+      "summary": "Negative lookup returned state unknown, explicitly not proof the request never ran."
+    },
+    {
+      "command": "repopact self-audit capture --root <fresh> --base 3915334fa1ea7e672effde26da51a64f3046082f",
+      "exit_code": 0,
+      "summary": "Captured a candidate report outside the disposable repository and inspected the declared README change."
+    },
+    {
+      "command": "repopact self-audit check --root <fresh> --report <external-report>",
+      "exit_code": 0,
+      "summary": "Reviewed report returned self-report-current with assurance instruction-only."
+    },
+    {
+      "command": "Edit README after capture; repopact self-audit check --root <fresh> --report <external-report>",
+      "exit_code": 2,
+      "summary": "Negative freshness check returned incomplete/stale after candidate bytes changed."
+    }
+  ],
+  "artifacts": [
+    "C:\\Users\\jerem\\AppData\\Local\\Temp\\wi087-examples-e852316d\\fresh",
+    "C:\\Users\\jerem\\AppData\\Local\\Temp\\wi087-examples-e852316d\\existing",
+    "C:/Users/jerem/AppData/Local/Temp/wi087-repopact-stable-4.0.0/Scripts/repopact-engine.exe",
+    "evidence/runs/20261205-wi087-published-replay.json",
+    "evidence/runs/20261205-wi087-published-replay.jsonl"
+  ],
+  "environment": {
+    "platform": "windows",
+    "python": "3.12.4",
+    "package_version": "4.0.0",
+    "native_engine_sha256": "96AEBA5D077625A5B979584830C390CCBF68E5DCB3275052F670D50AF9FDE5F9",
+    "stable_environment": "C:\\Users\\jerem\\AppData\\Local\\Temp\\wi087-repopact-stable-4.0.0",
+    "disposable_root": "C:\\Users\\jerem\\AppData\\Local\\Temp\\wi087-examples-e852316d",
+    "engine_compatibility": "demonstrated by init, validate and default-profile verify",
+    "handoff": "Graph orientation resolved completed item 001 with linked evidence; final handoff includes exact outcomes and limits.",
+    "limitations": [
+      "No process-kill was injected during an in-flight ordinary mutation, so pending-cursor crash recovery is not claimed as exercised.",
+      "The handoff example used a disposable local repository; no shared branch or remote was involved.",
+      "The original full-workflow command transcripts and disposable repositories were not retained. The linked published-replay transcript is a new bounded execution and does not reconstruct the original run.",
+      "The bounded replay captured exact outputs for version, init, validate, default verify, proposal plan, and proposal creation; it does not repeat graph, mutation recovery, mapping drift, or self-audit scenarios from the earlier full exercise."
+    ],
+    "original_temporary_artifacts_retained": false
+  }
+}

@@ -1,5 +1,7 @@
 # Visual asset inventory
 
+*Diataxis mode: reference (visual asset inventory).*
+
 The README's public visual surface is intentionally small and evidence-backed.
 
 - `readme/repopact-hero.svg` is the scalable README hero. Its sparse record

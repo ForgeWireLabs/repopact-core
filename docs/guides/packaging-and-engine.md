@@ -10,9 +10,13 @@ an sdist build is a source build that requires Rust and Maturin.
 
 ```powershell
 python -m venv .venv
-.venv\Scripts\python -m pip install repopact
+.venv\Scripts\python -m pip install repopact==4.0.0
+.venv\Scripts\python -m pip check
+.venv\Scripts\repopact --version
 .venv\Scripts\repopact --help
 ```
+
+Use Python 3.11 or newer. Published 4.0.0 wheels cover Windows x64, Linux x86_64 (manylinux 2.39), and macOS arm64; other platforms may require a source build and separate validation. See [release notes](../releases/4.0.0.md).
 
 The compatibility client only trusts `repopact-engine` beside the active
 Python environment's scripts directory. `REPOPACT_ENGINE` is an explicit
@@ -66,9 +70,12 @@ the uncertain-outcome detail; it is not converted into a success or retried.
 
 For ordinary typed work-item mutations, keep the printed `--mutation-key`,
 inspect it with `repopact work mutation-status --request-key <key>`, and use
-`repopact work mutation-recover --request-key <key>` only when status reports a
-recoverable pending transaction. Proposal requests continue to use their
-separate `--idempotency-key` and proposal-status receipt.
+the keyed steps in [ordinary mutation recovery](mutation-recovery.md): explicitly
+recover a `pending` transaction, or use the same request key to finish journal
+cleanup when a `terminal` receipt remains. Preserve `recovery_required` state
+for inspection; `unknown` is not proof the request never ran. Do not blindly
+retry or switch to a new key. Proposal requests continue to use their separate
+`--idempotency-key` and proposal-status receipt.
 
 The `dashboard` command also checks the canonical result, not only the engine
 transport envelope. If a pending transaction blocks the write, it reports the
@@ -97,9 +104,8 @@ separately locked enforcement dependencies before they write or sign records.
 When moving to the strict boundary, install the matching Core package and its
 colocated engine together. For development overrides, use an engine built from
 the same source revision and semantic inputs as the Python package. If a
-compatibility error appears, reinstall the matching pair; rollback means
-restoring the complete stable 3.1.3 package/engine pair, not copying an older
-engine into a newer Python environment.
+compatibility error appears, reinstall that same compatible package/engine
+pair to repair the environment; this does not roll back repository state.
 
 Cargo also embeds the checkout's Git source revision. Its build script removes
 inherited `GIT_*` overrides before discovery, then tracks the existing `HEAD`,
@@ -155,10 +161,20 @@ environment. These checks establish closed packaging and build-output
 agreement, not an external signature, publisher authenticity, or a sandbox
 for arbitrary downloaded executables.
 
-## Roll back an executable
+## Reinstall, switch revisions, and roll back repository state
 
-Rollback is package-level: reinstall a previously compatible RepoPact wheel or
-switch the development environment to the previous committed source revision.
-No repository record conversion, Git-history rewrite, or durable transaction
-state change is required. WI050 admission/guard operations remain on their
-existing protected Python/provider path.
+These are different operations:
+
+- **Repair the same release environment:** reinstall the same compatible
+  RepoPact package/engine pair. This repairs executable files only; it does not
+  reverse or convert repository records or transaction state.
+- **Switch a development revision:** use a matching Python package and engine
+  built from the same source revision and semantic inputs. Only switch between
+  revisions whose repository and transaction formats are compatible. Keep a
+  complete backup and inspect outstanding mutation status before switching.
+- **Roll back across 3.1.3 and 4.0.0:** reinstalling 3.1.3 alone is not a safe
+  repository rollback. Follow the [3.1.3 to 4.0.0 migration guide](../migrations/3.1.3-to-4.0.0.md): stop every writer, preserve the current 4.0.0 state for diagnosis, and restore the complete verified pre-upgrade backup with its transaction state and receipts, together with the matching 3.1.3 client/engine pair. Do not delete the transaction directory or let an older writer use 4.0.0 state.
+
+The migration guide is authoritative for that major-version boundary. WI050
+admission/guard operations remain on their existing protected Python/provider
+path.

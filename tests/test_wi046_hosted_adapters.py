@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 import unittest
 from pathlib import Path
 
@@ -21,20 +22,44 @@ class HostedAdapterContractTests(unittest.TestCase):
         self.assertNotIn("repopact spec", text)
         self.assertNotIn("REPOPACT_GITHUB_CD", text)
 
-    def test_release_adapter_is_independently_default_off_and_uses_local_build(self):
+    def test_release_adapter_is_default_off_and_reuses_the_frozen_artifacts(self):
         text = RELEASE.read_text(encoding="utf-8")
         guard = "vars.REPOPACT_GITHUB_CD == 'true'"
-        self.assertGreaterEqual(text.count(guard), 2)
-        self.assertIn(
-            "python -m repopact.release_local build --root . --outdir release-out",
-            text,
-        )
+        jobs = text.split("jobs:\n", 1)[1]
+        job_names = re.findall(r"^  ([A-Za-z0-9_-]+):$", jobs, re.MULTILINE)
+        self.assertEqual(["publish"], job_names)
+        self.assertEqual(1, text.count(guard))
+        self.assertIn("  publish:\n    if: ${{ vars.REPOPACT_GITHUB_CD == 'true' }}", jobs)
+        self.assertIn("RELEASE_TAG: ${{ inputs.release_tag }}", text)
+        self.assertIn("RELEASE_ID: '469957668'", text)
+        self.assertIn('test "$RELEASE_TAG" = "v4.0.0"', text)
+        self.assertIn("target_commitish", text)
+        self.assertIn("fc7694d6722c79a8a085d6351b342e04b135b646", text)
+        self.assertIn("repopact-4.0.0-py3-none-win_amd64.whl", text)
+        self.assertIn("repopact-4.0.0-py3-none-manylinux_2_39_x86_64.whl", text)
+        self.assertIn("repopact-4.0.0-py3-none-macosx_11_0_arm64.whl", text)
+        self.assertIn("repopact-4.0.0.tar.gz", text)
+        self.assertIn("SHA256SUMS.txt", text)
         self.assertNotIn("python -m build", text)
         self.assertNotIn("repopact release-build", text)
         self.assertNotIn("REPOPACT_GITHUB_CI", text)
-        # Provider-specific OIDC is confined to the final hosted publication job.
+        # Provider-specific OIDC is confined to the sole gated publication job.
         self.assertIn("id-token: write", text)
         self.assertIn("pypa/gh-action-pypi-publish@release/v1", text)
+
+    def test_hosted_release_docs_describe_the_frozen_asset_adapter(self):
+        text = (ROOT / "docs" / "guides" / "local-ci-cd.md").read_text(encoding="utf-8")
+        for claim in (
+            "release-specific adapter",
+            "manually dispatched workflow",
+            "REPOPACT_GITHUB_CD",
+            "469957668",
+            "SHA-256 values",
+            "does not run release verification",
+            "does not replace those steps",
+        ):
+            self.assertIn(claim, text)
+        self.assertNotIn("release verification and artifact construction use the same local release path", text)
 
     def test_workflow_presence_does_not_encode_an_always_on_job(self):
         for path, variable in (

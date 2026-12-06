@@ -1,0 +1,71 @@
+{
+  "$schema": "../../repopact/schemas/evidence-run.schema.json",
+  "id": "20261205-212950-205207-034b4c04-verify-quick",
+  "timestamp": "2026-12-05T21:29:52Z",
+  "timestamp_basis": "git-recording",
+  "work_item": "087",
+  "result": "passed",
+  "provenance": "concrete",
+  "commands": [
+    {
+      "command": "'C:\\Users\\jerem\\AppData\\Local\\Temp\\repopact-core-wi087-runtime-20261205\\Scripts\\python.exe' -m repopact.cli validate --root 'C:\\Projects\\repopact-core'",
+      "exit_code": 0,
+      "summary": "validate: passed - command passed"
+    }
+  ],
+  "artifacts": [],
+  "environment": {
+    "platform": "windows",
+    "executor": "local",
+    "candidate": {
+      "commit": "0b7e0057c05223d9ada0088ceb188f62c153bacd",
+      "tree": "438081d870a7ec9b5c1e217479e1a9c6f47ea8f9",
+      "dirty": true
+    },
+    "candidate_at_start": {
+      "commit": "0b7e0057c05223d9ada0088ceb188f62c153bacd",
+      "tree": "438081d870a7ec9b5c1e217479e1a9c6f47ea8f9",
+      "dirty": true
+    },
+    "validation_storage": null,
+    "relevant_environment": {
+      "CARGO_TARGET_DIR": null,
+      "REPOPACT_ENGINE": null
+    },
+    "verification": {
+      "profile": "quick",
+      "status": "pass",
+      "exit_code": 0,
+      "duration_seconds": 2.344,
+      "coverage": {
+        "mode": "host",
+        "satisfied": true,
+        "host_ready": true,
+        "all_declared_executed": true,
+        "required_total": 1,
+        "required_executed": 1,
+        "required_passed": 1,
+        "required_failed": 0,
+        "required_errors": 0,
+        "required_unavailable": 0,
+        "required_not_applicable": 0,
+        "declared_platforms": [],
+        "required_platforms": [],
+        "missing_platforms": [],
+        "capabilities": {}
+      },
+      "steps": [
+        {
+          "id": "validate",
+          "status": "passed",
+          "required": true,
+          "applicable": true,
+          "capability": null,
+          "platforms": [],
+          "exit_code": 0,
+          "summary": "command passed"
+        }
+      ]
+    }
+  }
+}

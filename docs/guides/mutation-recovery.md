@@ -81,7 +81,7 @@ from power loss or protection from another process running as that same user.
 
 The reserved runtime path is exactly `work/.repopact-transactions/`. It is
 excluded from source snapshots and candidate copies. Adopters should add the
-exact entry `work/.repopact-transactions/` to their own `.gitignore`; do not
+root-anchored entry `/work/.repopact-transactions/` to their own `.gitignore`; do not
 exclude a broader `work/` subtree.
 If Git already tracks content there, full validation reports a blocking
 diagnostic and transaction storage refuses to open before using the path. A

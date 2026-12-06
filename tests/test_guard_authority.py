@@ -335,7 +335,10 @@ class GuardAuthorityTests(unittest.TestCase):
                 return 0, r"C:\ NT AUTHORITY\Authenticated Users:(I)(M)"
             return 0, r"C:\protected BUILTIN\Users:(I)(RX)"
 
-        with patch.object(platform_backends, "_command_output", side_effect=fake_command):
+        with (
+            patch.object(platform_backends, "_command_output", side_effect=fake_command),
+            patch.object(platform_backends, "_windows_user_writable_roots", return_value=()),
+        ):
             protected, reason = platform_backends._windows_path_chain_is_protected(interpreter)
 
         self.assertTrue(protected, reason)

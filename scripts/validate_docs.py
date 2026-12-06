@@ -3,13 +3,14 @@
 
 Run from a documentation repository with ``python scripts/validate_docs.py``.
 Pass ``--repo OWNER/REPO=PATH`` for each neighboring checkout whose public
-GitHub links should be checked against local files, for example:
+GitHub blob/tree paths should be checked against local files, for example:
 
-    python scripts/validate_docs.py --root . \
-      --repo ForgeWireLabs/repopact-workbench ../repopact-workbench
+    python scripts/validate_docs.py --root . --repo ForgeWireLabs/repopact-workbench=../repopact-workbench
 
 External links without a supplied local repository mapping are listed as
-unchecked; this tool does not make network requests.
+unchecked; this tool does not make network requests. For mapped URLs, the path
+is checked against the supplied checkout; the ref in the URL is not validated
+against that checkout's Git revision.
 """
 
 from __future__ import annotations
@@ -125,7 +126,8 @@ def _repo_url_target(url: str, repos: dict[str, Path]) -> tuple[Path, str] | Non
     root = repos.get(repo_key)
     if root is None:
         return None
-    # GitHub blob/tree routes contain a ref immediately after the route kind.
+    # The ref after blob/tree is intentionally ignored: this is a path check
+    # against the supplied checkout, not a revision-specific content check.
     rel = "/".join(parts[4:])
     return root, rel
 
@@ -170,7 +172,11 @@ def validate(root: Path, repos: dict[str, Path]) -> tuple[list[str], int]:
                 fragment = unquote(parsed.fragment)
             else:
                 relative = unquote(parsed.path)
-                destination = _case_sensitive_path(document.parent, relative)
+                destination = (
+                    _case_sensitive_path(document.parent, relative)
+                    if relative
+                    else document
+                )
                 fragment = unquote(parsed.fragment)
                 target_root = root
             if destination is None:
@@ -272,19 +278,23 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=Path.cwd(), help="documentation repository root")
     parser.add_argument("--repo", action="append", type=_parse_repo_mapping, default=[], metavar="OWNER/REPO=PATH",
-                        help="local checkout for verifying GitHub blob/tree links; repeat as needed")
+                        help="local checkout for path-checking GitHub blob/tree links; URL refs are not verified; repeat as needed")
     args = parser.parse_args(argv)
     root = args.root.resolve()
     if not root.is_dir():
         parser.error(f"not a directory: {root}")
     repos = dict(args.repo)
     errors, unchecked = validate(root, repos)
+    mapping_note = (
+        f"; {len(repos)} mapped GitHub checkout(s) checked by path only (URL refs not verified)"
+        if repos else ""
+    )
     if errors:
         for error in errors:
             print(f"FAIL: {error}")
-        print(f"Documentation links: {len(errors)} error(s), {unchecked} external GitHub link(s) unchecked")
+        print(f"Documentation links: {len(errors)} error(s), {unchecked} external GitHub link(s) unchecked{mapping_note}")
         return 1
-    print(f"Documentation links: PASS ({len(_markdown_documents(root))} Markdown source files); {unchecked} external GitHub link(s) unchecked")
+    print(f"Documentation links: PASS ({len(_markdown_documents(root))} Markdown source files); {unchecked} external GitHub link(s) unchecked{mapping_note}")
     return 0
 
 
